@@ -50,3 +50,18 @@ type Question struct {
 }
 
 func (*Question) node() {}
+
+// CharClass represents a character class such as [a-z0-9], matching
+// any single rune contained in one of its ranges.
+type CharClass struct {
+	Ranges []CharRange
+}
+
+func (*CharClass) node() {}
+
+// CharRange represents an inclusive range of runes within a
+// character class. A single character is represented as Lo == Hi.
+type CharRange struct {
+	Lo rune
+	Hi rune
+}

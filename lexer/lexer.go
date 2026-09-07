@@ -47,6 +47,8 @@ func (l *Lexer) NextToken() Token {
 		return Token{Type: TokenLParen}
 	case ')':
 		return Token{Type: TokenRParen}
+	case '[':
+		return l.readCharClass()
 	default:
 		return Token{
 			Type:  TokenLiteral,
@@ -80,6 +82,37 @@ func (l *Lexer) readEscape() Token {
 	return Token{
 		Type:  TokenLiteral,
 		Value: next,
+	}
+}
+
+// readCharClass reads the body of a character class starting after the
+// opening '['. If no closing ']' is found, the '[' is treated as a
+// literal character, mirroring how a trailing backslash falls back to
+// a literal in readEscape.
+func (l *Lexer) readCharClass() Token {
+	start := l.pos
+
+	closeIndex := -1
+	for i := start; i < len(l.input); i++ {
+		if l.input[i] == ']' {
+			closeIndex = i
+			break
+		}
+	}
+
+	if closeIndex == -1 {
+		return Token{
+			Type:  TokenLiteral,
+			Value: '[',
+		}
+	}
+
+	raw := string(l.input[start:closeIndex])
+	l.pos = closeIndex + 1
+
+	return Token{
+		Type: TokenCharClass,
+		Raw:  raw,
 	}
 }
 

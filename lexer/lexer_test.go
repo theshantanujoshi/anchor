@@ -120,6 +120,25 @@ func TestLexer(t *testing.T) { // Define TestLexer function
 				{Type: TokenEOF},
 			},
 		},
+		{ // test a character class
+			name:  "character class",
+			input: "[a-z0-9]",
+			expected: []Token{
+				{Type: TokenCharClass, Raw: "a-z0-9"},
+				{Type: TokenEOF},
+			},
+		},
+		{ // test an unterminated character class falls back to a literal '['
+			name:  "unterminated character class",
+			input: "[abc",
+			expected: []Token{
+				{Type: TokenLiteral, Value: '['},
+				{Type: TokenLiteral, Value: 'a'},
+				{Type: TokenLiteral, Value: 'b'},
+				{Type: TokenLiteral, Value: 'c'},
+				{Type: TokenEOF},
+			},
+		},
 	}
 
 	for _, tt := range tests {

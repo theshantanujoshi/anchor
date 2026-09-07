@@ -48,9 +48,7 @@ func Move(states []*nfa.State, input rune) []*nfa.State {
 		}
 
 		for _, transition := range state.Transitions {
-			matches := transition.Type == nfa.TransitionAny ||
-				transition.Type == nfa.TransitionLiteral && transition.Value == input
-			if !matches || transition.To == nil || seen[transition.To] {
+			if !transitionMatches(transition, input) || transition.To == nil || seen[transition.To] {
 				continue
 			}
 
@@ -60,6 +58,29 @@ func Move(states []*nfa.State, input rune) []*nfa.State {
 	}
 
 	return next
+}
+
+// transitionMatches reports whether transition consumes input.
+func transitionMatches(transition nfa.Transition, input rune) bool {
+	switch transition.Type {
+	case nfa.TransitionAny:
+		return true
+
+	case nfa.TransitionLiteral:
+		return transition.Value == input
+
+	case nfa.TransitionCharClass:
+		for _, r := range transition.Ranges {
+			if input >= r.Lo && input <= r.Hi {
+				return true
+			}
+		}
+
+		return false
+
+	default:
+		return false
+	}
 }
 
 // Match reports whether machine accepts input in its entirety.

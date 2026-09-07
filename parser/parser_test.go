@@ -48,6 +48,16 @@ func TestParserPrimary(t *testing.T) {
 				Value: '*',
 			},
 		},
+		{
+			name:  "character class",
+			input: "[a-z0-9]",
+			expected: &ast.CharClass{
+				Ranges: []ast.CharRange{
+					{Lo: 'a', Hi: 'z'},
+					{Lo: '0', Hi: '9'},
+				},
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -75,6 +85,7 @@ func TestParserErrors(t *testing.T) {
 		{name: "empty group", input: "()"},
 		{name: "missing closing parenthesis", input: "(a"},
 		{name: "unexpected closing parenthesis", input: "a)"},
+		{name: "invalid character range", input: "[z-a]"},
 	}
 
 	for _, tt := range tests {

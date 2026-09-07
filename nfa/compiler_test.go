@@ -48,6 +48,30 @@ func TestCompileBasicNodes(t *testing.T) {
 			t.Fatal("unexpected dot NFA")
 		}
 	})
+
+	t.Run("char class", func(t *testing.T) {
+		compiler := NewCompiler()
+
+		machine, err := compiler.Compile(&ast.CharClass{
+			Ranges: []ast.CharRange{{Lo: 'a', Hi: 'z'}},
+		})
+		if err != nil {
+			t.Fatalf("unexpected compile error: %v", err)
+		}
+
+		if len(machine.Start.Transitions) != 1 {
+			t.Fatal("expected one transition")
+		}
+
+		transition := machine.Start.Transitions[0]
+
+		if transition.Type != TransitionCharClass ||
+			transition.To != machine.Accept ||
+			len(transition.Ranges) != 1 ||
+			transition.Ranges[0] != (Range{Lo: 'a', Hi: 'z'}) {
+			t.Fatal("unexpected char class NFA")
+		}
+	})
 }
 
 func TestCompileConcat(t *testing.T) {

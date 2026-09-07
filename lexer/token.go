@@ -15,6 +15,7 @@ const ( // Declaring all token types. (supported by lexer)
 	TokenPipe
 	TokenLParen
 	TokenRParen
+	TokenCharClass
 	TokenEOF
 )
 
@@ -22,6 +23,7 @@ const ( // Declaring all token types. (supported by lexer)
 type Token struct {
 	Type  TokenType
 	Value rune
+	Raw   string // raw body of a TokenCharClass, e.g. "a-zA-Z0-9" for "[a-zA-Z0-9]"
 }
 
 // String returns a human-readable representation of t. Useful for debugging.
@@ -43,6 +45,8 @@ func (t Token) String() string {
 		return "LPAREN"
 	case TokenRParen:
 		return "RPAREN"
+	case TokenCharClass:
+		return fmt.Sprintf("CHARCLASS(%s)", t.Raw)
 	case TokenEOF:
 		return "EOF"
 	default:

@@ -9,6 +9,7 @@ const (
 	TransitionEpsilon TransitionType = iota
 	TransitionLiteral
 	TransitionAny
+	TransitionCharClass
 )
 
 type State struct {
@@ -16,10 +17,18 @@ type State struct {
 	Transitions []Transition
 }
 
+// Range represents an inclusive range of runes matched by a
+// TransitionCharClass transition. A single rune is Lo == Hi.
+type Range struct {
+	Lo rune
+	Hi rune
+}
+
 type Transition struct {
-	Type  TransitionType
-	Value rune
-	To    *State
+	Type   TransitionType
+	Value  rune
+	Ranges []Range
+	To     *State
 }
 
 type NFA struct {
@@ -80,6 +89,19 @@ func AddAny(from, to *State) {
 		Transition{
 			Type: TransitionAny,
 			To:   to,
+		},
+	)
+}
+
+// AddCharClass adds a transition that matches any rune contained in
+// one of the given ranges.
+func AddCharClass(from, to *State, ranges []Range) {
+	from.Transitions = append(
+		from.Transitions,
+		Transition{
+			Type:   TransitionCharClass,
+			Ranges: ranges,
+			To:     to,
 		},
 	)
 }

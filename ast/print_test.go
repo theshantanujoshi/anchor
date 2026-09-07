@@ -38,3 +38,24 @@ func TestPrint(t *testing.T) {
 		)
 	}
 }
+
+func TestPrintCharClass(t *testing.T) {
+	node := &CharClass{
+		Ranges: []CharRange{
+			{Lo: 'a', Hi: 'z'},
+			{Lo: '0', Hi: '9'},
+		},
+	}
+
+	expected := "CharClass(a-z,0-9)\n"
+
+	actual := Print(node)
+
+	if actual != expected {
+		t.Fatalf(
+			"expected:\n%q\ngot:\n%q",
+			expected,
+			actual,
+		)
+	}
+}

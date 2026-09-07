@@ -59,6 +59,9 @@ func (c *Compiler) compileNode(node ast.Node) (fragment, error) {
 	case *ast.Dot:
 		return c.compileDot(), nil
 
+	case *ast.CharClass:
+		return c.compileCharClass(n), nil
+
 	case *ast.Concat:
 		return c.compileConcat(n)
 
@@ -98,6 +101,25 @@ func (c *Compiler) compileDot() fragment {
 	accept := c.builder.NewState()
 
 	AddAny(start, accept)
+
+	return fragment{
+		start:  start,
+		accept: accept,
+	}
+}
+
+// compileCharClass creates a fragment that matches any single rune
+// contained in one of the character class's ranges.
+func (c *Compiler) compileCharClass(node *ast.CharClass) fragment {
+	start := c.builder.NewState()
+	accept := c.builder.NewState()
+
+	ranges := make([]Range, len(node.Ranges))
+	for i, r := range node.Ranges {
+		ranges[i] = Range{Lo: r.Lo, Hi: r.Hi}
+	}
+
+	AddCharClass(start, accept, ranges)
 
 	return fragment{
 		start:  start,

@@ -45,7 +45,25 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 	case *Question:
 		fmt.Fprintf(builder, "%sQuestion\n", indent)
 		printNode(builder, n.Expr, depth+1)
+	case *CharClass:
+		fmt.Fprintf(builder, "%sCharClass(%s)\n", indent, formatRanges(n.Ranges))
 	default:
 		fmt.Fprintf(builder, "%sUnknown\n", indent)
 	}
+}
+
+// formatRanges renders a character class's ranges as a comma-separated
+// string, e.g. "a-z,0-9,_".
+func formatRanges(ranges []CharRange) string {
+	parts := make([]string, len(ranges))
+
+	for i, r := range ranges {
+		if r.Lo == r.Hi {
+			parts[i] = string(r.Lo)
+		} else {
+			parts[i] = fmt.Sprintf("%c-%c", r.Lo, r.Hi)
+		}
+	}
+
+	return strings.Join(parts, ",")
 }

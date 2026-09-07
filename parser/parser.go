@@ -148,6 +148,17 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 
 		return &ast.Dot{}, nil
 
+	case lexer.TokenCharClass:
+		raw := p.current.Raw
+		p.advance()
+
+		ranges, err := parseCharClassBody(raw)
+		if err != nil {
+			return nil, err
+		}
+
+		return &ast.CharClass{Ranges: ranges}, nil
+
 	case lexer.TokenLParen:
 		p.advance()
 
@@ -180,9 +191,43 @@ func canStartPrimary(tokenType lexer.TokenType) bool {
 	switch tokenType {
 	case lexer.TokenLiteral,
 		lexer.TokenDot,
-		lexer.TokenLParen:
+		lexer.TokenLParen,
+		lexer.TokenCharClass:
 		return true
 	default:
 		return false
 	}
+}
+
+// parseCharClassBody interprets the raw text between '[' and ']' as a
+// list of character ranges. A '-' between two runes denotes an
+// inclusive range; any other rune (including a leading/trailing '-')
+// denotes a single-character range.
+func parseCharClassBody(raw string) ([]ast.CharRange, error) {
+	runes := []rune(raw)
+	ranges := make([]ast.CharRange, 0, len(runes))
+
+	for i := 0; i < len(runes); i++ {
+		lo := runes[i]
+
+		if i+2 < len(runes) && runes[i+1] == '-' {
+			hi := runes[i+2]
+
+			if hi < lo {
+				return nil, fmt.Errorf(
+					"invalid character range: %c-%c",
+					lo,
+					hi,
+				)
+			}
+
+			ranges = append(ranges, ast.CharRange{Lo: lo, Hi: hi})
+			i += 2
+			continue
+		}
+
+		ranges = append(ranges, ast.CharRange{Lo: lo, Hi: lo})
+	}
+
+	return ranges, nil
 }
