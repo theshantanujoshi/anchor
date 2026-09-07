@@ -47,6 +47,54 @@ func TestEpsilonClosureIncludesEachInitialStateOnce(t *testing.T) {
 	}
 }
 
+func TestMoveFollowsMatchingCharacterTransitions(t *testing.T) {
+	builder := nfa.NewBuilder()
+	start := builder.NewState()
+	literalTarget := builder.NewState()
+	anyTarget := builder.NewState()
+	nonMatchingTarget := builder.NewState()
+	epsilonTarget := builder.NewState()
+
+	nfa.AddLiteral(start, literalTarget, 'a')
+	nfa.AddAny(start, anyTarget)
+	nfa.AddLiteral(start, nonMatchingTarget, 'b')
+	nfa.AddEpsilon(start, epsilonTarget)
+
+	next := Move([]*nfa.State{start}, 'a')
+
+	if len(next) != 2 {
+		t.Fatalf("expected two next states, got %d", len(next))
+	}
+
+	for _, state := range []*nfa.State{literalTarget, anyTarget} {
+		if !containsState(next, state) {
+			t.Fatalf("expected state %d after consuming input", state.ID)
+		}
+	}
+
+	for _, state := range []*nfa.State{nonMatchingTarget, epsilonTarget} {
+		if containsState(next, state) {
+			t.Fatalf("did not expect state %d after consuming input", state.ID)
+		}
+	}
+}
+
+func TestMoveDeduplicatesTargets(t *testing.T) {
+	builder := nfa.NewBuilder()
+	first := builder.NewState()
+	second := builder.NewState()
+	target := builder.NewState()
+
+	nfa.AddLiteral(first, target, 'a')
+	nfa.AddAny(second, target)
+
+	next := Move([]*nfa.State{first, second}, 'a')
+
+	if len(next) != 1 || next[0] != target {
+		t.Fatal("expected the shared target once")
+	}
+}
+
 func containsState(states []*nfa.State, wanted *nfa.State) bool {
 	for _, state := range states {
 		if state == wanted {

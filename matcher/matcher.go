@@ -35,3 +35,29 @@ func EpsilonClosure(states []*nfa.State) []*nfa.State {
 
 	return closure
 }
+
+// Move returns the states reached after consuming input from states. It
+// follows matching literal and wildcard transitions, but not epsilon ones.
+func Move(states []*nfa.State, input rune) []*nfa.State {
+	next := make([]*nfa.State, 0)
+	seen := make(map[*nfa.State]bool)
+
+	for _, state := range states {
+		if state == nil {
+			continue
+		}
+
+		for _, transition := range state.Transitions {
+			matches := transition.Type == nfa.TransitionAny ||
+				transition.Type == nfa.TransitionLiteral && transition.Value == input
+			if !matches || transition.To == nil || seen[transition.To] {
+				continue
+			}
+
+			seen[transition.To] = true
+			next = append(next, transition.To)
+		}
+	}
+
+	return next
+}
