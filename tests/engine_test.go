@@ -1,0 +1,57 @@
+package tests
+
+// Minimal end-to-end tests exercising the full pipeline: pattern string
+// through the parser, the Thompson NFA compiler, and the matcher.
+
+import (
+	"testing"
+
+	"regex/matcher"
+	"regex/nfa"
+	"regex/parser"
+)
+
+func TestEngineMatchesEndToEnd(t *testing.T) {
+	cases := []struct {
+		pattern string
+		input   string
+		want    bool
+	}{
+		{"a", "a", true},
+		{"a", "b", false},
+		{"ab", "ab", true},
+		{"a.c", "abc", true},
+		{"a.c", "ac", false},
+		{"a|b", "b", true},
+		{"a|b", "c", false},
+		{"a*", "aaa", true},
+		{"a*", "", true},
+		{"a+", "", false},
+		{"a+", "aaa", true},
+		{"a?", "", true},
+		{"a?", "a", true},
+		{"a(b|c)*d+", "abccd", true},
+		{"a(b|c)*d+", "ad", true},
+		{"a(b|c)*d+", "a", false},
+		{`a\*b`, "a*b", true},
+		{`a\*b`, "ab", false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.pattern+"/"+tc.input, func(t *testing.T) {
+			node, err := parser.New(tc.pattern).Parse()
+			if err != nil {
+				t.Fatalf("unexpected parse error for %q: %v", tc.pattern, err)
+			}
+
+			machine, err := nfa.Compile(node)
+			if err != nil {
+				t.Fatalf("unexpected compile error for %q: %v", tc.pattern, err)
+			}
+
+			if got := matcher.Match(machine, tc.input); got != tc.want {
+				t.Fatalf("Match(%q, %q) = %v, want %v", tc.pattern, tc.input, got, tc.want)
+			}
+		})
+	}
+}
