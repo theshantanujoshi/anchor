@@ -183,15 +183,11 @@ func (c *Compiler) compilePlus(node *ast.Plus) (fragment, error) {
 		return fragment{}, err
 	}
 
-	start := c.builder.NewState()
-	accept := c.builder.NewState()
-
 	AddEpsilon(inner.accept, inner.start)
-	AddEpsilon(inner.accept, accept)
 
 	return fragment{
-		start:  start,
-		accept: accept,
+		start:  inner.start,
+		accept: inner.accept,
 	}, nil
 }
 
