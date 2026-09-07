@@ -3,6 +3,7 @@ package matcher
 import (
 	"testing"
 
+	"regex/ast"
 	"regex/nfa"
 )
 
@@ -93,6 +94,48 @@ func TestMoveDeduplicatesTargets(t *testing.T) {
 	if len(next) != 1 || next[0] != target {
 		t.Fatal("expected the shared target once")
 	}
+}
+
+func TestMatchRequiresTheEntireInput(t *testing.T) {
+	machine := compile(t, &ast.Literal{Value: 'a'})
+
+	if !Match(machine, "a") {
+		t.Fatal("expected matching input to be accepted")
+	}
+
+	for _, input := range []string{"", "b", "aa", "ba"} {
+		if Match(machine, input) {
+			t.Fatalf("expected %q not to match the entire input", input)
+		}
+	}
+}
+
+func TestMatchHandlesEpsilonAndWildcardTransitions(t *testing.T) {
+	machine := compile(t, &ast.Concat{
+		Left:  &ast.Star{Expr: &ast.Literal{Value: 'a'}},
+		Right: &ast.Dot{},
+	})
+
+	for _, input := range []string{"b", "aa!", "é", "aa"} {
+		if !Match(machine, input) {
+			t.Fatalf("expected %q to match", input)
+		}
+	}
+
+	if Match(machine, "") {
+		t.Fatal("expected empty input not to match")
+	}
+}
+
+func compile(t *testing.T, node ast.Node) *nfa.NFA {
+	t.Helper()
+
+	machine, err := nfa.Compile(node)
+	if err != nil {
+		t.Fatalf("unexpected compile error: %v", err)
+	}
+
+	return machine
 }
 
 func containsState(states []*nfa.State, wanted *nfa.State) bool {

@@ -61,3 +61,27 @@ func Move(states []*nfa.State, input rune) []*nfa.State {
 
 	return next
 }
+
+// Match reports whether machine accepts input in its entirety.
+func Match(machine *nfa.NFA, input string) bool {
+	if machine == nil || machine.Start == nil {
+		return false
+	}
+
+	current := EpsilonClosure([]*nfa.State{machine.Start})
+
+	for _, char := range input {
+		current = EpsilonClosure(Move(current, char))
+		if len(current) == 0 {
+			return false
+		}
+	}
+
+	for _, state := range current {
+		if state == machine.Accept {
+			return true
+		}
+	}
+
+	return false
+}
