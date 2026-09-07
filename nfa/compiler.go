@@ -119,7 +119,7 @@ func (c *Compiler) compileCharClass(node *ast.CharClass) fragment {
 		ranges[i] = Range{Lo: r.Lo, Hi: r.Hi}
 	}
 
-	AddCharClass(start, accept, ranges)
+	AddCharClass(start, accept, ranges, node.Negated)
 
 	return fragment{
 		start:  start,

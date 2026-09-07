@@ -128,6 +128,14 @@ func TestLexer(t *testing.T) { // Define TestLexer function
 				{Type: TokenEOF},
 			},
 		},
+		{ // test a negated character class
+			name:  "negated character class",
+			input: "[^a-z]",
+			expected: []Token{
+				{Type: TokenCharClass, Raw: "^a-z"},
+				{Type: TokenEOF},
+			},
+		},
 		{ // test an unterminated character class falls back to a literal '['
 			name:  "unterminated character class",
 			input: "[abc",

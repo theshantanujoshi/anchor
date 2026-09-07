@@ -58,6 +58,14 @@ func TestParserPrimary(t *testing.T) {
 				},
 			},
 		},
+		{
+			name:  "negated character class",
+			input: "[^a-z]",
+			expected: &ast.CharClass{
+				Ranges:  []ast.CharRange{{Lo: 'a', Hi: 'z'}},
+				Negated: true,
+			},
+		},
 	}
 
 	for _, tt := range tests {

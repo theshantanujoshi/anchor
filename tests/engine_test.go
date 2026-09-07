@@ -42,6 +42,10 @@ func TestEngineMatchesEndToEnd(t *testing.T) {
 		{"[a-zA-Z0-9]+", "Go1", true},
 		{"x[0-9]y", "x5y", true},
 		{"x[0-9]y", "xay", false},
+		{"[^0-9]+", "hello", true},
+		{"[^0-9]+", "hell0", false},
+		{"[^abc]", "d", true},
+		{"[^abc]", "a", false},
 	}
 
 	for _, tc := range cases {

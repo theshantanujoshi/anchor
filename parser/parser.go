@@ -5,6 +5,7 @@ package parser
 
 import ( // importing fmt, ast and lexer
 	"fmt"
+	"strings"
 
 	"regex/ast"
 	"regex/lexer"
@@ -152,12 +153,18 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		raw := p.current.Raw
 		p.advance()
 
+		negated := false
+		if strings.HasPrefix(raw, "^") {
+			negated = true
+			raw = raw[1:]
+		}
+
 		ranges, err := parseCharClassBody(raw)
 		if err != nil {
 			return nil, err
 		}
 
-		return &ast.CharClass{Ranges: ranges}, nil
+		return &ast.CharClass{Ranges: ranges, Negated: negated}, nil
 
 	case lexer.TokenLParen:
 		p.advance()

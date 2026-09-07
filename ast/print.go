@@ -46,7 +46,11 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 		fmt.Fprintf(builder, "%sQuestion\n", indent)
 		printNode(builder, n.Expr, depth+1)
 	case *CharClass:
-		fmt.Fprintf(builder, "%sCharClass(%s)\n", indent, formatRanges(n.Ranges))
+		prefix := ""
+		if n.Negated {
+			prefix = "^"
+		}
+		fmt.Fprintf(builder, "%sCharClass(%s%s)\n", indent, prefix, formatRanges(n.Ranges))
 	default:
 		fmt.Fprintf(builder, "%sUnknown\n", indent)
 	}

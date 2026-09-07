@@ -25,10 +25,11 @@ type Range struct {
 }
 
 type Transition struct {
-	Type   TransitionType
-	Value  rune
-	Ranges []Range
-	To     *State
+	Type    TransitionType
+	Value   rune
+	Ranges  []Range
+	Negated bool
+	To      *State
 }
 
 type NFA struct {
@@ -94,14 +95,16 @@ func AddAny(from, to *State) {
 }
 
 // AddCharClass adds a transition that matches any rune contained in
-// one of the given ranges.
-func AddCharClass(from, to *State, ranges []Range) {
+// one of the given ranges. If negated is true, it instead matches any
+// rune not contained in one of the given ranges.
+func AddCharClass(from, to *State, ranges []Range, negated bool) {
 	from.Transitions = append(
 		from.Transitions,
 		Transition{
-			Type:   TransitionCharClass,
-			Ranges: ranges,
-			To:     to,
+			Type:    TransitionCharClass,
+			Ranges:  ranges,
+			Negated: negated,
+			To:      to,
 		},
 	)
 }

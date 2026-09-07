@@ -70,13 +70,20 @@ func transitionMatches(transition nfa.Transition, input rune) bool {
 		return transition.Value == input
 
 	case nfa.TransitionCharClass:
+		matched := false
+
 		for _, r := range transition.Ranges {
 			if input >= r.Lo && input <= r.Hi {
-				return true
+				matched = true
+				break
 			}
 		}
 
-		return false
+		if transition.Negated {
+			return !matched
+		}
+
+		return matched
 
 	default:
 		return false

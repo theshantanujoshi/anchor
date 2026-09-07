@@ -68,8 +68,27 @@ func TestCompileBasicNodes(t *testing.T) {
 		if transition.Type != TransitionCharClass ||
 			transition.To != machine.Accept ||
 			len(transition.Ranges) != 1 ||
-			transition.Ranges[0] != (Range{Lo: 'a', Hi: 'z'}) {
+			transition.Ranges[0] != (Range{Lo: 'a', Hi: 'z'}) ||
+			transition.Negated {
 			t.Fatal("unexpected char class NFA")
+		}
+	})
+
+	t.Run("negated char class", func(t *testing.T) {
+		compiler := NewCompiler()
+
+		machine, err := compiler.Compile(&ast.CharClass{
+			Ranges:  []ast.CharRange{{Lo: 'a', Hi: 'z'}},
+			Negated: true,
+		})
+		if err != nil {
+			t.Fatalf("unexpected compile error: %v", err)
+		}
+
+		transition := machine.Start.Transitions[0]
+
+		if transition.Type != TransitionCharClass || !transition.Negated {
+			t.Fatal("expected negated char class NFA")
 		}
 	})
 }

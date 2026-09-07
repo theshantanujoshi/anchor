@@ -52,9 +52,12 @@ type Question struct {
 func (*Question) node() {}
 
 // CharClass represents a character class such as [a-z0-9], matching
-// any single rune contained in one of its ranges.
+// any single rune contained in one of its ranges. If Negated is true,
+// as in [^a-z0-9], it instead matches any rune not contained in one
+// of its ranges.
 type CharClass struct {
-	Ranges []CharRange
+	Ranges  []CharRange
+	Negated bool
 }
 
 func (*CharClass) node() {}
