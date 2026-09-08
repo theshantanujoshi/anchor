@@ -81,3 +81,46 @@ func TestEngineMatchesEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+func TestEngineSearchesEndToEnd(t *testing.T) {
+	cases := []struct {
+		pattern   string
+		input     string
+		wantFound bool
+		wantMatch string
+	}{
+		{`\d+`, "abc123xyz", true, "123"},
+		{"a+", "xxaaayy", true, "aaa"},
+		{"cat", "no match here", false, ""},
+		{"^abc", "xabc", false, ""},
+		{"^abc", "abcxyz", true, "abc"},
+		{"xyz$", "xyzabc", false, ""},
+		{"xyz$", "abcxyz", true, "xyz"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.pattern+"/"+tc.input, func(t *testing.T) {
+			node, err := parser.New(tc.pattern).Parse()
+			if err != nil {
+				t.Fatalf("unexpected parse error for %q: %v", tc.pattern, err)
+			}
+
+			machine, err := nfa.Compile(node)
+			if err != nil {
+				t.Fatalf("unexpected compile error for %q: %v", tc.pattern, err)
+			}
+
+			start, end, found := matcher.Search(machine, tc.input)
+			if found != tc.wantFound {
+				t.Fatalf("Search(%q, %q) found = %v, want %v", tc.pattern, tc.input, found, tc.wantFound)
+			}
+
+			if found {
+				runes := []rune(tc.input)
+				if got := string(runes[start:end]); got != tc.wantMatch {
+					t.Fatalf("Search(%q, %q) matched %q, want %q", tc.pattern, tc.input, got, tc.wantMatch)
+				}
+			}
+		})
+	}
+}

@@ -38,6 +38,14 @@ func main() {
 
 		runMatch(pattern, os.Args[3])
 
+	case "search":
+		if len(os.Args) < 4 {
+			printUsage()
+			os.Exit(1)
+		}
+
+		runSearch(pattern, os.Args[3])
+
 	default:
 		fmt.Printf("unknown command: %s\n", command)
 		printUsage()
@@ -96,9 +104,35 @@ func runMatch(pattern, input string) {
 	}
 }
 
+func runSearch(pattern, input string) {
+	p := parser.New(pattern)
+
+	node, err := p.Parse()
+
+	if err != nil {
+		fmt.Printf("Parse error: %v\n", err)
+		os.Exit(1)
+	}
+
+	machine, err := nfa.Compile(node)
+
+	if err != nil {
+		fmt.Printf("Compile error: %v\n", err)
+		os.Exit(1)
+	}
+
+	if start, end, found := matcher.Search(machine, input); found {
+		runes := []rune(input)
+		fmt.Printf("found: %q\n", string(runes[start:end]))
+	} else {
+		fmt.Println("no match")
+	}
+}
+
 func printUsage() {
 	fmt.Println("usage:")
 	fmt.Println("  regex tokens <pattern>")
 	fmt.Println("  regex parse <pattern>")
 	fmt.Println("  regex match <pattern> <input>")
+	fmt.Println("  regex search <pattern> <input>")
 }

@@ -147,6 +147,42 @@ func TestMatchHandlesAnchors(t *testing.T) {
 	}
 }
 
+func TestSearchFindsLeftmostLongestMatch(t *testing.T) {
+	machine := compile(t, &ast.Plus{Expr: &ast.Literal{Value: 'a'}})
+
+	start, end, found := Search(machine, "xxaaayy")
+	if !found {
+		t.Fatal("expected a match to be found")
+	}
+
+	if start != 2 || end != 5 {
+		t.Fatalf("expected match at [2, 5), got [%d, %d)", start, end)
+	}
+}
+
+func TestSearchReportsNoMatch(t *testing.T) {
+	machine := compile(t, &ast.Literal{Value: 'a'})
+
+	if _, _, found := Search(machine, "xyz"); found {
+		t.Fatal("expected no match to be found")
+	}
+}
+
+func TestSearchRespectsAbsoluteAnchors(t *testing.T) {
+	machine := compile(t, &ast.Concat{
+		Left:  &ast.StartAnchor{},
+		Right: &ast.Literal{Value: 'a'},
+	})
+
+	if _, _, found := Search(machine, "xa"); found {
+		t.Fatal("expected ^a not to match when 'a' is not at the absolute start")
+	}
+
+	if start, end, found := Search(machine, "ax"); !found || start != 0 || end != 1 {
+		t.Fatalf("expected ^a to match at [0, 1) in \"ax\", got [%d, %d) found=%v", start, end, found)
+	}
+}
+
 func compile(t *testing.T, node ast.Node) *nfa.NFA {
 	t.Helper()
 
