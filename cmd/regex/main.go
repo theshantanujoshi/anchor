@@ -1,7 +1,8 @@
 package main
 
-// Command-line entrypoint for simple regex tooling: token printing
-// and AST printing utilities used during development.
+// Command-line entrypoint for the regex engine: inspect lexer tokens
+// and the parsed AST, or run full-string matching and substring
+// search against compiled patterns.
 
 import (
 	"fmt"
@@ -15,12 +16,23 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 3 {
+	if len(os.Args) < 2 {
 		printUsage()
 		os.Exit(1)
 	}
 
 	command := os.Args[1]
+
+	if command == "help" || command == "-h" || command == "--help" {
+		printUsage()
+		return
+	}
+
+	if len(os.Args) < 3 {
+		printUsage()
+		os.Exit(1)
+	}
+
 	pattern := os.Args[2]
 
 	switch command {
@@ -81,21 +93,7 @@ func runParse(pattern string) {
 }
 
 func runMatch(pattern, input string) {
-	p := parser.New(pattern)
-
-	node, err := p.Parse()
-
-	if err != nil {
-		fmt.Printf("Parse error: %v\n", err)
-		os.Exit(1)
-	}
-
-	machine, err := nfa.Compile(node)
-
-	if err != nil {
-		fmt.Printf("Compile error: %v\n", err)
-		os.Exit(1)
-	}
+	machine := compilePattern(pattern)
 
 	if matcher.Match(machine, input) {
 		fmt.Println("match")
@@ -105,9 +103,20 @@ func runMatch(pattern, input string) {
 }
 
 func runSearch(pattern, input string) {
-	p := parser.New(pattern)
+	machine := compilePattern(pattern)
 
-	node, err := p.Parse()
+	if start, end, found := matcher.Search(machine, input); found {
+		runes := []rune(input)
+		fmt.Printf("found: %q\n", string(runes[start:end]))
+	} else {
+		fmt.Println("no match")
+	}
+}
+
+// compilePattern parses and compiles pattern into an NFA, or reports
+// the error and exits. Shared by runMatch and runSearch.
+func compilePattern(pattern string) *nfa.NFA {
+	node, err := parser.New(pattern).Parse()
 
 	if err != nil {
 		fmt.Printf("Parse error: %v\n", err)
@@ -121,12 +130,7 @@ func runSearch(pattern, input string) {
 		os.Exit(1)
 	}
 
-	if start, end, found := matcher.Search(machine, input); found {
-		runes := []rune(input)
-		fmt.Printf("found: %q\n", string(runes[start:end]))
-	} else {
-		fmt.Println("no match")
-	}
+	return machine
 }
 
 func printUsage() {
@@ -135,4 +139,12 @@ func printUsage() {
 	fmt.Println("  regex parse <pattern>")
 	fmt.Println("  regex match <pattern> <input>")
 	fmt.Println("  regex search <pattern> <input>")
+	fmt.Println("  regex help")
+	fmt.Println()
+	fmt.Println("pattern syntax:")
+	fmt.Println("  literals, . * + ? | ( )")
+	fmt.Println("  character classes: [abc] [a-z] [^abc]")
+	fmt.Println(`  shorthand classes: \d \D \w \W \s \S`)
+	fmt.Println("  anchors: ^ $")
+	fmt.Println(`  escaped metacharacters: \* \. etc.`)
 }

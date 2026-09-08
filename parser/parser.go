@@ -159,6 +159,14 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 			raw = raw[1:]
 		}
 
+		if raw == "" {
+			if negated {
+				return nil, fmt.Errorf("empty character class: [^]")
+			}
+
+			return nil, fmt.Errorf("empty character class: []")
+		}
+
 		ranges, err := parseCharClassBody(raw)
 		if err != nil {
 			return nil, err

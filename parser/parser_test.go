@@ -124,6 +124,8 @@ func TestParserErrors(t *testing.T) {
 		{name: "missing closing parenthesis", input: "(a"},
 		{name: "unexpected closing parenthesis", input: "a)"},
 		{name: "invalid character range", input: "[z-a]"},
+		{name: "empty character class", input: "[]"},
+		{name: "empty negated character class", input: "[^]"},
 	}
 
 	for _, tt := range tests {
