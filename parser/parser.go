@@ -166,6 +166,12 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 
 		return &ast.CharClass{Ranges: ranges, Negated: negated}, nil
 
+	case lexer.TokenShorthandClass:
+		letter := p.current.Value
+		p.advance()
+
+		return shorthandCharClass(letter), nil
+
 	case lexer.TokenLParen:
 		p.advance()
 
@@ -199,7 +205,8 @@ func canStartPrimary(tokenType lexer.TokenType) bool {
 	case lexer.TokenLiteral,
 		lexer.TokenDot,
 		lexer.TokenLParen,
-		lexer.TokenCharClass:
+		lexer.TokenCharClass,
+		lexer.TokenShorthandClass:
 		return true
 	default:
 		return false
@@ -237,4 +244,46 @@ func parseCharClassBody(raw string) ([]ast.CharRange, error) {
 	}
 
 	return ranges, nil
+}
+
+// Predefined ranges backing the shorthand character classes.
+var (
+	digitRanges = []ast.CharRange{
+		{Lo: '0', Hi: '9'},
+	}
+
+	wordRanges = []ast.CharRange{
+		{Lo: 'A', Hi: 'Z'},
+		{Lo: 'a', Hi: 'z'},
+		{Lo: '0', Hi: '9'},
+		{Lo: '_', Hi: '_'},
+	}
+
+	spaceRanges = []ast.CharRange{
+		{Lo: ' ', Hi: ' '},
+		{Lo: '\t', Hi: '\t'},
+		{Lo: '\n', Hi: '\n'},
+		{Lo: '\r', Hi: '\r'},
+		{Lo: '\f', Hi: '\f'},
+		{Lo: '\v', Hi: '\v'},
+	}
+)
+
+// shorthandCharClass expands a shorthand class letter (d, w, s and
+// their uppercase negations) into the equivalent character class.
+func shorthandCharClass(letter rune) *ast.CharClass {
+	switch letter {
+	case 'd':
+		return &ast.CharClass{Ranges: digitRanges}
+	case 'D':
+		return &ast.CharClass{Ranges: digitRanges, Negated: true}
+	case 'w':
+		return &ast.CharClass{Ranges: wordRanges}
+	case 'W':
+		return &ast.CharClass{Ranges: wordRanges, Negated: true}
+	case 's':
+		return &ast.CharClass{Ranges: spaceRanges}
+	default: // 'S'
+		return &ast.CharClass{Ranges: spaceRanges, Negated: true}
+	}
 }

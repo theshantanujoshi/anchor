@@ -70,6 +70,15 @@ func (l *Lexer) readEscape() Token {
 
 	next := l.input[l.pos]
 
+	if isShorthandClass(next) {
+		l.pos++
+
+		return Token{
+			Type:  TokenShorthandClass,
+			Value: next,
+		}
+	}
+
 	if !isEscapable(next) {
 		return Token{
 			Type:  TokenLiteral,
@@ -121,6 +130,18 @@ func (l *Lexer) readCharClass() Token {
 func isEscapable(ch rune) bool {
 	switch ch {
 	case '.', '*', '+', '?', '|', '(', ')', '\\':
+		return true
+	default:
+		return false
+	}
+}
+
+// isShorthandClass reports whether ch is one of the shorthand
+// character class letters (d, w, s and their uppercase negations)
+// that may follow a backslash.
+func isShorthandClass(ch rune) bool {
+	switch ch {
+	case 'd', 'D', 'w', 'W', 's', 'S':
 		return true
 	default:
 		return false

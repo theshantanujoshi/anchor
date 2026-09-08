@@ -102,10 +102,23 @@ func TestLexer(t *testing.T) { // Define TestLexer function
 		},
 		{ // test an unsupported escape
 			name:  "unsupported escape",
-			input: `\d`,
+			input: `\z`,
 			expected: []Token{
 				{Type: TokenLiteral, Value: '\\'},
-				{Type: TokenLiteral, Value: 'd'},
+				{Type: TokenLiteral, Value: 'z'},
+				{Type: TokenEOF},
+			},
+		},
+		{ // test shorthand character classes
+			name:  "shorthand classes",
+			input: `\d\D\w\W\s\S`,
+			expected: []Token{
+				{Type: TokenShorthandClass, Value: 'd'},
+				{Type: TokenShorthandClass, Value: 'D'},
+				{Type: TokenShorthandClass, Value: 'w'},
+				{Type: TokenShorthandClass, Value: 'W'},
+				{Type: TokenShorthandClass, Value: 's'},
+				{Type: TokenShorthandClass, Value: 'S'},
 				{Type: TokenEOF},
 			},
 		},

@@ -66,6 +66,26 @@ func TestParserPrimary(t *testing.T) {
 				Negated: true,
 			},
 		},
+		{
+			name:     "digit shorthand",
+			input:    `\d`,
+			expected: shorthandCharClass('d'),
+		},
+		{
+			name:     "negated digit shorthand",
+			input:    `\D`,
+			expected: shorthandCharClass('D'),
+		},
+		{
+			name:     "word shorthand",
+			input:    `\w`,
+			expected: shorthandCharClass('w'),
+		},
+		{
+			name:     "whitespace shorthand",
+			input:    `\s`,
+			expected: shorthandCharClass('s'),
+		},
 	}
 
 	for _, tt := range tests {
