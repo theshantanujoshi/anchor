@@ -17,6 +17,8 @@ const ( // Declaring all token types. (supported by lexer)
 	TokenRParen
 	TokenCharClass
 	TokenShorthandClass
+	TokenCaret
+	TokenDollar
 	TokenEOF
 )
 
@@ -50,6 +52,10 @@ func (t Token) String() string {
 		return fmt.Sprintf("CHARCLASS(%s)", t.Raw)
 	case TokenShorthandClass:
 		return fmt.Sprintf("SHORTHAND(%c)", t.Value)
+	case TokenCaret:
+		return "CARET"
+	case TokenDollar:
+		return "DOLLAR"
 	case TokenEOF:
 		return "EOF"
 	default:

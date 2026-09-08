@@ -62,6 +62,12 @@ func (c *Compiler) compileNode(node ast.Node) (fragment, error) {
 	case *ast.CharClass:
 		return c.compileCharClass(n), nil
 
+	case *ast.StartAnchor:
+		return c.compileStartAnchor(), nil
+
+	case *ast.EndAnchor:
+		return c.compileEndAnchor(), nil
+
 	case *ast.Concat:
 		return c.compileConcat(n)
 
@@ -120,6 +126,34 @@ func (c *Compiler) compileCharClass(node *ast.CharClass) fragment {
 	}
 
 	AddCharClass(start, accept, ranges, node.Negated)
+
+	return fragment{
+		start:  start,
+		accept: accept,
+	}
+}
+
+// compileStartAnchor creates a fragment that matches the zero-width
+// start-of-input position.
+func (c *Compiler) compileStartAnchor() fragment {
+	start := c.builder.NewState()
+	accept := c.builder.NewState()
+
+	AddStartAnchor(start, accept)
+
+	return fragment{
+		start:  start,
+		accept: accept,
+	}
+}
+
+// compileEndAnchor creates a fragment that matches the zero-width
+// end-of-input position.
+func (c *Compiler) compileEndAnchor() fragment {
+	start := c.builder.NewState()
+	accept := c.builder.NewState()
+
+	AddEndAnchor(start, accept)
 
 	return fragment{
 		start:  start,

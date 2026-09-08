@@ -49,6 +49,10 @@ func (l *Lexer) NextToken() Token {
 		return Token{Type: TokenRParen}
 	case '[':
 		return l.readCharClass()
+	case '^':
+		return Token{Type: TokenCaret}
+	case '$':
+		return Token{Type: TokenDollar}
 	default:
 		return Token{
 			Type:  TokenLiteral,

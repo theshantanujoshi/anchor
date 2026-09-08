@@ -172,6 +172,16 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 
 		return shorthandCharClass(letter), nil
 
+	case lexer.TokenCaret:
+		p.advance()
+
+		return &ast.StartAnchor{}, nil
+
+	case lexer.TokenDollar:
+		p.advance()
+
+		return &ast.EndAnchor{}, nil
+
 	case lexer.TokenLParen:
 		p.advance()
 
@@ -206,7 +216,9 @@ func canStartPrimary(tokenType lexer.TokenType) bool {
 		lexer.TokenDot,
 		lexer.TokenLParen,
 		lexer.TokenCharClass,
-		lexer.TokenShorthandClass:
+		lexer.TokenShorthandClass,
+		lexer.TokenCaret,
+		lexer.TokenDollar:
 		return true
 	default:
 		return false

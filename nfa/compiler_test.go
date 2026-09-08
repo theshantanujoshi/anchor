@@ -91,6 +91,36 @@ func TestCompileBasicNodes(t *testing.T) {
 			t.Fatal("expected negated char class NFA")
 		}
 	})
+
+	t.Run("start anchor", func(t *testing.T) {
+		compiler := NewCompiler()
+
+		machine, err := compiler.Compile(&ast.StartAnchor{})
+		if err != nil {
+			t.Fatalf("unexpected compile error: %v", err)
+		}
+
+		transition := machine.Start.Transitions[0]
+
+		if transition.Type != TransitionStartAnchor || transition.To != machine.Accept {
+			t.Fatal("unexpected start anchor NFA")
+		}
+	})
+
+	t.Run("end anchor", func(t *testing.T) {
+		compiler := NewCompiler()
+
+		machine, err := compiler.Compile(&ast.EndAnchor{})
+		if err != nil {
+			t.Fatalf("unexpected compile error: %v", err)
+		}
+
+		transition := machine.Start.Transitions[0]
+
+		if transition.Type != TransitionEndAnchor || transition.To != machine.Accept {
+			t.Fatal("unexpected end anchor NFA")
+		}
+	})
 }
 
 func TestCompileConcat(t *testing.T) {

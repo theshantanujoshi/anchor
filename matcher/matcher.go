@@ -8,6 +8,15 @@ import "regex/nfa"
 // EpsilonClosure returns the states reachable from states by taking zero or
 // more epsilon transitions. Each reachable state appears at most once.
 func EpsilonClosure(states []*nfa.State) []*nfa.State {
+	return epsilonClosureAt(states, false, false)
+}
+
+// epsilonClosureAt returns the states reachable from states by taking
+// zero or more epsilon transitions, additionally following
+// TransitionStartAnchor when atStart is true and TransitionEndAnchor
+// when atEnd is true. This lets ^ and $ act as zero-width assertions
+// tied to the matcher's current position in the input.
+func epsilonClosureAt(states []*nfa.State, atStart, atEnd bool) []*nfa.State {
 	closure := make([]*nfa.State, 0, len(states))
 	seen := make(map[*nfa.State]bool)
 
@@ -24,7 +33,11 @@ func EpsilonClosure(states []*nfa.State) []*nfa.State {
 		state := closure[index]
 
 		for _, transition := range state.Transitions {
-			if transition.Type != nfa.TransitionEpsilon || transition.To == nil || seen[transition.To] {
+			followable := transition.Type == nfa.TransitionEpsilon ||
+				(transition.Type == nfa.TransitionStartAnchor && atStart) ||
+				(transition.Type == nfa.TransitionEndAnchor && atEnd)
+
+			if !followable || transition.To == nil || seen[transition.To] {
 				continue
 			}
 
@@ -90,16 +103,20 @@ func transitionMatches(transition nfa.Transition, input rune) bool {
 	}
 }
 
-// Match reports whether machine accepts input in its entirety.
+// Match reports whether machine accepts input in its entirety. The ^
+// and $ anchors are satisfied at the start and end of input
+// respectively.
 func Match(machine *nfa.NFA, input string) bool {
 	if machine == nil || machine.Start == nil {
 		return false
 	}
 
-	current := EpsilonClosure([]*nfa.State{machine.Start})
+	runes := []rune(input)
 
-	for _, char := range input {
-		current = EpsilonClosure(Move(current, char))
+	current := epsilonClosureAt([]*nfa.State{machine.Start}, true, len(runes) == 0)
+
+	for i, char := range runes {
+		current = epsilonClosureAt(Move(current, char), false, i == len(runes)-1)
 		if len(current) == 0 {
 			return false
 		}

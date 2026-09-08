@@ -55,6 +55,12 @@ func TestEngineMatchesEndToEnd(t *testing.T) {
 		{`\s`, " ", true},
 		{`\s`, "a", false},
 		{`a\sb`, "a b", true},
+		{"^abc$", "abc", true},
+		{"^abc$", "abcd", false},
+		{"^abc$", "xabc", false},
+		{"^$", "", true},
+		{"^$", "a", false},
+		{"a^b", "ab", false},
 	}
 
 	for _, tc := range cases {

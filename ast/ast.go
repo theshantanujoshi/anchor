@@ -68,3 +68,15 @@ type CharRange struct {
 	Lo rune
 	Hi rune
 }
+
+// StartAnchor represents the ^ assertion: matches at the start of
+// the input without consuming any characters.
+type StartAnchor struct{}
+
+func (*StartAnchor) node() {}
+
+// EndAnchor represents the $ assertion: matches at the end of the
+// input without consuming any characters.
+type EndAnchor struct{}
+
+func (*EndAnchor) node() {}

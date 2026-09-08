@@ -10,6 +10,8 @@ const (
 	TransitionLiteral
 	TransitionAny
 	TransitionCharClass
+	TransitionStartAnchor
+	TransitionEndAnchor
 )
 
 type State struct {
@@ -105,6 +107,30 @@ func AddCharClass(from, to *State, ranges []Range, negated bool) {
 			Ranges:  ranges,
 			Negated: negated,
 			To:      to,
+		},
+	)
+}
+
+// AddStartAnchor adds a zero-width transition that is only followable
+// at the start of the input, representing the ^ assertion.
+func AddStartAnchor(from, to *State) {
+	from.Transitions = append(
+		from.Transitions,
+		Transition{
+			Type: TransitionStartAnchor,
+			To:   to,
+		},
+	)
+}
+
+// AddEndAnchor adds a zero-width transition that is only followable
+// at the end of the input, representing the $ assertion.
+func AddEndAnchor(from, to *State) {
+	from.Transitions = append(
+		from.Transitions,
+		Transition{
+			Type: TransitionEndAnchor,
+			To:   to,
 		},
 	)
 }

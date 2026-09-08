@@ -78,3 +78,24 @@ func TestPrintNegatedCharClass(t *testing.T) {
 		)
 	}
 }
+
+func TestPrintAnchors(t *testing.T) {
+	node := &Concat{
+		Left:  &StartAnchor{},
+		Right: &EndAnchor{},
+	}
+
+	expected := "Concat\n" +
+		"  StartAnchor\n" +
+		"  EndAnchor\n"
+
+	actual := Print(node)
+
+	if actual != expected {
+		t.Fatalf(
+			"expected:\n%q\ngot:\n%q",
+			expected,
+			actual,
+		)
+	}
+}

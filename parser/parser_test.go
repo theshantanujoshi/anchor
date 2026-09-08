@@ -86,6 +86,16 @@ func TestParserPrimary(t *testing.T) {
 			input:    `\s`,
 			expected: shorthandCharClass('s'),
 		},
+		{
+			name:     "start anchor",
+			input:    "^",
+			expected: &ast.StartAnchor{},
+		},
+		{
+			name:     "end anchor",
+			input:    "$",
+			expected: &ast.EndAnchor{},
+		},
 	}
 
 	for _, tt := range tests {
@@ -189,6 +199,30 @@ func TestParsedQuantifiers(t *testing.T) {
 				t.Fatalf("expected %#v, got %#v", tt.expected, actual)
 			}
 		})
+	}
+}
+
+func TestParserAnchoredExpression(t *testing.T) {
+	p := New("^ab$")
+
+	actual, err := p.Parse()
+	if err != nil {
+		t.Fatalf("unexpected parse error: %v", err)
+	}
+
+	expected := &ast.Concat{
+		Left: &ast.Concat{
+			Left: &ast.Concat{
+				Left:  &ast.StartAnchor{},
+				Right: &ast.Literal{Value: 'a'},
+			},
+			Right: &ast.Literal{Value: 'b'},
+		},
+		Right: &ast.EndAnchor{},
+	}
+
+	if !reflect.DeepEqual(actual, expected) {
+		t.Fatalf("expected %#v, got %#v", expected, actual)
 	}
 }
 

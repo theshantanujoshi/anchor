@@ -51,6 +51,10 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 			prefix = "^"
 		}
 		fmt.Fprintf(builder, "%sCharClass(%s%s)\n", indent, prefix, formatRanges(n.Ranges))
+	case *StartAnchor:
+		fmt.Fprintf(builder, "%sStartAnchor\n", indent)
+	case *EndAnchor:
+		fmt.Fprintf(builder, "%sEndAnchor\n", indent)
 	default:
 		fmt.Fprintf(builder, "%sUnknown\n", indent)
 	}

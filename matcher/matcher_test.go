@@ -127,6 +127,26 @@ func TestMatchHandlesEpsilonAndWildcardTransitions(t *testing.T) {
 	}
 }
 
+func TestMatchHandlesAnchors(t *testing.T) {
+	machine := compile(t, &ast.Concat{
+		Left: &ast.Concat{
+			Left:  &ast.StartAnchor{},
+			Right: &ast.Literal{Value: 'a'},
+		},
+		Right: &ast.EndAnchor{},
+	})
+
+	if !Match(machine, "a") {
+		t.Fatal("expected \"a\" to match ^a$")
+	}
+
+	for _, input := range []string{"", "ab", "ba"} {
+		if Match(machine, input) {
+			t.Fatalf("expected %q not to match ^a$", input)
+		}
+	}
+}
+
 func compile(t *testing.T, node ast.Node) *nfa.NFA {
 	t.Helper()
 
