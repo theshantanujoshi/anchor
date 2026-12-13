@@ -47,3 +47,8 @@ go run ./cmd/regex search --dialect project-v1 --engine nfa 'a{2,4}' xaaay
 CLI defaults to baseline syntax; the new library API defaults to project syntax.
 The inspect command describes AST features and NFA eligibility; it currently
 does not certify requested advanced execution options. Use Compile for that.
+
+Lazy repetition is supported by both engines under first policy. Longest policy
+rejects lazy patterns with incompatible_policy. Word-boundary assertions remain
+on the NFA under auto routing; advanced translation uses explicit ASCII checks
+so backend Unicode defaults cannot change boundary behavior.

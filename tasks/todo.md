@@ -318,9 +318,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] `*?`, `+?`, `??`, and bounded lazy forms produce the expected leftmost-first matches.
-- [ ] Baseline repeated-quantifier behavior remains confined to its documented compatibility profile.
-- [ ] Unsupported preference/order combinations return a clear error rather than pretending laziness affects leftmost-longest selection.
+- [x] `*?`, `+?`, `??`, and bounded lazy forms produce the expected leftmost-first matches.
+- [x] Baseline repeated-quantifier behavior remains confined to its documented compatibility profile.
+- [x] Unsupported preference/order combinations return a clear error rather than pretending laziness affects leftmost-longest selection.
 
 **Verification:** `go test ./... -run 'Test.*(Lazy|Priority|Repeat)'`; `go build ./...`. Manual check: Compare `a+` with `a+?` on `aaa` under leftmost-first semantics.
 

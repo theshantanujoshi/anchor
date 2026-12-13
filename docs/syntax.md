@@ -15,7 +15,7 @@ Project syntax rejects invalid UTF-8, unknown/trailing escapes, unclosed classes
 stacked quantifiers, and malformed bounds. Escaped brackets, braces, anchors,
 and hyphens are literal. Within classes, escaped backslash, brackets, caret,
 and hyphen are supported; shorthand/property escapes in classes remain reserved.
-Escaped hyphens never create ranges. Lazy, possessive repetition,
+Escaped hyphens never create ranges. Possessive repetition,
 lookbehind, references, and flags remain upcoming features.
 Positive `(?=...)` and negative `(?!...)` lookahead parse in project syntax
 and execute through the advanced backend with explicit leftmost-first policy.
@@ -43,3 +43,15 @@ returns JSON describing dialect, features, capture count, NFA eligibility,
 state estimate, and match policy. Analysis does not allocate the NFA or match
 input. Invalid syntax returns a diagnostic; valid patterns exceeding compilation
 budgets produce a report with `nfa_eligible: false` and a reason.
+
+Project lazy forms are `*?`, `+?`, `??`, `{n}?`, `{n,}?`, and `{n,m}?`.
+Use explicit leftmost-first policy; the public compiler rejects lazy expressions
+under longest policy rather than silently ignoring their preference. Baseline
+syntax retains upstream stacked-operator interpretation.
+
+Outside classes, project `\b` and `\B` assert an ASCII word boundary and its
+complement. Word characters are `[A-Za-z0-9_]`. Non-ASCII letters are nonword
+characters for these assertions; on empty input `\b` fails and `\B` succeeds.
+`\A` and `\z` are explicit absolute start/end anchors. Multiline/scoped flags
+and additional dialect-specific anchor variants remain planned. Boundary escapes
+inside classes remain unsupported.

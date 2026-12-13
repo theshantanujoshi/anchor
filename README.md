@@ -31,11 +31,11 @@ Expected output: `found: "aaa"`.
 ## Project status
 
 Implemented: strict project and baseline syntax profiles, bounded repetitions,
-noncapturing and named groups, positive/negative lookahead, diagnostics, AST
+noncapturing and named groups, lazy quantifiers, ASCII word boundaries,
+positive/negative lookahead, diagnostics, AST
 printing, capability inspection, full matching, and substring search.
 
-External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Lazy quantifiers,
-flags, lookbehind, backreferences, replacement, and split are not implemented.
+External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Flags, lookbehind, backreferences, replacement, and split are not implemented.
 The [roadmap](tasks/plan.md) describes future work; it is not a support claim.
 
 The module still declares `regex`; the executable is still named `regex`.
@@ -51,8 +51,8 @@ go vet ./...
 ```
 
 Race testing requires a working CGO-enabled toolchain. It has not been certified
-in the current development environment. Feature development is paused after
-named captures; documentation maintenance continues.
+in the current development environment. Feature development has resumed locally. See the roadmap and progress log for
+implemented work and current limitations.
 
 ## Attribution
 

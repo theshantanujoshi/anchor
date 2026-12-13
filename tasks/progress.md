@@ -100,3 +100,12 @@ tutorial, engine/capture how-to guides, CLI/API reference, and hybrid-execution
 explanation. Added a runnable Go capture example. Verified local documentation
 links, all CLI example outcomes, expected error behavior, Go example output,
 full tests, build, and vet. Feature development remains paused.
+
+Resumed at the user's request, with an explicit no-push constraint. Implemented
+Task 16 lazy repetition across AST/parser, ordered/tagged NFA, backend lowering,
+inspection, and printing. Longest-policy lazy requests are rejected explicitly.
+Implemented the ASCII boundary/absolute-anchor slice of Task 18: \b, \B, \A,
+and \z. Multiline flags and other dialect-specific variants remain outstanding.
+Conformance tests compare both engines' search captures and full matching with
+Go regexp across lazy quantifiers, Unicode-adjacent boundaries, empty inputs,
+and absolute anchors. No changes from this work have been pushed.

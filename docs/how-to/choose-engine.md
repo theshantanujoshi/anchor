@@ -30,3 +30,11 @@ Timeout applies only to advanced execution. Zero selects 100 ms; positive values
 up to one second are accepted. Checks are approximate and can overshoot; this
 is not immediate cancellation or a hard deadline. The NFA currently has no
 per-call time budget. See [limits](../reference/api.md#limits).
+
+To prefer the shortest repetition at the earliest match, use a lazy quantifier:
+
+```powershell
+go run ./cmd/regex search --dialect project-v1 --policy leftmost-first 'a+?' aaa
+```
+
+Expected output: `found: "a"`. Project lazy patterns require first policy.
