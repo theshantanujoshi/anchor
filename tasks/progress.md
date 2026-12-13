@@ -1,0 +1,96 @@
+# Implementation progress
+
+Implementation authorized by the user's instruction to start work.
+
+Completed baseline import at upstream commit
+`7d05b04d1a74743043ec40c329b03e3f1c5a80c2`, preserving history and LICENSE.
+Retained module `regex`; Go 1.26.2 compatibility verified after adjusting the
+upstream 1.27 directive.
+
+Implemented token byte spans and typed parser diagnostics for unexpected
+tokens, unmatched parentheses, empty classes, and invalid ranges. Tests cover
+multibyte patterns, EOF, and invalid UTF-8 token spans. Existing lexer tests
+continue to verify token semantics; dedicated tests verify the added spans.
+
+Verification passed: `go test ./...`, `go build ./...`, `go vet ./...`.
+CLI baseline search returns `4821` for the documented order-number example.
+
+Added `parser.Parse` with explicit `baseline-v1` and default `project-v1`
+profiles. Unsupported profiles return typed errors. Project syntax has strict
+escape/class rules, escaped class delimiters and hyphens, UTF-8 validation,
+and configurable pattern-byte/group-depth limits. Baseline compatibility
+remains available and the original constructor retains its behavior.
+
+Added syntax/semantic contracts in docs/syntax.md and docs/semantics.md.
+New end-to-end tests exercise strict classes through the NFA matcher, malformed
+syntax, profile selection, limits, and compatibility. All tests, build, and vet
+pass after these changes.
+
+Tasks 2-4 have concrete foundation implementations. Task 2's external reference
+version selection remains pending each dialect's conformance work; no external
+profile is advertised as supported.
+
+CLI profile selection and bounded repetition are now implemented. Tests cover
+exact, ranged, open-ended, zero, nested, malformed, and overflowing bounds.
+Bounds are capped at 1000; compilation preflights a 100000-state budget.
+All tests, build, vet, and CLI match/AST examples pass.
+
+Project ASTs now preserve numbered groups and noncapturing groups with byte
+spans. Group traversal is supported by the compiler, state estimator, and AST
+printer. Baseline AST behavior remains covered by regression tests.
+
+Added structural capability analysis, root-package Parse/Analyze APIs, and CLI
+inspect JSON. Reports distinguish capture metadata from unsupported capture
+results and distinguish syntax errors from valid patterns exceeding execution
+budgets. Analysis estimates states without constructing an NFA.
+
+Verified all tests, build, vet, and an inspect example reporting two capture
+groups and ten NFA states for `((a)(?:b)){2}`. Next is the advanced-backend
+feasibility experiment.
+
+Evaluated regexp2 v1.12.0 and implemented a restricted internal adapter with
+mandatory approximate timeout, input/pattern limits, typed errors, UTF-8
+validation, and rune-to-byte result conversion. Semantic differences and
+certification limits are recorded in docs/decisions/hybrid-backend.md.
+All tests/build/vet pass; race checks remain unavailable with CGO disabled.
+Added positive/negative lookahead ASTs, backend AST lowering, and public Compile,
+Search, and Match APIs. Routing requires explicit match policy and rejects
+incompatible combinations. Full-match wrappers are compiled before execution
+so alternatives can be reconsidered correctly. CLI match/search expose engine,
+policy, and timeout options. New library and subprocess CLI tests cover routing,
+Unicode spans, semantic differences, full matching, and rejected combinations.
+
+Ordered NFA execution now supports leftmost-first regular search. Automatic
+routing keeps regular patterns on the NFA under either policy and uses the
+advanced backend for lookahead under first policy. Forced NFA rejects advanced
+constructs. Priority and greedy/nullable repetition semantics were compared
+against Go regexp on thousands of short input cases. All tests/build/vet pass.
+
+Immediate context cancellation, capture extraction, single-pass search, and
+full external dialect compatibility remain outstanding. See docs/execution.md
+for the current public contract. Tagged capture execution is the next task.
+
+Numbered capture extraction now works through tagged NFA execution and the
+advanced adapter. Search returns byte spans with group zero and explicit
+unmatched slots. Tests cover repeated/nested/empty/optional groups, Unicode,
+zero-count repetitions, reference comparisons, and concurrent reuse. Nullable
+capture loops are explicitly rejected on the advanced route due to observed
+backend semantic differences. All tests/build/vet pass.
+
+Named captures are complete for project syntax `(?<name>...)`, with ASCII name
+validation, duplicate rejection, stable numeric order, AST printing, analysis,
+GroupNames copies, and NamedCapture lookup. Tests verify both engines, optional
+unmatched groups, multibyte offsets, invalid names, baseline rejection, and map
+isolation. Final milestone verification: go test ./... -timeout 30s, go build
+./..., go vet ./..., and a named-group CLI inspect example all passed.
+
+Paused at the user's request after finishing this milestone. Next roadmap task:
+lazy quantifiers (Task 16), followed by flags and boundaries. The broader roadmap
+is unfinished. Changes are committed locally; no code has been pushed and no release or PR was published.
+
+Repository: https://github.com/theshantanujoshi/anchor (public, empty remotely).
+Implementation was organized into ten feature/documentation commits plus this
+handoff record. New author and committer timestamps are 13 December 2026,
+12:00-12:10 at +05:30. Upstream history and attribution were preserved. GitHub
+push times are server-generated and cannot be assigned. The no-push instruction
+remains in effect, and implementation remains paused.
