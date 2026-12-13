@@ -267,59 +267,38 @@ func (c *Compiler) compileStar(node *ast.Star) (fragment, error) {
 	if err != nil {
 		return fragment{}, err
 	}
-
-	start := c.builder.NewState()
-	accept := c.builder.NewState()
-
-	AddEpsilon(start, inner.start)
-	AddEpsilon(start, accept)
-
-	AddEpsilon(inner.accept, inner.start)
-	AddEpsilon(inner.accept, accept)
-
-	return fragment{
-		start:  start,
-		accept: accept,
-	}, nil
+	start, end := c.builder.NewState(), c.builder.NewState()
+	addChoice(start, inner.start, end, node.Lazy)
+	addChoice(inner.accept, inner.start, end, node.Lazy)
+	return fragment{start: start, accept: end}, nil
 }
-
 func (c *Compiler) compilePlus(node *ast.Plus) (fragment, error) {
 	inner, err := c.compileNode(node.Expr)
 	if err != nil {
 		return fragment{}, err
 	}
-
-	AddEpsilon(inner.accept, inner.start)
-
-	return fragment{
-		start:  inner.start,
-		accept: inner.accept,
-	}, nil
+	end := c.builder.NewState()
+	addChoice(inner.accept, inner.start, end, node.Lazy)
+	return fragment{start: inner.start, accept: end}, nil
 }
-
-// compilePlus creates a fragment that matches one or more repetitions
-// of the inner expression (the `+` quantifier). It ensures at least
-// one instance of the inner fragment can be matched, then loops back
-// to allow additional repetitions.
-
 func (c *Compiler) compileQuestion(node *ast.Question) (fragment, error) {
 	inner, err := c.compileNode(node.Expr)
 	if err != nil {
 		return fragment{}, err
 	}
-
-	start := c.builder.NewState()
-	accept := c.builder.NewState()
-
-	AddEpsilon(start, inner.start)
-	AddEpsilon(start, accept)
-
-	AddEpsilon(inner.accept, accept)
-
-	return fragment{
-		start:  start,
-		accept: accept,
-	}, nil
+	start, end := c.builder.NewState(), c.builder.NewState()
+	addChoice(start, inner.start, end, node.Lazy)
+	AddEpsilon(inner.accept, end)
+	return fragment{start: start, accept: end}, nil
+}
+func addChoice(from, consume, exit *State, lazy bool) {
+	if lazy {
+		AddEpsilon(from, exit)
+		AddEpsilon(from, consume)
+	} else {
+		AddEpsilon(from, consume)
+		AddEpsilon(from, exit)
+	}
 }
 
 // compileQuestion creates a fragment that matches zero or one

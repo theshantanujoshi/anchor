@@ -60,7 +60,7 @@ func stateCost(node ast.Node, depth int) (int, error) {
 		if e != nil {
 			return 0, e
 		}
-		cost = a
+		cost = a + 1
 	case *ast.Question:
 		a, e := child(n.Expr)
 		if e != nil {
@@ -107,12 +107,12 @@ func (c *Compiler) compileRepeat(n *ast.Repeat) (fragment, error) {
 		}
 	}
 	if n.Max < 0 {
-		if err := appendNode(&ast.Star{Expr: n.Expr}); err != nil {
+		if err := appendNode(&ast.Star{Expr: n.Expr, Lazy: n.Lazy}); err != nil {
 			return fragment{}, err
 		}
 	} else {
 		for i := n.Min; i < n.Max; i++ {
-			if err := appendNode(&ast.Question{Expr: n.Expr}); err != nil {
+			if err := appendNode(&ast.Question{Expr: n.Expr, Lazy: n.Lazy}); err != nil {
 				return fragment{}, err
 			}
 		}

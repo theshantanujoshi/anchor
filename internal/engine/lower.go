@@ -79,15 +79,30 @@ func lower(node ast.Node, depth int) (string, error) {
 		}
 		return wrap(n.Expr, "")
 	case *ast.Star:
-		return wrap(n.Expr, "*")
+		suffix := "*"
+		if n.Lazy {
+			suffix += "?"
+		}
+		return wrap(n.Expr, suffix)
 	case *ast.Plus:
-		return wrap(n.Expr, "+")
+		suffix := "+"
+		if n.Lazy {
+			suffix += "?"
+		}
+		return wrap(n.Expr, suffix)
 	case *ast.Question:
-		return wrap(n.Expr, "?")
+		suffix := "?"
+		if n.Lazy {
+			suffix += "?"
+		}
+		return wrap(n.Expr, suffix)
 	case *ast.Repeat:
 		suffix := fmt.Sprintf("{%d,%d}", n.Min, n.Max)
 		if n.Max < 0 {
 			suffix = fmt.Sprintf("{%d,}", n.Min)
+		}
+		if n.Lazy {
+			suffix += "?"
 		}
 		return wrap(n.Expr, suffix)
 	case *ast.Lookahead:

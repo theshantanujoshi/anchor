@@ -33,7 +33,7 @@ func TestBoundedRepetition(t *testing.T) {
 }
 
 func TestRepetitionErrorsAndExpansionLimit(t *testing.T) {
-	for _, pattern := range []string{"a{3,2}", "a{1001}", "a{999999999999999999999}", "a{}", "a{,2}", "a{2", "a{2}?", "a{2}{3}", "a{+2}"} {
+	for _, pattern := range []string{"a{3,2}", "a{1001}", "a{999999999999999999999}", "a{}", "a{,2}", "a{2", "a{2}{3}", "a{+2}"} {
 		if _, err := parser.Parse(pattern, parser.Options{}); err == nil {
 			t.Errorf("accepted %q", pattern)
 		}

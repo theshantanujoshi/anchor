@@ -33,6 +33,9 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 		}
 		printNode(builder, n.Expr, depth+1)
 	case *Repeat:
+		if n.Lazy {
+			fmt.Fprintf(builder, "%sLazy\n", indent)
+		}
 		fmt.Fprintf(builder, "%sRepeat(%d,%d)\n", indent, n.Min, n.Max)
 		printNode(builder, n.Expr, depth+1)
 	case *Literal:
@@ -50,12 +53,21 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 		printNode(builder, n.Left, depth+1)
 		printNode(builder, n.Right, depth+1)
 	case *Star:
+		if n.Lazy {
+			fmt.Fprintf(builder, "%sLazy\n", indent)
+		}
 		fmt.Fprintf(builder, "%sStar\n", indent)
 		printNode(builder, n.Expr, depth+1)
 	case *Plus:
+		if n.Lazy {
+			fmt.Fprintf(builder, "%sLazy\n", indent)
+		}
 		fmt.Fprintf(builder, "%sPlus\n", indent)
 		printNode(builder, n.Expr, depth+1)
 	case *Question:
+		if n.Lazy {
+			fmt.Fprintf(builder, "%sLazy\n", indent)
+		}
 		fmt.Fprintf(builder, "%sQuestion\n", indent)
 		printNode(builder, n.Expr, depth+1)
 	case *CharClass:

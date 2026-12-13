@@ -8,7 +8,7 @@ import (
 )
 
 func TestStrictProfile(t *testing.T) {
-	for _, pattern := range []string{`\`, `[abc`, `\q`, `a**`, `a*?`, `[\d]`} {
+	for _, pattern := range []string{`\`, `[abc`, `\q`, `a**`, `[\d]`} {
 		if _, err := Parse(pattern, Options{}); err == nil {
 			t.Errorf("accepted %q", pattern)
 		}

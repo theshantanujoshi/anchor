@@ -117,7 +117,7 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 	for {
 		isRepeat := p.current.Type == lexer.TokenStar || p.current.Type == lexer.TokenPlus || p.current.Type == lexer.TokenQuestion || p.current.Type == lexer.TokenRepeat
 		if p.strict && repeated && isRepeat {
-			return nil, p.diagnostic("unsupported_quantifier", "stacked, lazy, and possessive quantifiers are not supported yet")
+			return nil, p.diagnostic("unsupported_quantifier", "stacked and possessive quantifiers are not supported")
 		}
 		if isRepeat {
 			repeated = true
@@ -152,6 +152,19 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 
 		default:
 			return node, nil
+		}
+		if p.strict && p.current.Type == lexer.TokenQuestion {
+			switch n := node.(type) {
+			case *ast.Star:
+				n.Lazy = true
+			case *ast.Plus:
+				n.Lazy = true
+			case *ast.Question:
+				n.Lazy = true
+			case *ast.Repeat:
+				n.Lazy = true
+			}
+			p.advance()
 		}
 	}
 }

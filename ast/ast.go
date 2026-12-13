@@ -10,6 +10,7 @@ type Node interface { // Define the node interface that all AST nodes must imple
 
 // Repeat represents inclusive bounds; Max == -1 means unbounded.
 type Repeat struct {
+	Lazy     bool
 	Expr     Node
 	Min, Max int
 }
@@ -59,18 +60,21 @@ type Alternation struct {
 func (*Alternation) node() {}
 
 type Star struct {
+	Lazy bool
 	Expr Node
 }
 
 func (*Star) node() {}
 
 type Plus struct {
+	Lazy bool
 	Expr Node
 }
 
 func (*Plus) node() {}
 
 type Question struct {
+	Lazy bool
 	Expr Node
 }
 

@@ -48,15 +48,27 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 			}
 			stack = append(stack, x.Expr)
 		case *ast.Repeat:
+			if x.Lazy {
+				features["lazy_repetition"] = true
+			}
 			features["bounded_repetition"] = true
 			stack = append(stack, x.Expr)
 		case *ast.Star:
+			if x.Lazy {
+				features["lazy_repetition"] = true
+			}
 			features["repetition"] = true
 			stack = append(stack, x.Expr)
 		case *ast.Plus:
+			if x.Lazy {
+				features["lazy_repetition"] = true
+			}
 			features["repetition"] = true
 			stack = append(stack, x.Expr)
 		case *ast.Question:
+			if x.Lazy {
+				features["lazy_repetition"] = true
+			}
 			features["repetition"] = true
 			stack = append(stack, x.Expr)
 		case *ast.Concat:
@@ -84,6 +96,12 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		return r, nil
 	}
 	r.NFAEligible = true
+	if ast.HasLazy(node) {
+		r.MatchPolicy = "leftmost-first"
+		r.CaptureResults = true
+		r.Reason = "Lazy repetition requires leftmost-first policy; supported by the ordered NFA."
+		return r, nil
+	}
 	r.CaptureResults = true
 	r.Reason = "Supported by the Thompson NFA for full matching and leftmost-longest search; search returns numbered capture spans."
 	return r, nil

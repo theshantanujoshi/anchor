@@ -78,6 +78,9 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy}
+	if options.Policy == Longest && ast.HasLazy(node) {
+		return nil, &ExecutionError{Code: "incompatible_policy"}
+	}
 	p.names = collectNames(node)
 	if options.Policy == Longest {
 		if options.Engine == Advanced {
