@@ -22,6 +22,10 @@ func TestCLIProcess(t *testing.T) {
 		want string
 		fail bool
 	}{
+		{[]string{"search", "--dialect", "project-v1", "(?im)^abc$", "x\nABC\ny"}, `found: "ABC"`, false},
+		{[]string{"search", "--dialect", "project-v1", "--engine", "advanced", "--policy", "leftmost-first", "(?im)^abc$", "x\nABC\ny"}, `found: "ABC"`, false},
+		{[]string{"inspect", "--dialect", "project-v1", "(?i:a)(?-s)."}, `"flags"`, false},
+		{[]string{"parse", "--dialect", "project-v1", "(?m-m)a"}, "invalid_flags", true},
 		{[]string{"search", "--dialect", "project-v1", "--policy", "leftmost-first", "foo(?=bar)", "foobar"}, `found: "foo"`, false},
 		{[]string{"match", "--dialect", "project-v1", "--policy", "leftmost-first", "a|ab", "ab"}, "match", false},
 		{[]string{"search", "a|ab", "ab"}, `found: "ab"`, false},

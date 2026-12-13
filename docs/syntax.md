@@ -52,9 +52,12 @@ syntax retains upstream stacked-operator interpretation.
 Outside classes, project `\b` and `\B` assert an ASCII word boundary and its
 complement. Word characters are `[A-Za-z0-9_]`. Non-ASCII letters are nonword
 characters for these assertions; on empty input `\b` fails and `\B` succeeds.
-`\A` and `\z` are explicit absolute start/end anchors. Multiline flags
-and additional dialect-specific anchor variants remain planned. Boundary escapes
-inside classes remain unsupported.
+`\A` and `\z` are absolute start/end anchors even with `m` enabled. Without `m`,
+`^` and `$` also match only absolute boundaries. With `m`, `^` additionally
+matches after LF and `$` before LF, including a final LF. CR is an ordinary
+character: in CRLF, `$` matches between CR and LF. Other newline conventions and
+dialect-specific anchors remain deferred. Boundary escapes inside classes remain
+unsupported.
 
 ## Flags
 
@@ -70,3 +73,9 @@ already Anchor's default; `(?-s)` excludes LF. Combine settings before/after
 one minus sign. Duplicate, conflicting, unknown, and incomplete settings return
 positioned diagnostics. Baseline syntax does not enable flags. Inspection shows
 flag metadata and the resolved character classes used by both engines.
+
+`m` enables LF line boundaries for `^` and `$`; `(?-m)` restores absolute-only
+behavior. For example, `(?im)^abc$` finds `ABC` in `x\nABC\ny`, while
+`(?im)\Aabc\z` does not. These examples use LF characters in the input, not a
+literal backslash and `n`. Unicode folding, free-spacing (`x`), ungreedy (`U`),
+and ECMAScript execution flags (`g`/`y`) are not supported.

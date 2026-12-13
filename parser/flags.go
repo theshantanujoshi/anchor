@@ -5,7 +5,7 @@ import (
 	"regex/lexer"
 )
 
-type flags struct{ insensitive, noDotAll bool }
+type flags struct{ insensitive, noDotAll, multiline bool }
 
 // flagHeader consumes the header following (? and leaves the body current.
 func (p *Parser) flagHeader() (spec string, scoped bool, err error) {
@@ -26,8 +26,8 @@ func (p *Parser) flagHeader() (spec string, scoped bool, err error) {
 		if t.Value == '-' && !disable {
 			disable = true
 		} else {
-			if t.Value != 'i' && t.Value != 's' {
-				return "", false, p.diagnostic("unsupported_flag", "supported flags are i and s")
+			if t.Value != 'i' && t.Value != 's' && t.Value != 'm' {
+				return "", false, p.diagnostic("unsupported_flag", "supported flags are i, m, and s")
 			}
 			if seen[t.Value] {
 				return "", false, p.diagnostic("invalid_flags", "duplicate or conflicting flag")
@@ -37,6 +37,8 @@ func (p *Parser) flagHeader() (spec string, scoped bool, err error) {
 			switch t.Value {
 			case 'i':
 				p.flags.insensitive = !disable
+			case 'm':
+				p.flags.multiline = !disable
 			case 's':
 				p.flags.noDotAll = disable
 			}

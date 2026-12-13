@@ -30,11 +30,12 @@ type Range struct {
 }
 
 type Transition struct {
-	Type    TransitionType
-	Value   rune
-	Ranges  []Range
-	Negated bool
-	To      *State
+	Multiline bool // LF line boundaries for start/end assertion transitions.
+	Type      TransitionType
+	Value     rune
+	Ranges    []Range
+	Negated   bool
+	To        *State
 }
 
 type NFA struct {

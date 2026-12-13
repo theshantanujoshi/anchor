@@ -84,9 +84,17 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 		}
 		fmt.Fprintf(builder, "%sCharClass(%s%s)\n", indent, prefix, formatRanges(n.Ranges))
 	case *StartAnchor:
-		fmt.Fprintf(builder, "%sStartAnchor\n", indent)
+		if n.Multiline {
+			fmt.Fprintf(builder, "%sStartAnchor(multiline)\n", indent)
+		} else {
+			fmt.Fprintf(builder, "%sStartAnchor\n", indent)
+		}
 	case *EndAnchor:
-		fmt.Fprintf(builder, "%sEndAnchor\n", indent)
+		if n.Multiline {
+			fmt.Fprintf(builder, "%sEndAnchor(multiline)\n", indent)
+		} else {
+			fmt.Fprintf(builder, "%sEndAnchor\n", indent)
+		}
 	default:
 		fmt.Fprintf(builder, "%sUnknown\n", indent)
 	}

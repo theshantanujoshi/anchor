@@ -25,7 +25,8 @@ at successive input positions, so a linear-time unanchored search guarantee is
 not claimed. Search returns numbered capture spans, including group zero. Unmatched groups use -1,-1; empty groups have equal nonnegative offsets. Longest ties retain the first prioritized capture path.
 
 Advanced compilation translates the AST: shorthand classes become explicit
-ranges, dot includes newline, and anchors use absolute boundaries. Source is
+ranges. Scoped flags resolve to shared ASCII classes and explicit LF assertions;
+dot includes newline by default and absolute escapes never become line anchors. Source is
 never passed unchecked to regexp2. Groups preserve numbering through lowering. Nullable loops containing captures
 are rejected on the advanced route because its final-capture behavior differs
 from the project semantics. The NFA supports these loops.

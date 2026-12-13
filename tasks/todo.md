@@ -342,9 +342,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Flags affect only the lexical scope and profiles where they are defined.
-- [ ] Dot/newline and start/end behavior have explicit test cases for each supported mode.
-- [ ] Invalid, conflicting, or unsupported flags produce positioned diagnostics; global/sticky ECMAScript execution flags remain deferred to its profile task.
+- [x] Flags affect only the lexical scope and profiles where they are defined.
+- [x] Dot/newline and start/end behavior have explicit test cases for each supported mode.
+- [x] Invalid, conflicting, or unsupported flags produce positioned diagnostics; global/sticky ECMAScript execution flags remain deferred to its profile task.
 
 **Verification:** `go test ./... -run 'Test.*Flag'`; `go build ./...`. Manual check: Inspect nested flag scopes and newline-sensitive search.
 
@@ -366,9 +366,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Word boundaries use the selected profile's documented word-character definition.
-- [ ] Absolute start/end and line assertions distinguish final-newline and multiline cases correctly.
-- [ ] Assertions compose with zero-width matches, captures, and full-string matching without off-by-one errors.
+- [x] Word boundaries use the selected profile's documented word-character definition.
+- [x] Absolute start/end and line assertions distinguish final-newline and multiline cases correctly.
+- [x] Assertions compose with zero-width matches, captures, and full-string matching without off-by-one errors.
 
 **Verification:** `go test ./... -run 'Test.*(Boundary|Anchor)'`; `go build ./...`. Manual check: Check empty input, final newlines, and non-ASCII boundary behavior.
 

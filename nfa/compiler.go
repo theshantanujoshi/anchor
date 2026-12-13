@@ -125,10 +125,10 @@ func (c *Compiler) compileNode(node ast.Node) (fragment, error) {
 		return c.compileCharClass(n), nil
 
 	case *ast.StartAnchor:
-		return c.compileStartAnchor(), nil
+		return c.compileStartAnchor(n.Multiline), nil
 
 	case *ast.EndAnchor:
-		return c.compileEndAnchor(), nil
+		return c.compileEndAnchor(n.Multiline), nil
 
 	case *ast.Concat:
 		return c.compileConcat(n)
@@ -197,11 +197,12 @@ func (c *Compiler) compileCharClass(node *ast.CharClass) fragment {
 
 // compileStartAnchor creates a fragment that matches the zero-width
 // start-of-input position.
-func (c *Compiler) compileStartAnchor() fragment {
+func (c *Compiler) compileStartAnchor(multiline bool) fragment {
 	start := c.builder.NewState()
 	accept := c.builder.NewState()
 
 	AddStartAnchor(start, accept)
+	start.Transitions[0].Multiline = multiline
 
 	return fragment{
 		start:  start,
@@ -211,11 +212,12 @@ func (c *Compiler) compileStartAnchor() fragment {
 
 // compileEndAnchor creates a fragment that matches the zero-width
 // end-of-input position.
-func (c *Compiler) compileEndAnchor() fragment {
+func (c *Compiler) compileEndAnchor(multiline bool) fragment {
 	start := c.builder.NewState()
 	accept := c.builder.NewState()
 
 	AddEndAnchor(start, accept)
+	start.Transitions[0].Multiline = multiline
 
 	return fragment{
 		start:  start,

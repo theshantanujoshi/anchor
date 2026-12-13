@@ -8,7 +8,7 @@ type captureThread struct {
 	emit  bool
 }
 
-func captureClosure(seeds []captureThread, accept *nfa.State, pos, length int, boundary bool) []captureThread {
+func captureClosure(seeds []captureThread, accept *nfa.State, pos int, ctx assertionContext) []captureThread {
 	stack := make([]captureThread, 0, len(seeds))
 	for i := len(seeds) - 1; i >= 0; i-- {
 		stack = append(stack, seeds[i])
@@ -41,18 +41,8 @@ func captureClosure(seeds []captureThread, accept *nfa.State, pos, length int, b
 		for i := len(s.Transitions) - 1; i >= 0; i-- {
 			tr := s.Transitions[i]
 			switch tr.Type {
-			case nfa.TransitionBoundary, nfa.TransitionNonBoundary:
-				if (tr.Type == nfa.TransitionBoundary) == boundary {
-					stack = append(stack, captureThread{tr.To, t.slots, false})
-				}
-			case nfa.TransitionEpsilon:
-				stack = append(stack, captureThread{tr.To, t.slots, false})
-			case nfa.TransitionStartAnchor:
-				if pos == 0 {
-					stack = append(stack, captureThread{tr.To, t.slots, false})
-				}
-			case nfa.TransitionEndAnchor:
-				if pos == length {
+			case nfa.TransitionBoundary, nfa.TransitionNonBoundary, nfa.TransitionEpsilon, nfa.TransitionStartAnchor, nfa.TransitionEndAnchor:
+				if assertionAllows(tr, ctx) {
 					stack = append(stack, captureThread{tr.To, t.slots, false})
 				}
 			default:
@@ -76,7 +66,7 @@ func SearchCaptures(machine *nfa.NFA, input string, longest bool) []int {
 			slots[i] = -1
 		}
 		slots[0] = start
-		current := captureClosure([]captureThread{{state: machine.Start, slots: slots}}, machine.Accept, start, len(runes), wordBoundary(runes, start))
+		current := captureClosure([]captureThread{{state: machine.Start, slots: slots}}, machine.Accept, start, assertionsAt(runes, start))
 		var candidate []int
 		for pos := start; ; pos++ {
 			for i, t := range current {
@@ -100,7 +90,7 @@ func SearchCaptures(machine *nfa.NFA, input string, longest bool) []int {
 					}
 				}
 			}
-			current = captureClosure(next, machine.Accept, pos+1, len(runes), wordBoundary(runes, pos+1))
+			current = captureClosure(next, machine.Accept, pos+1, assertionsAt(runes, pos+1))
 		}
 		if candidate != nil {
 			return candidate

@@ -106,11 +106,11 @@ func (l *Lexer) readEscape() Token {
 	next := l.input[l.pos]
 	if l.strict && next == 'A' {
 		l.pos++
-		return Token{Type: TokenCaret}
+		return Token{Type: TokenCaret, Value: 'A'}
 	}
 	if l.strict && next == 'z' {
 		l.pos++
-		return Token{Type: TokenDollar}
+		return Token{Type: TokenDollar, Value: 'z'}
 	}
 	if l.strict && (next == 'b' || next == 'B') {
 		l.pos++

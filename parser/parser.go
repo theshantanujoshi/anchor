@@ -233,14 +233,14 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		return p.foldClass(shorthandCharClass(letter)), nil
 
 	case lexer.TokenCaret:
+		multiline := p.flags.multiline && p.current.Value != 'A'
 		p.advance()
-
-		return &ast.StartAnchor{}, nil
+		return &ast.StartAnchor{Multiline: multiline}, nil
 
 	case lexer.TokenDollar:
+		multiline := p.flags.multiline && p.current.Value != 'z'
 		p.advance()
-
-		return &ast.EndAnchor{}, nil
+		return &ast.EndAnchor{Multiline: multiline}, nil
 
 	case lexer.TokenLParen:
 		savedFlags := p.flags

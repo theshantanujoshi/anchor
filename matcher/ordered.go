@@ -4,7 +4,7 @@ import "regex/nfa"
 
 // orderedClosure visits epsilon branches depth-first in compiler priority order.
 // A state reached twice at the same input position keeps its first path.
-func orderedClosure(seeds []*nfa.State, accept *nfa.State, pos, length int, boundary bool) []*nfa.State {
+func orderedClosure(seeds []*nfa.State, accept *nfa.State, ctx assertionContext) []*nfa.State {
 	type item struct {
 		state *nfa.State
 		emit  bool
@@ -34,18 +34,8 @@ func orderedClosure(seeds []*nfa.State, accept *nfa.State, pos, length int, boun
 		for i := len(s.Transitions) - 1; i >= 0; i-- {
 			tr := s.Transitions[i]
 			switch tr.Type {
-			case nfa.TransitionBoundary, nfa.TransitionNonBoundary:
-				if (tr.Type == nfa.TransitionBoundary) == boundary {
-					stack = append(stack, item{state: tr.To})
-				}
-			case nfa.TransitionEpsilon:
-				stack = append(stack, item{state: tr.To})
-			case nfa.TransitionStartAnchor:
-				if pos == 0 {
-					stack = append(stack, item{state: tr.To})
-				}
-			case nfa.TransitionEndAnchor:
-				if pos == length {
+			case nfa.TransitionBoundary, nfa.TransitionNonBoundary, nfa.TransitionEpsilon, nfa.TransitionStartAnchor, nfa.TransitionEndAnchor:
+				if assertionAllows(tr, ctx) {
 					stack = append(stack, item{state: tr.To})
 				}
 			default:
@@ -64,7 +54,7 @@ func SearchFirst(machine *nfa.NFA, input string) (int, int, bool) {
 	}
 	runes := []rune(input)
 	for start := 0; start <= len(runes); start++ {
-		current := orderedClosure([]*nfa.State{machine.Start}, machine.Accept, start, len(runes), wordBoundary(runes, start))
+		current := orderedClosure([]*nfa.State{machine.Start}, machine.Accept, assertionsAt(runes, start))
 		candidate := -1
 		for pos := start; ; pos++ {
 			for i, s := range current {
@@ -77,7 +67,7 @@ func SearchFirst(machine *nfa.NFA, input string) (int, int, bool) {
 			if len(current) == 0 || pos == len(runes) {
 				break
 			}
-			current = orderedClosure(Move(current, runes[pos]), machine.Accept, pos+1, len(runes), wordBoundary(runes, pos+1))
+			current = orderedClosure(Move(current, runes[pos]), machine.Accept, assertionsAt(runes, pos+1))
 		}
 		if candidate >= 0 {
 			return start, candidate, true

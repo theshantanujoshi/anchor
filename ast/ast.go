@@ -109,14 +109,12 @@ type CharRange struct {
 	Hi rune
 }
 
-// StartAnchor represents the ^ assertion: matches at the start of
-// the input without consuming any characters.
-type StartAnchor struct{}
+// StartAnchor matches the start of input, or also just after LF when Multiline.
+type StartAnchor struct{ Multiline bool }
 
 func (*StartAnchor) node() {}
 
-// EndAnchor represents the $ assertion: matches at the end of the
-// input without consuming any characters.
-type EndAnchor struct{}
+// EndAnchor matches the end of input, or also just before LF when Multiline.
+type EndAnchor struct{ Multiline bool }
 
 func (*EndAnchor) node() {}

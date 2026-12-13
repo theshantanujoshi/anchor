@@ -44,8 +44,14 @@ func lower(node ast.Node, depth int) (string, error) {
 		result = `(?s:.)`
 	case *ast.StartAnchor:
 		result = `\A`
+		if n.Multiline {
+			result = `(?:\A|(?<=\n))`
+		}
 	case *ast.EndAnchor:
 		result = `\z`
+		if n.Multiline {
+			result = `(?:\z|(?=\n))`
+		}
 	case *ast.CharClass:
 		var b strings.Builder
 		b.WriteByte('[')

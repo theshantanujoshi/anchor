@@ -35,7 +35,10 @@ noncapturing and named groups, lazy quantifiers, ASCII word boundaries,
 positive/negative lookahead, diagnostics, AST
 printing, capability inspection, full matching, and substring search.
 
-External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Flags, lookbehind, backreferences, replacement, and split are not implemented.
+Project syntax supports `i` (ASCII folding), `m` (LF line anchors), and `s`
+(dot-all) directives and scoped groups. See [syntax](docs/syntax.md) for defaults.
+External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Lookbehind,
+backreferences, replacement, and split are not implemented.
 The [roadmap](tasks/plan.md) describes future work; it is not a support claim.
 
 The module still declares `regex`; the executable is still named `regex`.

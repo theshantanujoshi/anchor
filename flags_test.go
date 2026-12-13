@@ -83,7 +83,7 @@ func TestFlagASCIIOnlyAndLookahead(t *testing.T) {
 }
 
 func TestFlagDiagnosticsAndInspection(t *testing.T) {
-	for _, pattern := range []string{`(?ii)a`, `(?i-i)a`, `(?i-)a`, `(?-)a`, `(?g)a`, `(?i`, `(?i)*`, `(?i:)`} {
+	for _, pattern := range []string{`(?ii)a`, `(?i-i)a`, `(?m-m)a`, `(?mm)a`, `(?im-)a`, `(?i--)a`, `(?i-)a`, `(?-)a`, `(?g)a`, `(?y)a`, `(?x)a`, `(?i`, `(?i)*`, `(?i:)`} {
 		_, err := Parse(pattern, Options{})
 		var d *parser.Diagnostic
 		if !errors.As(err, &d) || d.Start < 0 || d.End > len(pattern) {

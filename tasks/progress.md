@@ -114,3 +114,14 @@ Task 17 first slice: project i/s directives and scoped groups resolve to shared
 ASCII character-class semantics before engine selection. Flags retain inspection
 metadata, preserve numeric capture order, and restore lexical scope. Unicode
 folding stays deferred; m and line anchors are the next slice. No push requested.
+
+Tasks 17 and 18 are now complete for the implemented project profile: i/m/s
+lexical directives and scopes, ASCII case folding, dot-all enable/disable,
+LF multiline anchors, absolute anchors, and ASCII word boundaries. External
+profiles and Unicode folding remain later tasks. Shared assertion evaluation
+keeps full matching, longest search, ordered search, and capture search aligned.
+Reference tests cover scoped flags, zero-width results, final LF, CRLF,
+multibyte captures, and both engines. CLI regression cases cover matching,
+inspection, and malformed flags. The next roadmap task is Task 19: finish
+lookahead capture/rollback certification. No changes have been pushed.
+Verification passed: go test ./... -timeout 30s, go build ./..., go vet ./..., git diff --check, and a nested scoped-flag CLI parse inspection.

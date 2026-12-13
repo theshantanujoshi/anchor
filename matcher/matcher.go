@@ -8,15 +8,12 @@ import "regex/nfa"
 // EpsilonClosure returns the states reachable from states by taking zero or
 // more epsilon transitions. Each reachable state appears at most once.
 func EpsilonClosure(states []*nfa.State) []*nfa.State {
-	return epsilonClosureAt(states, false, false)
+	return epsilonClosureAt(states, assertionContext{})
 }
 
-// epsilonClosureAt returns the states reachable from states by taking
-// zero or more epsilon transitions, additionally following
-// TransitionStartAnchor when atStart is true and TransitionEndAnchor
-// when atEnd is true. This lets ^ and $ act as zero-width assertions
-// tied to the matcher's current position in the input.
-func epsilonClosureAt(states []*nfa.State, atStart, atEnd bool, boundary ...bool) []*nfa.State {
+// epsilonClosureAt follows epsilon transitions and assertions satisfied by
+// the current input position, including LF line and ASCII word boundaries.
+func epsilonClosureAt(states []*nfa.State, ctx assertionContext) []*nfa.State {
 	closure := make([]*nfa.State, 0, len(states))
 	seen := make(map[*nfa.State]bool)
 
@@ -33,10 +30,7 @@ func epsilonClosureAt(states []*nfa.State, atStart, atEnd bool, boundary ...bool
 		state := closure[index]
 
 		for _, transition := range state.Transitions {
-			followable := transition.Type == nfa.TransitionEpsilon ||
-				(transition.Type == nfa.TransitionStartAnchor && atStart) ||
-				(transition.Type == nfa.TransitionEndAnchor && atEnd) ||
-				(len(boundary) > 0 && ((transition.Type == nfa.TransitionBoundary && boundary[0]) || (transition.Type == nfa.TransitionNonBoundary && !boundary[0])))
+			followable := assertionAllows(transition, ctx)
 
 			if !followable || transition.To == nil || seen[transition.To] {
 				continue
@@ -114,10 +108,10 @@ func Match(machine *nfa.NFA, input string) bool {
 
 	runes := []rune(input)
 
-	current := epsilonClosureAt([]*nfa.State{machine.Start}, true, len(runes) == 0, wordBoundary(runes, 0))
+	current := epsilonClosureAt([]*nfa.State{machine.Start}, assertionsAt(runes, 0))
 
 	for i, char := range runes {
-		current = epsilonClosureAt(Move(current, char), false, i == len(runes)-1, wordBoundary(runes, i+1))
+		current = epsilonClosureAt(Move(current, char), assertionsAt(runes, i+1))
 		if len(current) == 0 {
 			return false
 		}
@@ -157,7 +151,7 @@ func Search(machine *nfa.NFA, input string) (start, end int, found bool) {
 // position start, returning the end position of the longest match
 // found there, if any.
 func longestMatchFrom(machine *nfa.NFA, runes []rune, start int) (end int, found bool) {
-	current := epsilonClosureAt([]*nfa.State{machine.Start}, start == 0, start == len(runes), wordBoundary(runes, start))
+	current := epsilonClosureAt([]*nfa.State{machine.Start}, assertionsAt(runes, start))
 
 	longest := -1
 	if containsAcceptState(current, machine.Accept) {
@@ -165,7 +159,7 @@ func longestMatchFrom(machine *nfa.NFA, runes []rune, start int) (end int, found
 	}
 
 	for pos := start; pos < len(runes); pos++ {
-		current = epsilonClosureAt(Move(current, runes[pos]), false, pos+1 == len(runes), wordBoundary(runes, pos+1))
+		current = epsilonClosureAt(Move(current, runes[pos]), assertionsAt(runes, pos+1))
 		if len(current) == 0 {
 			break
 		}
