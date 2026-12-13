@@ -10,7 +10,7 @@ func nullable(n ast.Node) bool {
 		return nullable(x.Left) && nullable(x.Right)
 	case *ast.Alternation:
 		return nullable(x.Left) || nullable(x.Right)
-	case *ast.Star, *ast.Question, *ast.StartAnchor, *ast.EndAnchor, *ast.Lookahead, *ast.Boundary:
+	case *ast.FlagDirective, *ast.Star, *ast.Question, *ast.StartAnchor, *ast.EndAnchor, *ast.Lookahead, *ast.Boundary:
 		return true
 	case *ast.Plus:
 		return nullable(x.Expr)

@@ -16,7 +16,7 @@ stacked quantifiers, and malformed bounds. Escaped brackets, braces, anchors,
 and hyphens are literal. Within classes, escaped backslash, brackets, caret,
 and hyphen are supported; shorthand/property escapes in classes remain reserved.
 Escaped hyphens never create ranges. Possessive repetition,
-lookbehind, references, and flags remain upcoming features.
+lookbehind and references remain upcoming features.
 Positive `(?=...)` and negative `(?!...)` lookahead parse in project syntax
 and execute through the advanced backend with explicit leftmost-first policy.
 
@@ -52,6 +52,21 @@ syntax retains upstream stacked-operator interpretation.
 Outside classes, project `\b` and `\B` assert an ASCII word boundary and its
 complement. Word characters are `[A-Za-z0-9_]`. Non-ASCII letters are nonword
 characters for these assertions; on empty input `\b` fails and `\B` succeeds.
-`\A` and `\z` are explicit absolute start/end anchors. Multiline/scoped flags
+`\A` and `\z` are explicit absolute start/end anchors. Multiline flags
 and additional dialect-specific anchor variants remain planned. Boundary escapes
 inside classes remain unsupported.
+
+## Flags
+
+Project syntax accepts `(?i)` / `(?-i)` directives for the rest of the enclosing
+group, and scoped groups such as `(?i-s:...)`. Flags are lexical; a group's end restores its
+caller's settings. They also affect later alternatives in the same group.
+Flags do not allocate capture slots. Empty bodies remain invalid; a standalone
+flag directive is valid and matches zero characters, but cannot be quantified.
+
+`i` folds ASCII letters only, including ranges and negated classes; `é`, `K`,
+and `ſ` do not gain Unicode equivalents. `s` makes dot include LF, which is
+already Anchor's default; `(?-s)` excludes LF. Combine settings before/after
+one minus sign. Duplicate, conflicting, unknown, and incomplete settings return
+positioned diagnostics. Baseline syntax does not enable flags. Inspection shows
+flag metadata and the resolved character classes used by both engines.

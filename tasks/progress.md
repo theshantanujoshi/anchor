@@ -109,3 +109,8 @@ and \z. Multiline flags and other dialect-specific variants remain outstanding.
 Conformance tests compare both engines' search captures and full matching with
 Go regexp across lazy quantifiers, Unicode-adjacent boundaries, empty inputs,
 and absolute anchors. No changes from this work have been pushed.
+
+Task 17 first slice: project i/s directives and scoped groups resolve to shared
+ASCII character-class semantics before engine selection. Flags retain inspection
+metadata, preserve numeric capture order, and restore lexical scope. Unicode
+folding stays deferred; m and line anchors are the next slice. No push requested.

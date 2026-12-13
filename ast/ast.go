@@ -19,6 +19,7 @@ func (*Repeat) node() {}
 
 // Group preserves source identity. Index is zero for noncapturing groups.
 type Group struct {
+	Flags      string // Source flag header for scoped, noncapturing groups.
 	Name       string
 	Expr       Node
 	Index      int
@@ -33,6 +34,12 @@ type Lookahead struct {
 }
 
 func (*Lookahead) node() {}
+
+// FlagDirective changes parsing flags for the rest of the enclosing group.
+// Its execution is zero-width; effects are resolved in subsequent AST nodes.
+type FlagDirective struct{ Spec string }
+
+func (*FlagDirective) node() {}
 
 type Boundary struct{ Negative bool }
 

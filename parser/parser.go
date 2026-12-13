@@ -19,6 +19,7 @@ type Parser struct {
 	depth, maxDepth int
 	groups          int
 	names           map[string]bool
+	flags           flags
 }
 
 // New creates a Parser for the provided input string.
@@ -116,6 +117,9 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 	repeated := false
 	for {
 		isRepeat := p.current.Type == lexer.TokenStar || p.current.Type == lexer.TokenPlus || p.current.Type == lexer.TokenQuestion || p.current.Type == lexer.TokenRepeat
+		if _, directive := node.(*ast.FlagDirective); directive && isRepeat {
+			return nil, p.diagnostic("invalid_flags", "a flag directive cannot be quantified")
+		}
 		if p.strict && repeated && isRepeat {
 			return nil, p.diagnostic("unsupported_quantifier", "stacked and possessive quantifiers are not supported")
 		}
@@ -181,13 +185,17 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		value := p.current.Value
 		p.advance()
 
-		return &ast.Literal{
-			Value: value,
-		}, nil
+		if p.flags.insensitive && ((value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z')) {
+			return p.foldClass(&ast.CharClass{Ranges: []ast.CharRange{{Lo: value, Hi: value}}}), nil
+		}
+		return &ast.Literal{Value: value}, nil
 
 	case lexer.TokenDot:
 		p.advance()
 
+		if p.flags.noDotAll {
+			return &ast.CharClass{Ranges: []ast.CharRange{{Lo: '\n', Hi: '\n'}}, Negated: true}, nil
+		}
 		return &ast.Dot{}, nil
 
 	case lexer.TokenCharClass:
@@ -216,13 +224,13 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		}
 		p.advance()
 
-		return &ast.CharClass{Ranges: ranges, Negated: negated}, nil
+		return p.foldClass(&ast.CharClass{Ranges: ranges, Negated: negated}), nil
 
 	case lexer.TokenShorthandClass:
 		letter := p.current.Value
 		p.advance()
 
-		return shorthandCharClass(letter), nil
+		return p.foldClass(shorthandCharClass(letter)), nil
 
 	case lexer.TokenCaret:
 		p.advance()
@@ -235,6 +243,14 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		return &ast.EndAnchor{}, nil
 
 	case lexer.TokenLParen:
+		savedFlags := p.flags
+		restoreFlags := true
+		defer func() {
+			if restoreFlags {
+				p.flags = savedFlags
+			}
+		}()
+		flagSpec := ""
 		start := p.current.Start
 		index := 0
 		name := ""
@@ -256,6 +272,17 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 					}
 					p.groups++
 					index = p.groups
+				} else if p.current.Type == lexer.TokenLiteral && ((p.current.Value >= 'a' && p.current.Value <= 'z') || p.current.Value == '-') {
+					var scoped bool
+					var err error
+					flagSpec, scoped, err = p.flagHeader()
+					if err != nil {
+						return nil, err
+					}
+					if !scoped {
+						restoreFlags = false
+						return &ast.FlagDirective{Spec: flagSpec}, nil
+					}
 				} else {
 					if p.current.Type != lexer.TokenLiteral || (p.current.Value != ':' && p.current.Value != '=' && p.current.Value != '!') {
 						return nil, p.diagnostic("unsupported_group", "only ordinary and noncapturing groups are supported")
@@ -289,7 +316,7 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 			if assertion {
 				return &ast.Lookahead{Expr: node, Negative: negative}, nil
 			}
-			return &ast.Group{Expr: node, Index: index, Name: name, Start: start, End: end}, nil
+			return &ast.Group{Expr: node, Index: index, Name: name, Start: start, End: end, Flags: flagSpec}, nil
 		}
 		return node, nil
 

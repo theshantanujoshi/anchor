@@ -22,12 +22,17 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 	indent := strings.Repeat("  ", depth)
 
 	switch n := node.(type) {
+	case *FlagDirective:
+		fmt.Fprintf(builder, "%sFlags(%s)\n", indent, n.Spec)
 	case *Boundary:
 		fmt.Fprintf(builder, "%sBoundary(negative=%t)\n", indent, n.Negative)
 	case *Lookahead:
 		fmt.Fprintf(builder, "%sLookahead(negative=%t)\n", indent, n.Negative)
 		printNode(builder, n.Expr, depth+1)
 	case *Group:
+		if n.Flags != "" {
+			fmt.Fprintf(builder, "%sFlags(%s)\n", indent, n.Flags)
+		}
 		if n.Name != "" {
 			fmt.Fprintf(builder, "%sGroup(%d,%s)\n", indent, n.Index, n.Name)
 		} else {

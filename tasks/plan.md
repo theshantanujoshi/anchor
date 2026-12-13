@@ -190,3 +190,19 @@ Benchmark compilation and search before making speed claims. Include long unsucc
 The requested work is the roadmap; this revision does not begin implementation. The selected planning skill requires human review before implementation. Hybrid meaning is now resolved; remaining defaults and compatibility targets can be finalized when implementation is requested.
 
 
+
+## Current implementation slices: Tasks 17–18
+
+1. Add project `i`/`s` directives and scoped groups. Lower ASCII folding and
+   dot/newline choices into existing AST classes; preserve flag metadata for
+   inspection. Verify scope restoration, negated classes, malformed flags,
+   captures, and both engines before committing locally.
+2. Add `m` and line assertions to finish Tasks 17–18. Preserve absolute escapes,
+   propagate LF line positions through all NFA executors, and lower equivalent
+   advanced assertions. Verify empty/final-newline/CRLF/multibyte cases against
+   Go's documented common subset, then run all tests/build/vet.
+
+These slices span parser/AST, execution, and documentation separately because
+this vertical feature exceeds the original five-file estimate. Existing reference
+sections will be updated under the approved documentation structure. No push;
+normal Git timestamps. Unicode folding and external dialect variants stay deferred.

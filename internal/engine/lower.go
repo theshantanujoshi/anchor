@@ -30,6 +30,8 @@ func lower(node ast.Node, depth int) (string, error) {
 	wrap := func(n ast.Node, suffix string) (string, error) { s, e := child(n); return "(?:" + s + ")" + suffix, e }
 	var result string
 	switch n := node.(type) {
+	case *ast.FlagDirective:
+		result = "(?:)"
 	case *ast.Literal:
 		result = fmt.Sprintf(`\x{%X}`, n.Value)
 	case *ast.Boundary:
