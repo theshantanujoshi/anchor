@@ -180,7 +180,7 @@ func TestLexer(t *testing.T) { // Define TestLexer function
 			for i, expected := range tt.expected {
 				actual := l.NextToken()
 
-				if actual != expected {
+				if actual.Type != expected.Type || actual.Value != expected.Value || actual.Raw != expected.Raw {
 					t.Fatalf(
 						"token %d: expected %v, got %v",
 						i,

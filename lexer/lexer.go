@@ -4,21 +4,34 @@ package lexer
 // It converts an input string into a stream of tokens for parsing.
 
 type Lexer struct { // Defines lexer structure, storing input regex and current position.
-	input []rune // Store input as slice of runes (unicode support!!)
-	pos   int
+	input   []rune // Store input as slice of runes (unicode support!!)
+	pos     int
+	offsets []int
+	strict  bool
 }
+
+// NewStrict creates a lexer for the project syntax profile.
+func NewStrict(input string) *Lexer { l := New(input); l.strict = true; return l }
 
 // New creates and returns a Lexer for the provided input string.
 func New(input string) *Lexer {
+	offsets := make([]int, 0, len(input)+1)
+	for offset := range input {
+		offsets = append(offsets, offset)
+	}
+	offsets = append(offsets, len(input))
 	return &Lexer{
-		input: []rune(input), // Starts the lexer at first character.
-		pos:   0,
+		offsets: offsets,
+		input:   []rune(input), // Starts the lexer at first character.
+		pos:     0,
 	}
 }
 
 // NextToken returns the next Token from the input stream. When the
 // end of input is reached it returns a Token with Type TokenEOF.
-func (l *Lexer) NextToken() Token {
+func (l *Lexer) NextToken() (token Token) {
+	start := l.pos
+	defer func() { token.Start = l.offsets[start]; token.End = l.offsets[l.pos] }()
 	if l.pos >= len(l.input) {
 		return Token{ // Return EOF if no chars left.
 			Type: TokenEOF,
@@ -27,6 +40,18 @@ func (l *Lexer) NextToken() Token {
 
 	ch := l.input[l.pos]
 	l.pos++
+	if l.strict && ch == '{' {
+		start := l.pos
+		for l.pos < len(l.input) && l.input[l.pos] != '}' {
+			l.pos++
+		}
+		if l.pos == len(l.input) {
+			return Token{Type: TokenInvalid, Error: "unterminated repetition"}
+		}
+		raw := string(l.input[start:l.pos])
+		l.pos++
+		return Token{Type: TokenRepeat, Raw: raw}
+	}
 
 	if ch == '\\' {
 		return l.readEscape()
@@ -54,6 +79,9 @@ func (l *Lexer) NextToken() Token {
 	case '$':
 		return Token{Type: TokenDollar}
 	default:
+		if l.strict && (ch == '{' || ch == '}' || ch == ']') {
+			return Token{Type: TokenInvalid, Error: "reserved or unmatched delimiter"}
+		}
 		return Token{
 			Type:  TokenLiteral,
 			Value: ch,
@@ -66,6 +94,9 @@ func (l *Lexer) NextToken() Token {
 // escapable, it treats the backslash as a literal backslash.
 func (l *Lexer) readEscape() Token {
 	if l.pos >= len(l.input) {
+		if l.strict {
+			return Token{Type: TokenInvalid, Error: "trailing escape"}
+		}
 		return Token{
 			Type:  TokenLiteral,
 			Value: '\\',
@@ -73,6 +104,13 @@ func (l *Lexer) readEscape() Token {
 	}
 
 	next := l.input[l.pos]
+	if l.strict {
+		switch next {
+		case '[', ']', '{', '}', '^', '$', '-':
+			l.pos++
+			return Token{Type: TokenLiteral, Value: next}
+		}
+	}
 
 	if isShorthandClass(next) {
 		l.pos++
@@ -84,6 +122,10 @@ func (l *Lexer) readEscape() Token {
 	}
 
 	if !isEscapable(next) {
+		if l.strict {
+			l.pos++
+			return Token{Type: TokenInvalid, Error: "unsupported escape"}
+		}
 		return Token{
 			Type:  TokenLiteral,
 			Value: '\\',
@@ -107,6 +149,10 @@ func (l *Lexer) readCharClass() Token {
 
 	closeIndex := -1
 	for i := start; i < len(l.input); i++ {
+		if l.strict && l.input[i] == '\\' {
+			i++
+			continue
+		}
 		if l.input[i] == ']' {
 			closeIndex = i
 			break
@@ -114,6 +160,10 @@ func (l *Lexer) readCharClass() Token {
 	}
 
 	if closeIndex == -1 {
+		if l.strict {
+			l.pos = len(l.input)
+			return Token{Type: TokenInvalid, Error: "unterminated character class"}
+		}
 		return Token{
 			Type:  TokenLiteral,
 			Value: '[',

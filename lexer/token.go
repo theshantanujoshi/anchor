@@ -20,10 +20,15 @@ const ( // Declaring all token types. (supported by lexer)
 	TokenCaret
 	TokenDollar
 	TokenEOF
+	TokenInvalid
+	TokenRepeat
 )
 
 // Token represents a single token produced by the lexer.
 type Token struct {
+	Error string
+	Start int // Inclusive UTF-8 byte offset in the original pattern.
+	End   int // Exclusive UTF-8 byte offset in the original pattern.
 	Type  TokenType
 	Value rune
 	Raw   string // raw body of a TokenCharClass, e.g. "a-zA-Z0-9" for "[a-zA-Z0-9]"
@@ -32,6 +37,10 @@ type Token struct {
 // String returns a human-readable representation of t. Useful for debugging.
 func (t Token) String() string {
 	switch t.Type {
+	case TokenRepeat:
+		return fmt.Sprintf("REPEAT(%s)", t.Raw)
+	case TokenInvalid:
+		return fmt.Sprintf("INVALID(%s)", t.Error)
 	case TokenLiteral:
 		return fmt.Sprintf("LITERAL(%c)", t.Value)
 	case TokenDot:
