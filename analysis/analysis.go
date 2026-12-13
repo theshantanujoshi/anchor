@@ -1,0 +1,90 @@
+// Package analysis reports pattern features and current execution capabilities.
+package analysis
+
+import (
+	"regex/ast"
+	"regex/nfa"
+	"regex/parser"
+	"sort"
+)
+
+type Report struct {
+	Dialect         parser.Dialect `json:"dialect"`
+	Features        []string       `json:"features"`
+	Captures        int            `json:"capture_groups"`
+	CaptureResults  bool           `json:"capture_results"`
+	NFAEligible     bool           `json:"nfa_eligible"`
+	EstimatedStates int            `json:"estimated_states"`
+	MatchPolicy     string         `json:"match_policy"`
+	Reason          string         `json:"reason"`
+}
+
+// Analyze parses with the requested limits and walks the AST, never pattern substrings.
+func Analyze(pattern string, options parser.Options) (Report, error) {
+	if options.Dialect == "" {
+		options.Dialect = parser.Project
+	}
+	r := Report{Dialect: options.Dialect, Features: []string{}, MatchPolicy: "leftmost-longest"}
+	node, err := parser.Parse(pattern, options)
+	if err != nil {
+		return r, err
+	}
+	features := map[string]bool{}
+	stack := []ast.Node{node}
+	for len(stack) > 0 {
+		n := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		switch x := n.(type) {
+		case *ast.Lookahead:
+			features["lookahead"] = true
+			stack = append(stack, x.Expr)
+		case *ast.Group:
+			if x.Name != "" {
+				features["named_groups"] = true
+			}
+			features["groups"] = true
+			if x.Index > 0 {
+				r.Captures++
+			}
+			stack = append(stack, x.Expr)
+		case *ast.Repeat:
+			features["bounded_repetition"] = true
+			stack = append(stack, x.Expr)
+		case *ast.Star:
+			features["repetition"] = true
+			stack = append(stack, x.Expr)
+		case *ast.Plus:
+			features["repetition"] = true
+			stack = append(stack, x.Expr)
+		case *ast.Question:
+			features["repetition"] = true
+			stack = append(stack, x.Expr)
+		case *ast.Concat:
+			stack = append(stack, x.Left, x.Right)
+		case *ast.Alternation:
+			features["alternation"] = true
+			stack = append(stack, x.Left, x.Right)
+		case *ast.CharClass:
+			features["character_classes"] = true
+		case *ast.StartAnchor, *ast.EndAnchor:
+			features["anchors"] = true
+		case *ast.Dot:
+			features["wildcard"] = true
+		case *ast.Literal:
+			features["literals"] = true
+		}
+	}
+	for feature := range features {
+		r.Features = append(r.Features, feature)
+	}
+	sort.Strings(r.Features)
+	r.EstimatedStates, err = nfa.EstimateStates(node)
+	if err != nil {
+		r.Reason = err.Error()
+		return r, nil
+	}
+	r.NFAEligible = true
+	r.CaptureResults = true
+	r.Reason = "Supported by the Thompson NFA for full matching and leftmost-longest search; search returns numbered capture spans."
+	return r, nil
+}
