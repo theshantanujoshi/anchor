@@ -5,13 +5,16 @@ package main
 // search against compiled patterns.
 
 import (
+	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
+	"time"
 
+	"regex"
+	"regex/analysis"
 	"regex/ast"
 	"regex/lexer" // Importing custom lexer package!
-	"regex/matcher"
-	"regex/nfa"
 	"regex/parser"
 )
 
@@ -28,35 +31,59 @@ func main() {
 		return
 	}
 
-	if len(os.Args) < 3 {
+	flags := flag.NewFlagSet(command, flag.ExitOnError)
+	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
+	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
+	policy := flags.String("policy", "leftmost-longest", "leftmost-longest or leftmost-first")
+	timeout := flags.Duration("timeout", 100*time.Millisecond, "approximate advanced execution timeout")
+	flags.Parse(os.Args[2:])
+	args := flags.Args()
+	if len(args) < 1 {
 		printUsage()
 		os.Exit(1)
 	}
-
-	pattern := os.Args[2]
+	options := parser.Options{Dialect: parser.Dialect(*dialect)}
+	if options.Dialect != parser.Baseline && options.Dialect != parser.Project {
+		fmt.Fprintln(os.Stderr, "unsupported_profile:", *dialect)
+		os.Exit(1)
+	}
+	pattern := args[0]
+	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "inspect":
+		report, err := analysis.Analyze(pattern, options)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		encoder := json.NewEncoder(os.Stdout)
+		encoder.SetIndent("", "  ")
+		if err := encoder.Encode(report); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
 	case "tokens":
-		runTokens(pattern)
+		runTokens(pattern, options)
 
 	case "parse":
-		runParse(pattern)
+		runParse(pattern, options)
 
 	case "match":
-		if len(os.Args) < 4 {
+		if len(args) < 2 {
 			printUsage()
 			os.Exit(1)
 		}
 
-		runMatch(pattern, os.Args[3])
+		runMatch(pattern, args[1], execution)
 
 	case "search":
-		if len(os.Args) < 4 {
+		if len(args) < 2 {
 			printUsage()
 			os.Exit(1)
 		}
 
-		runSearch(pattern, os.Args[3])
+		runSearch(pattern, args[1], execution)
 
 	default:
 		fmt.Printf("unknown command: %s\n", command)
@@ -65,12 +92,19 @@ func main() {
 	}
 }
 
-func runTokens(pattern string) {
+func runTokens(pattern string, options parser.Options) {
 	l := lexer.New(pattern)
+	if options.Dialect == parser.Project {
+		l = lexer.NewStrict(pattern)
+	}
 
 	for {
 		token := l.NextToken()
 
+		if token.Type == lexer.TokenInvalid {
+			fmt.Fprintln(os.Stderr, token.Error)
+			os.Exit(1)
+		}
 		fmt.Println(token)
 
 		if token.Type == lexer.TokenEOF {
@@ -79,10 +113,8 @@ func runTokens(pattern string) {
 	}
 }
 
-func runParse(pattern string) {
-	p := parser.New(pattern)
-
-	node, err := p.Parse()
+func runParse(pattern string, options parser.Options) {
+	node, err := parser.Parse(pattern, options)
 
 	if err != nil {
 		fmt.Printf("Parse error: %v\n", err)
@@ -92,54 +124,52 @@ func runParse(pattern string) {
 	fmt.Print(ast.Print(node))
 }
 
-func runMatch(pattern, input string) {
-	machine := compilePattern(pattern)
-
-	if matcher.Match(machine, input) {
+func runMatch(pattern, input string, options regex.CompileOptions) {
+	compiled := compilePattern(pattern, options)
+	ok, err := compiled.Match(input)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if ok {
 		fmt.Println("match")
 	} else {
 		fmt.Println("no match")
 	}
 }
 
-func runSearch(pattern, input string) {
-	machine := compilePattern(pattern)
-
-	if start, end, found := matcher.Search(machine, input); found {
-		runes := []rune(input)
-		fmt.Printf("found: %q\n", string(runes[start:end]))
+func runSearch(pattern, input string, options regex.CompileOptions) {
+	compiled := compilePattern(pattern, options)
+	match, err := compiled.Search(input)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if match != nil {
+		fmt.Printf("found: %q\n", input[match.Start:match.End])
 	} else {
 		fmt.Println("no match")
 	}
 }
 
-// compilePattern parses and compiles pattern into an NFA, or reports
-// the error and exits. Shared by runMatch and runSearch.
-func compilePattern(pattern string) *nfa.NFA {
-	node, err := parser.New(pattern).Parse()
-
+func compilePattern(pattern string, options regex.CompileOptions) *regex.Pattern {
+	compiled, err := regex.Compile(pattern, options)
 	if err != nil {
-		fmt.Printf("Parse error: %v\n", err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-
-	machine, err := nfa.Compile(node)
-
-	if err != nil {
-		fmt.Printf("Compile error: %v\n", err)
-		os.Exit(1)
-	}
-
-	return machine
+	return compiled
 }
 
 func printUsage() {
-	fmt.Println("usage:")
+	fmt.Println("usage (optional --dialect baseline-v1|project-v1 before pattern):")
 	fmt.Println("  regex tokens <pattern>")
 	fmt.Println("  regex parse <pattern>")
+	fmt.Println("  regex inspect [--dialect project-v1] <pattern>")
 	fmt.Println("  regex match <pattern> <input>")
 	fmt.Println("  regex search <pattern> <input>")
 	fmt.Println("  regex help")
+	fmt.Println("  matching options: --engine auto|nfa|advanced --policy leftmost-longest|leftmost-first --timeout 100ms")
 	fmt.Println()
 	fmt.Println("pattern syntax:")
 	fmt.Println("  literals, . * + ? | ( )")

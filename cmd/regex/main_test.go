@@ -1,0 +1,38 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+)
+
+func TestCLIProcess(t *testing.T) {
+	if os.Getenv("REGEX_CLI_TEST") == "1" {
+		for i, arg := range os.Args {
+			if arg == "--" {
+				os.Args = append([]string{"regex"}, os.Args[i+1:]...)
+				main()
+				return
+			}
+		}
+	}
+	for _, tc := range []struct {
+		args []string
+		want string
+		fail bool
+	}{
+		{[]string{"search", "--dialect", "project-v1", "--policy", "leftmost-first", "foo(?=bar)", "foobar"}, `found: "foo"`, false},
+		{[]string{"match", "--dialect", "project-v1", "--policy", "leftmost-first", "a|ab", "ab"}, "match", false},
+		{[]string{"search", "a|ab", "ab"}, `found: "ab"`, false},
+		{[]string{"search", "--dialect", "project-v1", "--engine", "nfa", "--policy", "leftmost-first", "a(?=b)", "ab"}, "unsupported_feature", true},
+		{[]string{"search", "--dialect", "project-v1", "a(?=b)", "ab"}, "lookahead requires advanced execution", true},
+	} {
+		cmd := exec.Command(os.Args[0], append([]string{"-test.run=^TestCLIProcess$", "--"}, tc.args...)...)
+		cmd.Env = append(os.Environ(), "REGEX_CLI_TEST=1")
+		out, err := cmd.CombinedOutput()
+		if (err != nil) != tc.fail || !strings.Contains(string(out), tc.want) {
+			t.Fatalf("%v: %s %v", tc.args, out, err)
+		}
+	}
+}
