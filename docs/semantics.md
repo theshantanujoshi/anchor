@@ -1,16 +1,19 @@
 # Observable semantics
 
-Current NFA execution matches Unicode runes. Dot includes newlines; shorthand
-digit and word classes are ASCII. Anchors refer to absolute input boundaries.
-Full match consumes the entire input; search selects the leftmost-longest match.
-For example `a|ab` searched in `ab` selects `ab`. Search offsets remain rune
-indices. Tokens and parser diagnostics use half-open UTF-8 byte offsets.
+The current public API is documented in the [API reference](reference/api.md).
+For the rationale, read [hybrid execution](explanation/hybrid-execution.md).
 
-Invalid UTF-8 patterns are rejected in project syntax. Baseline converts invalid
-bytes to replacement runes, as does the existing matcher for input strings.
-The future public matching API must specify its own input validity policy.
+Default search is leftmost-longest. Explicit leftmost-first preserves ordered
+alternatives and greedy repetition. Both run regular patterns on the NFA;
+lookahead requires first policy and the advanced backend. Full match consumes
+the entire input. Dot includes newline; shorthand digits/word characters are
+ASCII; anchors refer to absolute boundaries.
 
-Dialect selection governs syntax and semantics; future engine selection must
-preserve them. An unsupported construct or profile must return an error instead
-of selecting an engine with different behavior. Library and CLI are the chosen
-working defaults. Advanced matching remains pending backend certification.
+Public Search and capture results use half-open UTF-8 byte offsets. The original
+lower-level matcher.Search and SearchFirst functions use rune indices. Tokens
+and diagnostics use byte offsets. Do not interchange these units.
+
+Project patterns require valid UTF-8. Public Match/Search reject invalid UTF-8
+input. Legacy baseline parsing and lower-level matcher functions retain their
+replacement-rune behavior for invalid bytes. See [syntax](syntax.md) for profile
+selection and [engine selection](how-to/choose-engine.md) for supported routes.

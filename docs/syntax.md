@@ -9,7 +9,7 @@ ordinary groups, classes, ASCII shorthand classes outside brackets, anchors,
 and simple greedy repetition. Empty patterns/groups/branches are rejected.
 Project groups preserve capture numbering and byte source spans. Noncapturing
 `(?:...)` groups preserve structure without taking a capture number. Baseline
-groups retain the upstream AST behavior. Captured-substring results are planned.
+groups retain the upstream AST behavior. Public Search returns numbered and named capture spans.
 
 Project syntax rejects invalid UTF-8, unknown/trailing escapes, unclosed classes,
 stacked quantifiers, and malformed bounds. Escaped brackets, braces, anchors,
