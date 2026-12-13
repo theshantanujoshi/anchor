@@ -22,6 +22,19 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 	indent := strings.Repeat("  ", depth)
 
 	switch n := node.(type) {
+	case *Lookahead:
+		fmt.Fprintf(builder, "%sLookahead(negative=%t)\n", indent, n.Negative)
+		printNode(builder, n.Expr, depth+1)
+	case *Group:
+		if n.Name != "" {
+			fmt.Fprintf(builder, "%sGroup(%d,%s)\n", indent, n.Index, n.Name)
+		} else {
+			fmt.Fprintf(builder, "%sGroup(%d)\n", indent, n.Index)
+		}
+		printNode(builder, n.Expr, depth+1)
+	case *Repeat:
+		fmt.Fprintf(builder, "%sRepeat(%d,%d)\n", indent, n.Min, n.Max)
+		printNode(builder, n.Expr, depth+1)
 	case *Literal:
 		fmt.Fprintf(builder, "%sLiteral(%c)\n", indent, n.Value)
 

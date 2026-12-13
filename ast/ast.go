@@ -8,6 +8,31 @@ type Node interface { // Define the node interface that all AST nodes must imple
 	node()
 }
 
+// Repeat represents inclusive bounds; Max == -1 means unbounded.
+type Repeat struct {
+	Expr     Node
+	Min, Max int
+}
+
+func (*Repeat) node() {}
+
+// Group preserves source identity. Index is zero for noncapturing groups.
+type Group struct {
+	Name       string
+	Expr       Node
+	Index      int
+	Start, End int
+}
+
+func (*Group) node() {}
+
+type Lookahead struct {
+	Expr     Node
+	Negative bool
+}
+
+func (*Lookahead) node() {}
+
 type Literal struct { // Defines literal AST node representing a literal character.
 	Value rune
 }
