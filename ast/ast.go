@@ -34,6 +34,10 @@ type Lookahead struct {
 
 func (*Lookahead) node() {}
 
+type Boundary struct{ Negative bool }
+
+func (*Boundary) node() {}
+
 type Literal struct { // Defines literal AST node representing a literal character.
 	Value rune
 }

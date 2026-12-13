@@ -104,6 +104,18 @@ func (l *Lexer) readEscape() Token {
 	}
 
 	next := l.input[l.pos]
+	if l.strict && next == 'A' {
+		l.pos++
+		return Token{Type: TokenCaret}
+	}
+	if l.strict && next == 'z' {
+		l.pos++
+		return Token{Type: TokenDollar}
+	}
+	if l.strict && (next == 'b' || next == 'B') {
+		l.pos++
+		return Token{Type: TokenBoundary, Value: next}
+	}
 	if l.strict {
 		switch next {
 		case '[', ']', '{', '}', '^', '$', '-':

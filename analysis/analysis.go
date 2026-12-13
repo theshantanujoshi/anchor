@@ -35,6 +35,8 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		n := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		switch x := n.(type) {
+		case *ast.Boundary:
+			features["word_boundaries"] = true
 		case *ast.Lookahead:
 			features["lookahead"] = true
 			stack = append(stack, x.Expr)

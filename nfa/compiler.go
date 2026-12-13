@@ -84,6 +84,14 @@ func (c *Compiler) Compile(node ast.Node) (*NFA, error) {
 // compileNode dispatches compilation based on the concrete AST node type.
 func (c *Compiler) compileNode(node ast.Node) (fragment, error) {
 	switch n := node.(type) {
+	case *ast.Boundary:
+		start, end := c.builder.NewState(), c.builder.NewState()
+		kind := TransitionBoundary
+		if n.Negative {
+			kind = TransitionNonBoundary
+		}
+		start.Transitions = append(start.Transitions, Transition{Type: kind, To: end})
+		return fragment{start: start, accept: end}, nil
 	case *ast.Group:
 		inner, err := c.compileNode(n.Expr)
 		if err != nil {

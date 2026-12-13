@@ -12,6 +12,8 @@ const (
 	TransitionCharClass
 	TransitionStartAnchor
 	TransitionEndAnchor
+	TransitionBoundary
+	TransitionNonBoundary
 )
 
 type State struct {

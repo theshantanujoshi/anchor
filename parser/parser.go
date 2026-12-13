@@ -173,6 +173,10 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 	switch p.current.Type {
 	case lexer.TokenInvalid:
 		return nil, p.diagnostic("invalid_syntax", p.current.Error)
+	case lexer.TokenBoundary:
+		negative := p.current.Value == 'B'
+		p.advance()
+		return &ast.Boundary{Negative: negative}, nil
 	case lexer.TokenLiteral:
 		value := p.current.Value
 		p.advance()
@@ -300,6 +304,7 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 func canStartPrimary(tokenType lexer.TokenType) bool {
 	switch tokenType {
 	case lexer.TokenLiteral,
+		lexer.TokenBoundary,
 		lexer.TokenDot,
 		lexer.TokenLParen,
 		lexer.TokenCharClass,

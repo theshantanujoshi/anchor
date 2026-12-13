@@ -22,6 +22,8 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 	indent := strings.Repeat("  ", depth)
 
 	switch n := node.(type) {
+	case *Boundary:
+		fmt.Fprintf(builder, "%sBoundary(negative=%t)\n", indent, n.Negative)
 	case *Lookahead:
 		fmt.Fprintf(builder, "%sLookahead(negative=%t)\n", indent, n.Negative)
 		printNode(builder, n.Expr, depth+1)

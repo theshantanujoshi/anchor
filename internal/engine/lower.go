@@ -32,6 +32,12 @@ func lower(node ast.Node, depth int) (string, error) {
 	switch n := node.(type) {
 	case *ast.Literal:
 		result = fmt.Sprintf(`\x{%X}`, n.Value)
+	case *ast.Boundary:
+		if n.Negative {
+			result = `(?:(?<=[A-Za-z0-9_])(?=[A-Za-z0-9_])|(?<![A-Za-z0-9_])(?![A-Za-z0-9_]))`
+		} else {
+			result = `(?:(?<=[A-Za-z0-9_])(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]))`
+		}
 	case *ast.Dot:
 		result = `(?s:.)`
 	case *ast.StartAnchor:

@@ -7,7 +7,7 @@ import (
 )
 
 func TestLazyAndBoundaryConformance(t *testing.T) {
-	patterns := []string{`a*?`, `a+?`, `a??`, `a{1,3}?`, `a{2,}?`, `a{0}?`, `(a+?)(a*)`, `(ab|a)+?`, `a*?b`}
+	patterns := []string{`a*?`, `a+?`, `a??`, `a{1,3}?`, `a{2,}?`, `a{0}?`, `(a+?)(a*)`, `(ab|a)+?`, `a*?b`, `\bword\b`, `\B`, `\b`, `\b(a+?)\b`, `a\Bb`, `\b_\b`, `\Aa+\z`, `a\z`, `\A`}
 	inputs := []string{"", "a", "aa", "aaaa", "ab", "aab", "abab", "word", "word!", "sword", "éword界", "_", "é", "界a", "a界", "\naaa\n"}
 	for _, pattern := range patterns {
 		for _, mode := range []EngineMode{NFA, Advanced} {

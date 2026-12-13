@@ -22,6 +22,7 @@ const ( // Declaring all token types. (supported by lexer)
 	TokenEOF
 	TokenInvalid
 	TokenRepeat
+	TokenBoundary
 )
 
 // Token represents a single token produced by the lexer.
@@ -37,6 +38,8 @@ type Token struct {
 // String returns a human-readable representation of t. Useful for debugging.
 func (t Token) String() string {
 	switch t.Type {
+	case TokenBoundary:
+		return fmt.Sprintf("BOUNDARY(%c)", t.Value)
 	case TokenRepeat:
 		return fmt.Sprintf("REPEAT(%s)", t.Raw)
 	case TokenInvalid:
