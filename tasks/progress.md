@@ -94,3 +94,9 @@ handoff record. New author and committer timestamps are 13 December 2026,
 12:00-12:10 at +05:30. Upstream history and attribution were preserved. GitHub
 push times are server-generated and cannot be assigned. The no-push instruction
 remains in effect, and implementation remains paused.
+
+Approved Diataxis documentation is now implemented: Anchor README, getting-started
+tutorial, engine/capture how-to guides, CLI/API reference, and hybrid-execution
+explanation. Added a runnable Go capture example. Verified local documentation
+links, all CLI example outcomes, expected error behavior, Go example output,
+full tests, build, and vet. Feature development remains paused.

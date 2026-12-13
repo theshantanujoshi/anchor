@@ -1,6 +1,6 @@
 # Anchor documentation outline
 
-Status: proposed for approval under the documentation-writer skill.
+Status: approved by the user and implemented.
 
 ## Audience, goal, and scope
 
@@ -93,5 +93,5 @@ and compare API descriptions with current source. Keep implementation decisions
 and the task roadmap separate from user-facing instructions. Update affected
 reference pages and examples whenever a feature or default changes.
 
-Full content awaits outline approval; no feature implementation is resumed by
-this documentation proposal.
+Documentation has been written under this approved outline. Feature development
+remains paused.

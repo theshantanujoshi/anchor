@@ -1,117 +1,61 @@
-# regex-parser
+# Anchor
 
-<!-- README: This project is fueled by curiosity and snacks. -->
-An implementation of a regex parser and engine in Go ^_^
+Anchor is a Go regex parser and hybrid matching library with a command-line tool.
+It builds on [three-thirds/regex-parser](https://github.com/three-thirds/regex-parser),
+retaining its lexer, recursive-descent parser, AST, and Thompson NFA foundations.
 
-This project implements a regex engine from scratch: a lexer, a recursive-descent parser, an AST, a Thompson-construction NFA compiler, and an NFA-based matcher — plus a CLI for exercising every stage.
+Regular patterns run on the NFA. Project-profile lookahead runs through a bounded
+advanced backend with explicit leftmost-first semantics. Numbered and named
+capture results use UTF-8 byte offsets.
 
-## Current Features
+## Quick start
 
-- Literal characters
-- Wildcard: `.`
-- Quantifiers: `*`, `+`, `?`
-- Grouping with `()`
-- Alternation with `|`
-- Implicit concatenation
-- Escaped regex metacharacters
-- Character classes: `[abc]`, `[a-z0-9]`
-- Negated character classes: `[^abc]`
-- Shorthand classes: `\d`, `\D`, `\w`, `\W`, `\s`, `\S`
-- Anchors: `^` (start of input), `$` (end of input)
-- AST pretty printing
-- Thompson-construction NFA compiler
-- Full-string matching (`match`) and leftmost-longest substring search (`search`)
-- CLI for tokens, AST, full-match, and search
+Use Go 1.26.2 or a compatible newer toolchain. From the checkout:
 
-## Architecture
-
-```
-Regex -> Lexer -> Tokens -> Parser -> AST -> NFA Compiler -> NFA -> Matcher
+```powershell
+go run ./cmd/regex search --dialect project-v1 'a{2,4}' xaaay
 ```
 
-Every stage above is implemented: the lexer, the parser, the AST (with a printer), the Thompson NFA compiler, and the matcher, which exposes `Match` (does the whole input match?) and `Search` (does the pattern match anywhere in the input?).
+Expected output: `found: "aaa"`.
 
-## CLI
+## Documentation
 
-```
-regex tokens <pattern>
-regex parse <pattern>
-regex match <pattern> <input>
-regex search <pattern> <input>
-regex help
-```
+- [Tutorial: first pattern and capture](docs/tutorials/getting-started.md)
+- [Choose an engine and policy](docs/how-to/choose-engine.md)
+- [Use captures](docs/how-to/use-captures.md)
+- [CLI reference](docs/reference/cli.md)
+- [Go API reference](docs/reference/api.md)
+- [Syntax reference](docs/syntax.md)
+- [How hybrid execution works](docs/explanation/hybrid-execution.md)
 
-### Examples
+## Project status
 
-View lexer tokens:
+Implemented: strict project and baseline syntax profiles, bounded repetitions,
+noncapturing and named groups, positive/negative lookahead, diagnostics, AST
+printing, capability inspection, full matching, and substring search.
 
-```
-go run ./cmd/regex tokens 'a(b|c)*'
-```
-```
-LITERAL(a)
-LPAREN
-LITERAL(b)
-PIPE
-LITERAL(c)
-RPAREN
-STAR
-EOF
-```
+External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Lazy quantifiers,
+flags, lookbehind, backreferences, replacement, and split are not implemented.
+The [roadmap](tasks/plan.md) describes future work; it is not a support claim.
 
-Parse a regex into its AST:
-
-```
-go run ./cmd/regex parse 'a(b|c)*'
-```
-```
-Concat
-  Literal(a)
-  Star
-    Alternation
-      Literal(b)
-      Literal(c)
-```
-
-Check whether a pattern matches an entire string:
-
-```
-go run ./cmd/regex match '\d+' '12345'
-```
-```
-match
-```
-
-Search for a pattern anywhere within a string:
-
-```
-go run ./cmd/regex search '\d+' 'order #4821 shipped'
-```
-```
-found: "4821"
-```
-
-## Pattern syntax
-
-| Syntax | Meaning |
-|---|---|
-| `a` | literal character |
-| `.` | any character |
-| `a*`, `a+`, `a?` | zero-or-more, one-or-more, zero-or-one |
-| `a\|b` | alternation |
-| `(ab)` | grouping |
-| `[abc]`, `[a-z]` | character class / range |
-| `[^abc]` | negated character class |
-| `\d` `\D` `\w` `\W` `\s` `\S` | shorthand classes |
-| `^`, `$` | start / end of input anchors |
-| `\*`, `\.`, etc. | escaped metacharacter |
+The module still declares `regex`; the executable is still named `regex`.
+Use the source checkout for now. No canonical published module installation is
+promised until the module path is migrated.
 
 ## Development
 
-```
-go fmt ./...
+```powershell
+go test ./... -timeout 30s
 go build ./...
-go test ./...
+go vet ./...
 ```
 
-Made with <3 by Three Thirds!
+Race testing requires a working CGO-enabled toolchain. It has not been certified
+in the current development environment. Feature development is paused after
+named captures; documentation maintenance continues.
+
+## Attribution
+
+MIT licensed. Preserve the upstream [LICENSE](LICENSE). See
+[upstream provenance](docs/upstream.md) and the
+[advanced-backend decision](docs/decisions/hybrid-backend.md).
