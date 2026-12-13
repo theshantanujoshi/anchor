@@ -13,6 +13,7 @@ import (
 // regex compilation.
 type Compiler struct {
 	builder *Builder
+	groups  int
 }
 
 // fragment represents a small NFA with a single entry (`start`)
@@ -39,12 +40,42 @@ func Compile(node ast.Node) (*NFA, error) {
 // Compile converts the given AST node into an NFA. It returns the
 // constructed NFA or an error if the AST contains unsupported nodes.
 func (c *Compiler) Compile(node ast.Node) (*NFA, error) {
+	if _, err := stateCost(node, 0); err != nil {
+		return nil, err
+	}
+	c.builder = NewBuilder()
+	c.groups = 0
+	stack := []ast.Node{node}
+	for len(stack) > 0 {
+		n := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		switch x := n.(type) {
+		case *ast.Group:
+			if x.Index > c.groups {
+				c.groups = x.Index
+			}
+			stack = append(stack, x.Expr)
+		case *ast.Repeat:
+			stack = append(stack, x.Expr)
+		case *ast.Star:
+			stack = append(stack, x.Expr)
+		case *ast.Plus:
+			stack = append(stack, x.Expr)
+		case *ast.Question:
+			stack = append(stack, x.Expr)
+		case *ast.Concat:
+			stack = append(stack, x.Left, x.Right)
+		case *ast.Alternation:
+			stack = append(stack, x.Left, x.Right)
+		}
+	}
 	frag, err := c.compileNode(node)
 	if err != nil {
 		return nil, err
 	}
 
 	return &NFA{
+		Groups: c.groups,
 		Start:  frag.start,
 		Accept: frag.accept,
 	}, nil
@@ -53,6 +84,25 @@ func (c *Compiler) Compile(node ast.Node) (*NFA, error) {
 // compileNode dispatches compilation based on the concrete AST node type.
 func (c *Compiler) compileNode(node ast.Node) (fragment, error) {
 	switch n := node.(type) {
+	case *ast.Group:
+		inner, err := c.compileNode(n.Expr)
+		if err != nil {
+			return fragment{}, err
+		}
+		if n.Index == 0 {
+			return inner, nil
+		}
+		if n.Index > c.groups {
+			c.groups = n.Index
+		}
+		start, end := c.builder.NewState(), c.builder.NewState()
+		start.Capture = n.Index
+		end.Capture = -n.Index
+		AddEpsilon(start, inner.start)
+		AddEpsilon(inner.accept, end)
+		return fragment{start: start, accept: end}, nil
+	case *ast.Repeat:
+		return c.compileRepeat(n)
 	case *ast.Literal:
 		return c.compileLiteral(n), nil
 

@@ -15,6 +15,7 @@ const (
 )
 
 type State struct {
+	Capture     int // Signed group index: positive opens, negative closes.
 	ID          int
 	Transitions []Transition
 }
@@ -35,6 +36,7 @@ type Transition struct {
 }
 
 type NFA struct {
+	Groups int
 	Start  *State
 	Accept *State
 }

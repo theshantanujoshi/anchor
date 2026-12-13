@@ -13,8 +13,12 @@ import ( // importing fmt, ast and lexer
 
 // Parser holds the lexer and the current token during parsing.
 type Parser struct {
-	lexer   *lexer.Lexer
-	current lexer.Token
+	lexer           *lexer.Lexer
+	current         lexer.Token
+	strict          bool
+	depth, maxDepth int
+	groups          int
+	names           map[string]bool
 }
 
 // New creates a Parser for the provided input string.
@@ -44,10 +48,13 @@ func (p *Parser) Parse() (ast.Node, error) {
 	}
 
 	if p.current.Type != lexer.TokenEOF {
-		return nil, fmt.Errorf(
+		if p.current.Type == lexer.TokenInvalid {
+			return nil, p.diagnostic("invalid_syntax", p.current.Error)
+		}
+		return nil, p.diagnostic("unexpected_token", fmt.Sprintf(
 			"unexpected token after expression: %v",
 			p.current,
-		)
+		))
 	}
 
 	return node, nil
@@ -106,8 +113,23 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 		return nil, err
 	}
 
+	repeated := false
 	for {
+		isRepeat := p.current.Type == lexer.TokenStar || p.current.Type == lexer.TokenPlus || p.current.Type == lexer.TokenQuestion || p.current.Type == lexer.TokenRepeat
+		if p.strict && repeated && isRepeat {
+			return nil, p.diagnostic("unsupported_quantifier", "stacked, lazy, and possessive quantifiers are not supported yet")
+		}
+		if isRepeat {
+			repeated = true
+		}
 		switch p.current.Type {
+		case lexer.TokenRepeat:
+			min, max, err := repetitionBounds(p.current.Raw)
+			if err != nil {
+				return nil, p.diagnostic("invalid_repeat", err.Error())
+			}
+			p.advance()
+			node = &ast.Repeat{Expr: node, Min: min, Max: max}
 		case lexer.TokenStar:
 			p.advance()
 
@@ -136,6 +158,8 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 
 func (p *Parser) parsePrimary() (ast.Node, error) {
 	switch p.current.Type {
+	case lexer.TokenInvalid:
+		return nil, p.diagnostic("invalid_syntax", p.current.Error)
 	case lexer.TokenLiteral:
 		value := p.current.Value
 		p.advance()
@@ -151,7 +175,6 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 
 	case lexer.TokenCharClass:
 		raw := p.current.Raw
-		p.advance()
 
 		negated := false
 		if strings.HasPrefix(raw, "^") {
@@ -161,16 +184,20 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 
 		if raw == "" {
 			if negated {
-				return nil, fmt.Errorf("empty character class: [^]")
+				return nil, p.diagnostic("empty_class", "empty character class: [^]")
 			}
 
-			return nil, fmt.Errorf("empty character class: []")
+			return nil, p.diagnostic("empty_class", "empty character class: []")
 		}
 
 		ranges, err := parseCharClassBody(raw)
-		if err != nil {
-			return nil, err
+		if p.strict {
+			ranges, err = parseStrictClass(raw)
 		}
+		if err != nil {
+			return nil, p.diagnostic("invalid_range", err.Error())
+		}
+		p.advance()
 
 		return &ast.CharClass{Ranges: ranges, Negated: negated}, nil
 
@@ -191,7 +218,40 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		return &ast.EndAnchor{}, nil
 
 	case lexer.TokenLParen:
+		start := p.current.Start
+		index := 0
+		name := ""
+		assertion, negative := false, false
+		p.depth++
+		defer func() { p.depth-- }()
+		if p.maxDepth > 0 && p.depth > p.maxDepth {
+			return nil, p.diagnostic("depth_limit", "group nesting exceeds limit")
+		}
 		p.advance()
+		if p.strict {
+			if p.current.Type == lexer.TokenQuestion {
+				p.advance()
+				if p.current.Type == lexer.TokenLiteral && p.current.Value == '<' {
+					var err error
+					name, err = p.groupName()
+					if err != nil {
+						return nil, err
+					}
+					p.groups++
+					index = p.groups
+				} else {
+					if p.current.Type != lexer.TokenLiteral || (p.current.Value != ':' && p.current.Value != '=' && p.current.Value != '!') {
+						return nil, p.diagnostic("unsupported_group", "only ordinary and noncapturing groups are supported")
+					}
+					assertion = p.current.Value != ':'
+					negative = p.current.Value == '!'
+					p.advance()
+				}
+			} else {
+				p.groups++
+				index = p.groups
+			}
+		}
 
 		node, err := p.parseExpression()
 
@@ -200,21 +260,27 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		}
 
 		if p.current.Type != lexer.TokenRParen {
-			return nil, fmt.Errorf(
+			return nil, p.diagnostic("unexpected_token", fmt.Sprintf(
 				"expected ')', got %v",
 				p.current,
-			)
+			))
 		}
 
+		end := p.current.End
 		p.advance()
-
+		if p.strict {
+			if assertion {
+				return &ast.Lookahead{Expr: node, Negative: negative}, nil
+			}
+			return &ast.Group{Expr: node, Index: index, Name: name, Start: start, End: end}, nil
+		}
 		return node, nil
 
 	default:
-		return nil, fmt.Errorf(
+		return nil, p.diagnostic("unexpected_token", fmt.Sprintf(
 			"unexpected token: %v",
 			p.current,
-		)
+		))
 	}
 }
 

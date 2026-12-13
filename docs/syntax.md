@@ -1,0 +1,45 @@
+# Syntax profiles
+
+`parser.Parse(pattern, parser.Options{})` selects `project-v1`.
+`parser.New(pattern).Parse()` retains upstream compatibility; callers needing
+limits with compatibility syntax select `baseline-v1` through Options.
+
+Both profiles currently support literals, dot, alternation, concatenation,
+ordinary groups, classes, ASCII shorthand classes outside brackets, anchors,
+and simple greedy repetition. Empty patterns/groups/branches are rejected.
+Project groups preserve capture numbering and byte source spans. Noncapturing
+`(?:...)` groups preserve structure without taking a capture number. Baseline
+groups retain the upstream AST behavior. Captured-substring results are planned.
+
+Project syntax rejects invalid UTF-8, unknown/trailing escapes, unclosed classes,
+stacked quantifiers, and malformed bounds. Escaped brackets, braces, anchors,
+and hyphens are literal. Within classes, escaped backslash, brackets, caret,
+and hyphen are supported; shorthand/property escapes in classes remain reserved.
+Escaped hyphens never create ranges. Lazy, possessive repetition,
+lookbehind, references, and flags remain upcoming features.
+Positive `(?=...)` and negative `(?!...)` lookahead parse in project syntax
+and execute through the advanced backend with explicit leftmost-first policy.
+
+Project named captures use `(?<name>...)`. Names are ASCII identifiers starting
+with a letter or underscore and continuing with letters, digits, or underscores.
+Names must be unique. Capture numbering remains left-to-right, including unnamed
+groups. External-dialect aliases such as `(?P<name>...)` are not enabled.
+
+The default limits are 4096 pattern bytes and 128 nested groups. Zero uses the
+default; negative limits are rejected. These are parser limits, not execution
+timeouts. Baseline's old constructor remains unbounded for compatibility.
+
+External Go, ECMAScript, and PCRE2 profiles are planned; requesting them currently
+returns `unsupported_profile`. Their reference versions will be pinned when
+their conformance suites are introduced; no external compatibility is claimed.
+
+Project syntax supports `{n}`, `{n,}`, and `{n,m}` with bounds up to 1000.
+Compilation rejects expansion beyond 100000 states before allocation.
+CLI commands accept `--dialect project-v1` before the pattern; the default
+remains `baseline-v1`. Use `--` before patterns beginning with a dash.
+
+The root Go package exposes `Parse` and `Analyze` with `Options`. CLI `inspect`
+returns JSON describing dialect, features, capture count, NFA eligibility,
+state estimate, and match policy. Analysis does not allocate the NFA or match
+input. Invalid syntax returns a diagnostic; valid patterns exceeding compilation
+budgets produce a report with `nfa_eligible: false` and a reason.
