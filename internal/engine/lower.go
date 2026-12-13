@@ -1,0 +1,110 @@
+package engine
+
+import (
+	"fmt"
+	"regex/ast"
+	"strings"
+)
+
+// Lower translates supported AST semantics, never forwards unchecked source.
+func Lower(node ast.Node) (string, error) { return lower(node, 0) }
+func lower(node ast.Node, depth int) (string, error) {
+	var repeated ast.Node
+	switch n := node.(type) {
+	case *ast.Star:
+		repeated = n.Expr
+	case *ast.Plus:
+		repeated = n.Expr
+	case *ast.Repeat:
+		if n.Max < 0 || n.Max > 1 {
+			repeated = n.Expr
+		}
+	}
+	if repeated != nil && nullable(repeated) && hasCapture(repeated) {
+		return "", &Error{Code: "unsupported_nullable_capture_loop"}
+	}
+	if depth > 4096 {
+		return "", &Error{Code: "compile_depth_limit"}
+	}
+	child := func(n ast.Node) (string, error) { return lower(n, depth+1) }
+	wrap := func(n ast.Node, suffix string) (string, error) { s, e := child(n); return "(?:" + s + ")" + suffix, e }
+	var result string
+	switch n := node.(type) {
+	case *ast.Literal:
+		result = fmt.Sprintf(`\x{%X}`, n.Value)
+	case *ast.Dot:
+		result = `(?s:.)`
+	case *ast.StartAnchor:
+		result = `\A`
+	case *ast.EndAnchor:
+		result = `\z`
+	case *ast.CharClass:
+		var b strings.Builder
+		b.WriteByte('[')
+		if n.Negated {
+			b.WriteByte('^')
+		}
+		for _, r := range n.Ranges {
+			fmt.Fprintf(&b, `\x{%X}`, r.Lo)
+			if r.Hi != r.Lo {
+				fmt.Fprintf(&b, `-\x{%X}`, r.Hi)
+			}
+		}
+		b.WriteByte(']')
+		result = b.String()
+	case *ast.Concat:
+		a, e := child(n.Left)
+		if e != nil {
+			return "", e
+		}
+		b, e := child(n.Right)
+		if e != nil {
+			return "", e
+		}
+		result = a + b
+	case *ast.Alternation:
+		a, e := child(n.Left)
+		if e != nil {
+			return "", e
+		}
+		b, e := child(n.Right)
+		if e != nil {
+			return "", e
+		}
+		result = "(?:" + a + "|" + b + ")"
+	case *ast.Group:
+		if n.Index > 0 {
+			s, e := child(n.Expr)
+			return "(" + s + ")", e
+		}
+		return wrap(n.Expr, "")
+	case *ast.Star:
+		return wrap(n.Expr, "*")
+	case *ast.Plus:
+		return wrap(n.Expr, "+")
+	case *ast.Question:
+		return wrap(n.Expr, "?")
+	case *ast.Repeat:
+		suffix := fmt.Sprintf("{%d,%d}", n.Min, n.Max)
+		if n.Max < 0 {
+			suffix = fmt.Sprintf("{%d,}", n.Min)
+		}
+		return wrap(n.Expr, suffix)
+	case *ast.Lookahead:
+		s, e := child(n.Expr)
+		if e != nil {
+			return "", e
+		}
+		prefix := "(?="
+		if n.Negative {
+			prefix = "(?!"
+		}
+		result = prefix + s + ")"
+	default:
+		return "", &Error{Code: "unsupported_node"}
+	}
+	if len(result) > 4096 {
+		return "", &Error{Code: "lowered_pattern_limit"}
+	}
+	return result, nil
+}
