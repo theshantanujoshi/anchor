@@ -1,0 +1,49 @@
+# Compiling and executing patterns
+
+The root package exposes `Compile(pattern, CompileOptions)` returning a reusable
+Pattern. `Search` returns a match's half-open UTF-8 byte span, or nil for no
+match; `Match` checks the entire input. Both return execution errors separately
+from no-match. `Backend()` and `Policy()` identify the selected executor and
+semantics. Input must be valid UTF-8 and at most 1 MiB.
+
+`Pattern.GroupNames()` returns a copy of the name-to-index map.
+`Pattern.NamedCapture(match, name)` retrieves a slot from that pattern's Search
+result. An unknown name or nil result returns false. An unmatched declared group
+returns the capture `{-1,-1}` and true. Named groups lower as numbered groups so
+backend-native named-group numbering cannot change the project numbering.
+
+Default policy is leftmost-longest, executed by the Thompson NFA. Explicit
+leftmost-first uses an ordered Thompson NFA for regular patterns and the
+advanced backend for lookahead. Explicit advanced mode can also run regular
+patterns with first policy. Advanced plus longest is rejected; forced NFA
+rejects advanced constructs. Syntax errors and NFA compilation failures never cause
+automatic fallback. Lookahead requires explicit first policy.
+
+Ordered NFA execution preserves alternative order and greedy quantifiers using
+priority-ordered state sets. It does not backtrack. Search currently restarts
+at successive input positions, so a linear-time unanchored search guarantee is
+not claimed. Search returns numbered capture spans, including group zero. Unmatched groups use -1,-1; empty groups have equal nonnegative offsets. Longest ties retain the first prioritized capture path.
+
+Advanced compilation translates the AST: shorthand classes become explicit
+ranges, dot includes newline, and anchors use absolute boundaries. Source is
+never passed unchecked to regexp2. Groups preserve numbering through lowering. Nullable loops containing captures
+are rejected on the advanced route because its final-capture behavior differs
+from the project semantics. The NFA supports these loops.
+
+Advanced matching uses a mandatory approximate timeout (default 100 ms, maximum
+1 second). This is not a hard deadline or context cancellation. Compiled backend
+source is limited to 4096 bytes, including full-match wrappers. Translation can
+expand input, so some valid project patterns exceed that limit. Such failures
+are explicit. Native PCRE2 and ECMAScript profiles remain unsupported.
+
+CLI examples:
+
+```powershell
+go run ./cmd/regex search --dialect project-v1 --policy leftmost-first 'foo(?=bar)' foobar
+go run ./cmd/regex match --dialect project-v1 --policy leftmost-first 'a|ab' ab
+go run ./cmd/regex search --dialect project-v1 --engine nfa 'a{2,4}' xaaay
+```
+
+CLI defaults to baseline syntax; the new library API defaults to project syntax.
+The inspect command describes AST features and NFA eligibility; it currently
+does not certify requested advanced execution options. Use Compile for that.
