@@ -2,8 +2,8 @@ package parser
 
 import "regex/lexer"
 
+// groupName starts at the first name character, after the opening <.
 func (p *Parser) groupName() (string, error) {
-	p.advance()
 	name := ""
 	for p.current.Type == lexer.TokenLiteral && p.current.Value != '>' {
 		ch := p.current.Value

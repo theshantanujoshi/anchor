@@ -28,6 +28,15 @@ type Group struct {
 
 func (*Group) node() {}
 
+// Lookbehind is a zero-width assertion over preceding input. Execution requires
+// a fixed-width body; parsing preserves variable-width bodies for inspection.
+type Lookbehind struct {
+	Expr     Node
+	Negative bool
+}
+
+func (*Lookbehind) node() {}
+
 type Lookahead struct {
 	Expr     Node
 	Negative bool

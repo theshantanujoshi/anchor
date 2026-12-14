@@ -14,10 +14,12 @@ backend-native named-group numbering cannot change the project numbering.
 
 Default policy is leftmost-longest, executed by the Thompson NFA. Explicit
 leftmost-first uses an ordered Thompson NFA for regular patterns and the
-advanced backend for lookahead. Explicit advanced mode can also run regular
+advanced backend for lookahead and fixed-width lookbehind. Explicit advanced mode can also run regular
 patterns with first policy. Advanced plus longest is rejected; forced NFA
 rejects advanced constructs. Syntax errors and NFA compilation failures never cause
-automatic fallback. Lookahead requires explicit first policy.
+automatic fallback. Lookaround requires explicit first policy. Lookbehind widths
+are measured in runes and validated before backend compilation; see
+[syntax](syntax.md) for supported widths and capture direction.
 
 Ordered NFA execution preserves alternative order and greedy quantifiers using
 priority-ordered state sets. It does not backtrack. Search currently restarts

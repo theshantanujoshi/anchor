@@ -177,7 +177,7 @@ func requiresAdvanced(node ast.Node) bool {
 		n := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		switch x := n.(type) {
-		case *ast.Lookahead:
+		case *ast.Lookahead, *ast.Lookbehind:
 			return true
 		case *ast.Group:
 			stack = append(stack, x.Expr)

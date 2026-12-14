@@ -18,6 +18,8 @@ func stateCost(node ast.Node, depth int) (int, error) {
 	child := func(n ast.Node) (int, error) { return stateCost(n, depth+1) }
 	cost := 2
 	switch n := node.(type) {
+	case *ast.Lookbehind:
+		return 0, fmt.Errorf("lookbehind requires advanced execution")
 	case *ast.Lookahead:
 		return 0, fmt.Errorf("lookahead requires advanced execution")
 	case *ast.Group:

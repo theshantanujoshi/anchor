@@ -10,7 +10,7 @@ func nullable(n ast.Node) bool {
 		return nullable(x.Left) && nullable(x.Right)
 	case *ast.Alternation:
 		return nullable(x.Left) || nullable(x.Right)
-	case *ast.FlagDirective, *ast.Star, *ast.Question, *ast.StartAnchor, *ast.EndAnchor, *ast.Lookahead, *ast.Boundary:
+	case *ast.FlagDirective, *ast.Star, *ast.Question, *ast.StartAnchor, *ast.EndAnchor, *ast.Lookahead, *ast.Lookbehind, *ast.Boundary:
 		return true
 	case *ast.Plus:
 		return nullable(x.Expr)
@@ -34,6 +34,8 @@ func hasCapture(n ast.Node) bool {
 	case *ast.Plus:
 		return hasCapture(x.Expr)
 	case *ast.Repeat:
+		return hasCapture(x.Expr)
+	case *ast.Lookbehind:
 		return hasCapture(x.Expr)
 	case *ast.Lookahead:
 		return hasCapture(x.Expr)

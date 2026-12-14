@@ -42,6 +42,9 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 			features["flags"] = true
 		case *ast.Boundary:
 			features["word_boundaries"] = true
+		case *ast.Lookbehind:
+			features["lookbehind"] = true
+			stack = append(stack, x.Expr)
 		case *ast.Lookahead:
 			features["lookahead"] = true
 			stack = append(stack, x.Expr)
@@ -111,7 +114,7 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		r.AdvancedEligible = true
 		r.AdvancedReason = "Supported with leftmost-first policy and bounded advanced execution."
 	}
-	if features["lookahead"] || features["lazy_repetition"] {
+	if features["lookahead"] || features["lookbehind"] || features["lazy_repetition"] {
 		r.MatchPolicy = "leftmost-first"
 	}
 	r.CaptureResults = r.AdvancedEligible

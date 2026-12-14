@@ -5,7 +5,7 @@ For the rationale, read [hybrid execution](explanation/hybrid-execution.md).
 
 Default search is leftmost-longest. Explicit leftmost-first preserves ordered
 alternatives and greedy repetition. Both run regular patterns on the NFA;
-lookahead requires first policy and the advanced backend. Full match consumes
+lookaround requires first policy and the advanced backend. Full match consumes
 the entire input. Dot includes newline by default; `(?-s)` excludes LF.
 Shorthand digits/word characters and `i` case folding are ASCII. Anchors refer to
 absolute boundaries unless `m` enables LF line boundaries for `^`/`$`.

@@ -130,3 +130,14 @@ Task 19: lookahead capture and rollback certification now covers both polarities
 nesting, lazy preference, zero-width captures, multibyte offsets, and full match.
 Inspection reports advanced eligibility and rejection reasons separately from
 NFA eligibility. Focused Lookahead/Analysis tests passed with regexp2 v1.12.0.
+
+Task 20: fixed-width positive/negative lookbehind is supported in project syntax
+and the advanced first-policy route. Structural width checking uses runes,
+allows equal-width alternatives/exact repeats, and rejects variable or excessive
+width before backend compilation. Shared AST visitors preserve names, lazy
+preference, capture metadata, printing, and backend eligibility. Tests certify
+right-to-left capture order, rollback, full matching, nested assertions, flags,
+multibyte offsets, and an independent suffix oracle across generated inputs.
+CLI tests cover successful search and parseable-but-ineligible width reports.
+Next roadmap task: numbered/named backreferences (Task 21). No push in this batch.
+Final verification: go test ./... -timeout 30s, go build ./..., go vet ./..., git diff --check, and named-lookbehind CLI inspection passed.

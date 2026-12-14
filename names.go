@@ -14,6 +14,8 @@ func collectNames(node ast.Node) map[string]int {
 				names[x.Name] = x.Index
 			}
 			stack = append(stack, x.Expr)
+		case *ast.Lookbehind:
+			stack = append(stack, x.Expr)
 		case *ast.Lookahead:
 			stack = append(stack, x.Expr)
 		case *ast.Repeat:

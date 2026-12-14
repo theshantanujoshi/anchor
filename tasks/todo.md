@@ -420,9 +420,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Positive and negative fixed-width lookbehind match the profile's input-position rules.
-- [ ] Width analysis handles alternation/repetition and rejects unsupported variable-width execution explicitly.
-- [ ] Multibyte text and start-of-input boundaries are tested in the backend's actual indexing model.
+- [x] Positive and negative fixed-width lookbehind match the profile's input-position rules.
+- [x] Width analysis handles alternation/repetition and rejects unsupported variable-width execution explicitly.
+- [x] Multibyte text and start-of-input boundaries are tested in the backend's actual indexing model.
 
 **Verification:** `go test ./... -run 'Test.*(Lookbehind|Width)'`; `go build ./...`. Manual check: Verify a fixed-width assertion and an explicitly rejected variable-width case.
 

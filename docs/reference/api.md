@@ -46,6 +46,11 @@ A syntactically valid but ineligible pattern yields a report, not a parse error.
 Eligibility does not promise completion within the input/time budgets and does
 not certify an external dialect.
 
+Lookaround captures can lie outside the whole-match span. Lookbehind uses the
+right-to-left capture behavior described in [syntax](../syntax.md).
+`unsupported_lookbehind_width` rejects variable or over-budget lookbehind bodies;
+their AST and analysis remain available without execution.
+
 Diagnostic supports `errors.As` and contains Code, Start, End, and Message.
 ExecutionError supports `errors.As` and contains Code, including input_limit,
 invalid_utf8, execution_limit, incompatible_policy, and unsupported_feature.

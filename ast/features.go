@@ -29,6 +29,8 @@ func HasLazy(node Node) bool {
 			stack = append(stack, x.Expr)
 		case *Group:
 			stack = append(stack, x.Expr)
+		case *Lookbehind:
+			stack = append(stack, x.Expr)
 		case *Lookahead:
 			stack = append(stack, x.Expr)
 		case *Concat:

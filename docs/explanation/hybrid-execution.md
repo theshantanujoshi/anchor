@@ -33,7 +33,7 @@ still on the roadmap.
 
 ## Advanced execution
 
-Lookahead currently requires regexp2 with explicit first policy. The translator
+Lookahead and fixed-width lookbehind require regexp2 with explicit first policy. The translator
 emits backend syntax from the AST: ASCII shorthand classes become explicit ranges,
 dot includes newline, and anchors remain absolute. Forwarding original source
 would inherit backend defaults that disagree with project semantics.

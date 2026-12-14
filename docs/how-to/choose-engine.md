@@ -2,7 +2,7 @@
 
 Choose syntax first. CLI commands default to `baseline-v1`; the root Go API
 uses `project-v1` when its parse options are zero. Select project syntax for
-bounded repetition, captures, and lookahead.
+bounded repetition, captures, lookahead, and fixed-width lookbehind.
 
 For regular expressions, use `auto`. Longest search chooses `ab` for `a|ab`
 on `ab`; first search chooses `a`. Both policies use the NFA for regular syntax.
@@ -12,7 +12,7 @@ go run ./cmd/regex search --dialect project-v1 --policy leftmost-longest 'a|ab' 
 go run ./cmd/regex search --dialect project-v1 --policy leftmost-first 'a|ab' ab
 ```
 
-For lookahead, select first policy:
+For lookahead or fixed-width lookbehind, select first policy:
 
 ```powershell
 go run ./cmd/regex search --dialect project-v1 --policy leftmost-first --timeout 100ms 'foo(?=bar)' foobar

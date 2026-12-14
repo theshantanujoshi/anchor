@@ -16,7 +16,7 @@ stacked quantifiers, and malformed bounds. Escaped brackets, braces, anchors,
 and hyphens are literal. Within classes, escaped backslash, brackets, caret,
 and hyphen are supported; shorthand/property escapes in classes remain reserved.
 Escaped hyphens never create ranges. Possessive repetition,
-lookbehind and references remain upcoming features.
+references remain an upcoming feature.
 Positive `(?=...)` and negative `(?!...)` lookahead parse in project syntax
 and execute through the advanced backend with explicit leftmost-first policy.
 Positive lookahead retains captures from its successful assertion, even when
@@ -25,6 +25,23 @@ leaves its inner capture slots unmatched. Failed assertions and abandoned
 alternatives roll back captures. Assertions consume no input; their choices
 follow the pinned regexp2 v1.12.0 backend. Repeated nullable bodies containing
 captures remain explicitly rejected by that adapter.
+
+Project lookbehind uses positive `(?<=...)` and negative `(?<!...)` forms.
+Execution requires explicit leftmost-first policy and the advanced backend.
+The body must have one structurally proven width in runes: equal-width
+alternatives and exact repetition are allowed, while `a+`, `a?`, and `a|aa`
+are not. Assertions within the body consume zero runes. Width analysis rejects
+bodies exceeding 1,048,576 runes, the public input-byte budget. Variable-width
+bodies remain parseable; inspection reports `unsupported_lookbehind_width`,
+and compilation rejects them even if the backend could execute them.
+
+Lookbehind consumes no input. Positive assertion captures may precede the
+whole-match span; successful negative assertions leave inner slots unmatched.
+The pinned backend evaluates lookbehind right-to-left, including captures:
+`(?<=(a){2})b` on `aab` returns match `[2,3)` and capture `[0,1)`.
+Numeric group order still follows source order, and spans remain UTF-8 bytes.
+Nested assertions are validated too. This is the project profile contract,
+not a PCRE2 or ECMAScript compatibility claim.
 
 Project named captures use `(?<name>...)`. Names are ASCII identifiers starting
 with a letter or underscore and continuing with letters, digits, or underscores.

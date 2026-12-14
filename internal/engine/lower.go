@@ -119,6 +119,19 @@ func lower(node ast.Node, depth int) (string, error) {
 			suffix += "?"
 		}
 		return wrap(n.Expr, suffix)
+	case *ast.Lookbehind:
+		if _, ok := ast.FixedWidth(n.Expr); !ok {
+			return "", &Error{Code: "unsupported_lookbehind_width"}
+		}
+		s, e := child(n.Expr)
+		if e != nil {
+			return "", e
+		}
+		prefix := "(?<="
+		if n.Negative {
+			prefix = "(?<!"
+		}
+		result = prefix + s + ")"
 	case *ast.Lookahead:
 		s, e := child(n.Expr)
 		if e != nil {

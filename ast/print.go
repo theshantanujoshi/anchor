@@ -26,6 +26,9 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 		fmt.Fprintf(builder, "%sFlags(%s)\n", indent, n.Spec)
 	case *Boundary:
 		fmt.Fprintf(builder, "%sBoundary(negative=%t)\n", indent, n.Negative)
+	case *Lookbehind:
+		fmt.Fprintf(builder, "%sLookbehind(negative=%t)\n", indent, n.Negative)
+		printNode(builder, n.Expr, depth+1)
 	case *Lookahead:
 		fmt.Fprintf(builder, "%sLookahead(negative=%t)\n", indent, n.Negative)
 		printNode(builder, n.Expr, depth+1)

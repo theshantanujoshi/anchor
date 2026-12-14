@@ -4,7 +4,7 @@ Anchor is a Go regex parser and hybrid matching library with a command-line tool
 It builds on [three-thirds/regex-parser](https://github.com/three-thirds/regex-parser),
 retaining its lexer, recursive-descent parser, AST, and Thompson NFA foundations.
 
-Regular patterns run on the NFA. Project-profile lookahead runs through a bounded
+Regular patterns run on the NFA. Project lookahead and fixed-width lookbehind run through a bounded
 advanced backend with explicit leftmost-first semantics. Numbered and named
 capture results use UTF-8 byte offsets.
 
@@ -32,13 +32,13 @@ Expected output: `found: "aaa"`.
 
 Implemented: strict project and baseline syntax profiles, bounded repetitions,
 noncapturing and named groups, lazy quantifiers, ASCII word boundaries,
-positive/negative lookahead, diagnostics, AST
+positive/negative lookahead, fixed-width lookbehind, diagnostics, AST
 printing, capability inspection, full matching, and substring search.
 
 Project syntax supports `i` (ASCII folding), `m` (LF line anchors), and `s`
 (dot-all) directives and scoped groups. See [syntax](docs/syntax.md) for defaults.
-External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Lookbehind,
-backreferences, replacement, and split are not implemented.
+External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Variable-width
+lookbehind, backreferences, replacement, and split are not implemented.
 The [roadmap](tasks/plan.md) describes future work; it is not a support claim.
 
 The module still declares `regex`; the executable is still named `regex`.

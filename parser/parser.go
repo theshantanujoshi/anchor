@@ -254,7 +254,7 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		start := p.current.Start
 		index := 0
 		name := ""
-		assertion, negative := false, false
+		assertion, negative, behind := false, false, false
 		p.depth++
 		defer func() { p.depth-- }()
 		if p.maxDepth > 0 && p.depth > p.maxDepth {
@@ -265,13 +265,20 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 			if p.current.Type == lexer.TokenQuestion {
 				p.advance()
 				if p.current.Type == lexer.TokenLiteral && p.current.Value == '<' {
-					var err error
-					name, err = p.groupName()
-					if err != nil {
-						return nil, err
+					p.advance()
+					if p.current.Type == lexer.TokenLiteral && (p.current.Value == '=' || p.current.Value == '!') {
+						assertion, behind = true, true
+						negative = p.current.Value == '!'
+						p.advance()
+					} else {
+						var err error
+						name, err = p.groupName()
+						if err != nil {
+							return nil, err
+						}
+						p.groups++
+						index = p.groups
 					}
-					p.groups++
-					index = p.groups
 				} else if p.current.Type == lexer.TokenLiteral && ((p.current.Value >= 'a' && p.current.Value <= 'z') || p.current.Value == '-') {
 					var scoped bool
 					var err error
@@ -314,6 +321,9 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		p.advance()
 		if p.strict {
 			if assertion {
+				if behind {
+					return &ast.Lookbehind{Expr: node, Negative: negative}, nil
+				}
 				return &ast.Lookahead{Expr: node, Negative: negative}, nil
 			}
 			return &ast.Group{Expr: node, Index: index, Name: name, Start: start, End: end, Flags: flagSpec}, nil
