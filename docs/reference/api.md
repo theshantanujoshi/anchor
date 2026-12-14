@@ -40,9 +40,11 @@ unmatched slots are -1,-1. Match returns no capture data, only acceptance.
 
 Report fields describe dialect, sorted features, capture group count,
 capture-result availability, NFA eligibility, estimated states, match policy,
-and a reason. A syntactically valid pattern exceeding NFA budgets yields a
-report with NFAEligible false, not a parse error. Report is not a general
-advanced-backend certification API.
+and a reason. AdvancedEligible and AdvancedReason describe the supported
+advanced adapter under First policy, including lowering and pattern-size limits.
+A syntactically valid but ineligible pattern yields a report, not a parse error.
+Eligibility does not promise completion within the input/time budgets and does
+not certify an external dialect.
 
 Diagnostic supports `errors.As` and contains Code, Start, End, and Message.
 ExecutionError supports `errors.As` and contains Code, including input_limit,

@@ -3,20 +3,23 @@ package analysis
 
 import (
 	"regex/ast"
+	"regex/internal/engine"
 	"regex/nfa"
 	"regex/parser"
 	"sort"
 )
 
 type Report struct {
-	Dialect         parser.Dialect `json:"dialect"`
-	Features        []string       `json:"features"`
-	Captures        int            `json:"capture_groups"`
-	CaptureResults  bool           `json:"capture_results"`
-	NFAEligible     bool           `json:"nfa_eligible"`
-	EstimatedStates int            `json:"estimated_states"`
-	MatchPolicy     string         `json:"match_policy"`
-	Reason          string         `json:"reason"`
+	AdvancedEligible bool           `json:"advanced_eligible"`
+	AdvancedReason   string         `json:"advanced_reason"`
+	Dialect          parser.Dialect `json:"dialect"`
+	Features         []string       `json:"features"`
+	Captures         int            `json:"capture_groups"`
+	CaptureResults   bool           `json:"capture_results"`
+	NFAEligible      bool           `json:"nfa_eligible"`
+	EstimatedStates  int            `json:"estimated_states"`
+	MatchPolicy      string         `json:"match_policy"`
+	Reason           string         `json:"reason"`
 }
 
 // Analyze parses with the requested limits and walks the AST, never pattern substrings.
@@ -97,6 +100,21 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		r.Features = append(r.Features, feature)
 	}
 	sort.Strings(r.Features)
+	// Eligibility describes the supported first-policy adapter, not a promise
+	// that a particular input will finish within its execution budget.
+	lowered, lowerErr := engine.Lower(node)
+	if lowerErr != nil {
+		r.AdvancedReason = lowerErr.Error()
+	} else if len(lowered)+8 > 4096 { // Same full-match wrapper as Compile.
+		r.AdvancedReason = "pattern_limit"
+	} else {
+		r.AdvancedEligible = true
+		r.AdvancedReason = "Supported with leftmost-first policy and bounded advanced execution."
+	}
+	if features["lookahead"] || features["lazy_repetition"] {
+		r.MatchPolicy = "leftmost-first"
+	}
+	r.CaptureResults = r.AdvancedEligible
 	r.EstimatedStates, err = nfa.EstimateStates(node)
 	if err != nil {
 		r.Reason = err.Error()

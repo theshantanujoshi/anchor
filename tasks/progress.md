@@ -125,3 +125,8 @@ multibyte captures, and both engines. CLI regression cases cover matching,
 inspection, and malformed flags. The next roadmap task is Task 19: finish
 lookahead capture/rollback certification. No changes have been pushed.
 Verification passed: go test ./... -timeout 30s, go build ./..., go vet ./..., git diff --check, and a nested scoped-flag CLI parse inspection.
+
+Task 19: lookahead capture and rollback certification now covers both polarities,
+nesting, lazy preference, zero-width captures, multibyte offsets, and full match.
+Inspection reports advanced eligibility and rejection reasons separately from
+NFA eligibility. Focused Lookahead/Analysis tests passed with regexp2 v1.12.0.

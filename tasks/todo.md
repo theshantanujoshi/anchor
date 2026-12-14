@@ -396,9 +396,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Positive and negative lookahead consume no input and compose correctly with surrounding matches.
-- [ ] Captures inside successful and failed assertions follow the pinned profile, including rollback.
-- [ ] Unsupported backend/profile combinations report execution ineligibility while preserving parse analysis.
+- [x] Positive and negative lookahead consume no input and compose correctly with surrounding matches.
+- [x] Captures inside successful and failed assertions follow the pinned profile, including rollback.
+- [x] Unsupported backend/profile combinations report execution ineligibility while preserving parse analysis.
 
 **Verification:** `go test ./... -run 'Test.*Lookahead'`; `go build ./...`. Manual check: Inspect positive and negative assertion results and captures.
 

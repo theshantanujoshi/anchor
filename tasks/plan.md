@@ -206,3 +206,18 @@ These slices span parser/AST, execution, and documentation separately because
 this vertical feature exceeds the original five-file estimate. Existing reference
 sections will be updated under the approved documentation structure. No push;
 normal Git timestamps. Unicode folding and external dialect variants stay deferred.
+
+## Current implementation slices: Tasks 19–20
+
+1. Certify lookahead captures, rollback, nesting, and zero-width matching against
+   explicit expected spans for regexp2 v1.12.0. Add advanced eligibility to
+   inspection so a parseable assertion is distinguishable from executable syntax.
+2. Add lookbehind AST/parser support and bounded structural width analysis in
+   rune units. Allow equal-width alternatives and exact repetitions; reject
+   variable-width bodies before backend compilation. Certify both polarities,
+   capture direction, Unicode offsets, flags, nested assertions, and routing.
+
+Shared AST traversal, parser, and engine changes form one vertical lookbehind
+slice; its file count exceeds the initial roadmap estimate. Update the existing
+syntax/execution references and task status, run tests/build/vet, and commit
+locally with normal timestamps. Do not push as part of this batch.

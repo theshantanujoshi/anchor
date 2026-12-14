@@ -19,6 +19,12 @@ Escaped hyphens never create ranges. Possessive repetition,
 lookbehind and references remain upcoming features.
 Positive `(?=...)` and negative `(?!...)` lookahead parse in project syntax
 and execute through the advanced backend with explicit leftmost-first policy.
+Positive lookahead retains captures from its successful assertion, even when
+their spans extend beyond the consumed match. Successful negative lookahead
+leaves its inner capture slots unmatched. Failed assertions and abandoned
+alternatives roll back captures. Assertions consume no input; their choices
+follow the pinned regexp2 v1.12.0 backend. Repeated nullable bodies containing
+captures remain explicitly rejected by that adapter.
 
 Project named captures use `(?<name>...)`. Names are ASCII identifiers starting
 with a letter or underscore and continuing with letters, digits, or underscores.
