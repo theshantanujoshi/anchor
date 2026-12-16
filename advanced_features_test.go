@@ -105,3 +105,25 @@ func TestPossessive(t *testing.T) {
 		t.Fatalf("%+v %v", r, e)
 	}
 }
+
+func TestCaptureHistoryPolicy(t *testing.T) {
+	_, e := Compile(`(a)+`, CompileOptions{CaptureHistory: true})
+	var x *ExecutionError
+	if !errors.As(e, &x) || x.Code != "unsupported_capture_history" {
+		t.Fatal(e)
+	}
+	r, e := Analyze(`(a)+`, Options{})
+	if e != nil || r.CaptureHistory || r.CapturePolicy == "" {
+		t.Fatalf("%+v %v", r, e)
+	}
+	for _, mode := range []EngineMode{NFA, Advanced} {
+		p, e := Compile(`(a)+`, CompileOptions{Engine: mode, Policy: First})
+		if e != nil {
+			t.Fatal(e)
+		}
+		m, e := p.Search("aaa")
+		if e != nil || m.Captures[1].Start != 2 || m.Captures[1].End != 3 {
+			t.Fatalf("%+v %v", m, e)
+		}
+	}
+}

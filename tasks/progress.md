@@ -147,3 +147,5 @@ Task 21: Numbered/named closed-group references resolve in parser; exact compari
 Task 22: Atomic groups preserve commitment and named captures on the bounded advanced route; tests distinguish ordinary/atomic alternatives and backend/profile rejection.
 
 Task 23: Possessive simple and bounded repetition lowers to atomic commitment, with capture-aware visitors and explicit NFA exclusion. Full tests pass.
+
+Task 24: Final-capture policy and explicit bounded-history exclusion are public metadata. CaptureHistory compile requests fail structurally. Shared capture corpus passes; local race testing unavailable because CGO is disabled, assigned to CI.

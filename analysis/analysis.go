@@ -10,6 +10,8 @@ import (
 )
 
 type Report struct {
+	CaptureHistory   bool           `json:"capture_history"`
+	CapturePolicy    string         `json:"capture_policy"`
 	AdvancedEligible bool           `json:"advanced_eligible"`
 	AdvancedReason   string         `json:"advanced_reason"`
 	Dialect          parser.Dialect `json:"dialect"`
@@ -27,7 +29,7 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 	if options.Dialect == "" {
 		options.Dialect = parser.Project
 	}
-	r := Report{Dialect: options.Dialect, Features: []string{}, MatchPolicy: "leftmost-longest"}
+	r := Report{Dialect: options.Dialect, Features: []string{}, MatchPolicy: "leftmost-longest", CapturePolicy: "final participating capture; failed branches roll back; lookbehind evaluates right-to-left"}
 	node, err := parser.Parse(pattern, options)
 	if err != nil {
 		return r, err

@@ -21,10 +21,11 @@ const (
 )
 
 type CompileOptions struct {
-	Parse   Options
-	Engine  EngineMode
-	Policy  MatchPolicy
-	Timeout time.Duration
+	CaptureHistory bool
+	Parse          Options
+	Engine         EngineMode
+	Policy         MatchPolicy
+	Timeout        time.Duration
 }
 type ExecutionError = engine.Error
 type Match = engine.Match
@@ -61,6 +62,9 @@ func (p *Pattern) Backend() EngineMode { return p.backend }
 func (p *Pattern) Policy() MatchPolicy { return p.policy }
 
 func Compile(source string, options CompileOptions) (*Pattern, error) {
+	if options.CaptureHistory {
+		return nil, &ExecutionError{Code: "unsupported_capture_history"}
+	}
 	if options.Engine == "" {
 		options.Engine = Auto
 	}

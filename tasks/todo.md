@@ -522,9 +522,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Repeated groups, failed alternatives, and assertion captures follow the selected profile's final-capture rules.
-- [ ] Capability analysis distinguishes final captures from optional full capture history.
-- [ ] Any history API has an enforceable memory limit; otherwise it returns a structured unsupported-feature result.
+- [x] Repeated groups, failed alternatives, and assertion captures follow the selected profile's final-capture rules.
+- [x] Capability analysis distinguishes final captures from optional full capture history.
+- [x] Any history API has an enforceable memory limit; otherwise it returns a structured unsupported-feature result.
 
 **Verification:** `go test -race ./... -run 'Test.*Capture'`; `go build ./...`. Manual check: Compare capture results across eligible engines on the same corpus.
 
