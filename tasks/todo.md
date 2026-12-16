@@ -474,9 +474,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Atomic groups prevent reconsidering internal choices after leaving the group.
-- [ ] Profiles without atomic-group syntax reject it instead of interpreting it as a normal group.
-- [ ] Captures and execution limits remain correct across committed and failed paths.
+- [x] Atomic groups prevent reconsidering internal choices after leaving the group.
+- [x] Profiles without atomic-group syntax reject it instead of interpreting it as a normal group.
+- [x] Captures and execution limits remain correct across committed and failed paths.
 
 **Verification:** `go test ./... -run 'Test.*Atomic'`; `go build ./...`. Manual check: Compare `(?>a|ab)c` with `(a|ab)c` on `abc`.
 

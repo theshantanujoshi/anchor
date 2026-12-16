@@ -111,3 +111,4 @@ are errors. An unmatched group makes the reference fail; an empty participating
 group references an empty string. References require First/advanced execution
 with the same enforced timeout. Reference comparison is exact; an `i` reference
 is explicitly ineligible until ASCII-only reference folding is available.
+`(?>...)` is an atomic noncapturing group: once it succeeds, later failure cannot reconsider its internal choices. It requires First/advanced execution.

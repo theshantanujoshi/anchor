@@ -143,3 +143,5 @@ Next roadmap task: numbered/named backreferences (Task 21). No push in this batc
 Final verification: go test ./... -timeout 30s, go build ./..., go vet ./..., git diff --check, and named-lookbehind CLI inspection passed.
 
 Task 21: Numbered/named closed-group references resolve in parser; exact comparison, unmatched groups, Unicode offsets, and adversarial timeout tests pass. ASCII-insensitive reference execution is explicitly excluded.
+
+Task 22: Atomic groups preserve commitment and named captures on the bounded advanced route; tests distinguish ordinary/atomic alternatives and backend/profile rejection.

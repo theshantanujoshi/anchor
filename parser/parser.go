@@ -255,6 +255,7 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 			}
 		}()
 		flagSpec := ""
+		atomic := false
 		start := p.current.Start
 		index := 0
 		name := ""
@@ -287,6 +288,9 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 						}
 						p.nameIndex[name] = index
 					}
+				} else if p.current.Type == lexer.TokenLiteral && p.current.Value == '>' {
+					atomic = true
+					p.advance()
 				} else if p.current.Type == lexer.TokenLiteral && ((p.current.Value >= 'a' && p.current.Value <= 'z') || p.current.Value == '-') {
 					var scoped bool
 					var err error
@@ -334,6 +338,9 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		end := p.current.End
 		p.advance()
 		if p.strict {
+			if atomic {
+				return &ast.Atomic{Expr: node}, nil
+			}
 			if assertion {
 				if behind {
 					return &ast.Lookbehind{Expr: node, Negative: negative}, nil

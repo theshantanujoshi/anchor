@@ -50,3 +50,29 @@ func TestBackreferenceLimit(t *testing.T) {
 		t.Fatalf("expected bounded failure, got %v", e)
 	}
 }
+
+func TestAtomic(t *testing.T) {
+	for _, tc := range []struct {
+		p, s string
+		want bool
+	}{
+		{`(a|ab)c`, `abc`, true}, {`(?>a|ab)c`, `abc`, false},
+		{`(?>ab|a)c`, `abc`, true}, {`(?>(a+))a`, `aaa`, false},
+		{`(?>(?<x>a))\k<x>`, `aa`, true},
+	} {
+		p, e := Compile(tc.p, CompileOptions{Policy: First})
+		if e != nil {
+			t.Fatal(e)
+		}
+		got, e := p.Match(tc.s)
+		if e != nil || got != tc.want {
+			t.Fatalf("%+v %t %v", tc, got, e)
+		}
+	}
+	if _, e := Compile(`(?>a)`, CompileOptions{Engine: NFA, Policy: First}); e == nil {
+		t.Fatal("NFA accepted atomic")
+	}
+	if _, e := Parse(`(?>a)`, Options{Dialect: Baseline}); e == nil {
+		t.Fatal("baseline accepted atomic")
+	}
+}
