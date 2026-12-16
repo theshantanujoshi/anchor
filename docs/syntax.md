@@ -102,3 +102,12 @@ behavior. For example, `(?im)^abc$` finds `ABC` in `x\nABC\ny`, while
 `(?im)\Aabc\z` does not. These examples use LF characters in the input, not a
 literal backslash and `n`. Unicode folding, free-spacing (`x`), ungreedy (`U`),
 and ECMAScript execution flags (`g`/`y`) are not supported.
+
+## Backreferences
+
+Project `\1` through decimal capture indices and `\k<name>` reference a previously
+closed capture. Forward/self references, octal ambiguity, and undefined slots
+are errors. An unmatched group makes the reference fail; an empty participating
+group references an empty string. References require First/advanced execution
+with the same enforced timeout. Reference comparison is exact; an `i` reference
+is explicitly ineligible until ASCII-only reference folding is available.

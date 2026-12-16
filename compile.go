@@ -172,28 +172,12 @@ func (p *Pattern) Search(input string) (*Match, error) {
 }
 
 func requiresAdvanced(node ast.Node) bool {
-	stack := []ast.Node{node}
-	for len(stack) > 0 {
-		n := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		switch x := n.(type) {
-		case *ast.Lookahead, *ast.Lookbehind:
-			return true
-		case *ast.Group:
-			stack = append(stack, x.Expr)
-		case *ast.Repeat:
-			stack = append(stack, x.Expr)
-		case *ast.Star:
-			stack = append(stack, x.Expr)
-		case *ast.Plus:
-			stack = append(stack, x.Expr)
-		case *ast.Question:
-			stack = append(stack, x.Expr)
-		case *ast.Concat:
-			stack = append(stack, x.Left, x.Right)
-		case *ast.Alternation:
-			stack = append(stack, x.Left, x.Right)
+	required := false
+	ast.Walk(node, func(n ast.Node) {
+		switch n.(type) {
+		case *ast.Lookahead, *ast.Lookbehind, *ast.Backreference, *ast.Atomic, *ast.Possessive:
+			required = true
 		}
-	}
-	return false
+	})
+	return required
 }

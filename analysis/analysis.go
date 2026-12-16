@@ -38,6 +38,14 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		n := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		switch x := n.(type) {
+		case *ast.Backreference:
+			features["backreferences"] = true
+		case *ast.Atomic:
+			features["atomic_groups"] = true
+			stack = append(stack, x.Expr)
+		case *ast.Possessive:
+			features["possessive_repetition"] = true
+			stack = append(stack, x.Expr)
 		case *ast.FlagDirective:
 			features["flags"] = true
 		case *ast.Boundary:
@@ -114,7 +122,7 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		r.AdvancedEligible = true
 		r.AdvancedReason = "Supported with leftmost-first policy and bounded advanced execution."
 	}
-	if features["lookahead"] || features["lookbehind"] || features["lazy_repetition"] {
+	if features["backreferences"] || features["atomic_groups"] || features["possessive_repetition"] || features["lookahead"] || features["lookbehind"] || features["lazy_repetition"] {
 		r.MatchPolicy = "leftmost-first"
 	}
 	r.CaptureResults = r.AdvancedEligible

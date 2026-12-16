@@ -30,7 +30,24 @@ func lower(node ast.Node, depth int) (string, error) {
 	wrap := func(n ast.Node, suffix string) (string, error) { s, e := child(n); return "(?:" + s + ")" + suffix, e }
 	var result string
 	switch n := node.(type) {
-	case *ast.FlagDirective:
+	case *ast.Backreference:
+		if n.IgnoreCase {
+			return "", &Error{Code: "unsupported_reference_folding"}
+		}
+		result = fmt.Sprintf(`\k<%d>`, n.Index)
+	case *ast.Atomic:
+		s, e := child(n.Expr)
+		if e != nil {
+			return "", e
+		}
+		result = "(?>" + s + ")"
+	case *ast.Possessive:
+		s, e := child(n.Expr)
+		if e != nil {
+			return "", e
+		}
+		result = "(?>" + s + ")"
+	case *ast.Empty, *ast.FlagDirective:
 		result = "(?:)"
 	case *ast.Literal:
 		result = fmt.Sprintf(`\x{%X}`, n.Value)

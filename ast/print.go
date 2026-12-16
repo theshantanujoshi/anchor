@@ -22,6 +22,16 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 	indent := strings.Repeat("  ", depth)
 
 	switch n := node.(type) {
+	case *Backreference:
+		fmt.Fprintf(builder, "%sBackreference(%d,%s)\n", indent, n.Index, n.Name)
+	case *Empty:
+		fmt.Fprintf(builder, "%sEmpty\n", indent)
+	case *Atomic:
+		fmt.Fprintf(builder, "%sAtomic\n", indent)
+		printNode(builder, n.Expr, depth+1)
+	case *Possessive:
+		fmt.Fprintf(builder, "%sPossessive\n", indent)
+		printNode(builder, n.Expr, depth+1)
 	case *FlagDirective:
 		fmt.Fprintf(builder, "%sFlags(%s)\n", indent, n.Spec)
 	case *Boundary:

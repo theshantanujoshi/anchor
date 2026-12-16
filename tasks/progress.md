@@ -141,3 +141,5 @@ multibyte offsets, and an independent suffix oracle across generated inputs.
 CLI tests cover successful search and parseable-but-ineligible width reports.
 Next roadmap task: numbered/named backreferences (Task 21). No push in this batch.
 Final verification: go test ./... -timeout 30s, go build ./..., go vet ./..., git diff --check, and named-lookbehind CLI inspection passed.
+
+Task 21: Numbered/named closed-group references resolve in parser; exact comparison, unmatched groups, Unicode offsets, and adversarial timeout tests pass. ASCII-insensitive reference execution is explicitly excluded.

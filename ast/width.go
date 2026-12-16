@@ -18,6 +18,10 @@ func fixedWidth(node Node, depth int) (int, bool) {
 		return 1, true
 	case *StartAnchor, *EndAnchor, *Boundary, *FlagDirective, *Lookahead, *Lookbehind:
 		return 0, true
+	case *Atomic:
+		return child(n.Expr)
+	case *Possessive:
+		return child(n.Expr)
 	case *Group:
 		return child(n.Expr)
 	case *Concat:

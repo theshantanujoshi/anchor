@@ -444,9 +444,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Numbered and named references resolve to the correct group and honor unmatched-group semantics.
-- [ ] Ambiguity between numeric escapes, forward references, and backreferences is resolved by the profile.
-- [ ] Adversarial reference patterns terminate with a typed budget/cancellation error when limits are exceeded.
+- [x] Numbered and named references resolve to the correct group and honor unmatched-group semantics.
+- [x] Ambiguity between numeric escapes, forward references, and backreferences is resolved by the profile.
+- [x] Adversarial reference patterns terminate with a typed budget/cancellation error when limits are exceeded.
 
 **Verification:** `go test ./... -run 'Test.*(Backreference|Limit)'`; `go build ./...`. Manual check: Match a repeated word and test an invalid reference plus budget exhaustion.
 

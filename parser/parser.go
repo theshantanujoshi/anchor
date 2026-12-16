@@ -19,6 +19,8 @@ type Parser struct {
 	depth, maxDepth int
 	groups          int
 	names           map[string]bool
+	nameIndex       map[string]int
+	closed          map[int]bool
 	flags           flags
 }
 
@@ -175,6 +177,8 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 
 func (p *Parser) parsePrimary() (ast.Node, error) {
 	switch p.current.Type {
+	case lexer.TokenBackreference:
+		return p.reference()
 	case lexer.TokenInvalid:
 		return nil, p.diagnostic("invalid_syntax", p.current.Error)
 	case lexer.TokenBoundary:
@@ -278,6 +282,10 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 						}
 						p.groups++
 						index = p.groups
+						if p.nameIndex == nil {
+							p.nameIndex = map[string]int{}
+						}
+						p.nameIndex[name] = index
 					}
 				} else if p.current.Type == lexer.TokenLiteral && ((p.current.Value >= 'a' && p.current.Value <= 'z') || p.current.Value == '-') {
 					var scoped bool
@@ -317,6 +325,12 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 			))
 		}
 
+		if index > 0 {
+			if p.closed == nil {
+				p.closed = map[int]bool{}
+			}
+			p.closed[index] = true
+		}
 		end := p.current.End
 		p.advance()
 		if p.strict {
@@ -342,6 +356,7 @@ func canStartPrimary(tokenType lexer.TokenType) bool {
 	switch tokenType {
 	case lexer.TokenLiteral,
 		lexer.TokenBoundary,
+		lexer.TokenBackreference,
 		lexer.TokenDot,
 		lexer.TokenLParen,
 		lexer.TokenCharClass,
