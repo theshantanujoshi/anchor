@@ -76,3 +76,32 @@ func TestAtomic(t *testing.T) {
 		t.Fatal("baseline accepted atomic")
 	}
 }
+
+func TestPossessive(t *testing.T) {
+	for _, tc := range []struct {
+		p, s string
+		want bool
+	}{
+		{`a*a`, `aaa`, true}, {`a*+a`, `aaa`, false}, {`a++a`, `aaa`, false},
+		{`a?+a`, `a`, false}, {`a{1,3}+a`, `aaa`, false}, {`a{2}+b`, `aab`, true},
+		{`(a)++\1`, `aaa`, false}, {`a{0}+b`, `b`, true},
+	} {
+		p, e := Compile(tc.p, CompileOptions{Policy: First})
+		if e != nil {
+			t.Fatal(tc.p, e)
+		}
+		got, e := p.Match(tc.s)
+		if e != nil || got != tc.want {
+			t.Fatalf("%+v %t %v", tc, got, e)
+		}
+	}
+	for _, s := range []string{`a*+?`, `a++?`, `a{2}++`, `a?+*`} {
+		if _, e := Parse(s, Options{}); e == nil {
+			t.Fatal("accepted", s)
+		}
+	}
+	r, e := Analyze(`a++`, Options{})
+	if e != nil || r.NFAEligible || !r.AdvancedEligible {
+		t.Fatalf("%+v %v", r, e)
+	}
+}

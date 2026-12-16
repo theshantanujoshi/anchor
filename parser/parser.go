@@ -159,7 +159,10 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 		default:
 			return node, nil
 		}
-		if p.strict && p.current.Type == lexer.TokenQuestion {
+		if p.strict && p.current.Type == lexer.TokenPlus {
+			node = &ast.Possessive{Expr: node}
+			p.advance()
+		} else if p.strict && p.current.Type == lexer.TokenQuestion {
 			switch n := node.(type) {
 			case *ast.Star:
 				n.Lazy = true

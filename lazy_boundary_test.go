@@ -50,7 +50,7 @@ func TestLazyPolicyAndMalformedSuffixes(t *testing.T) {
 	if _, err := Compile("a+?", CompileOptions{}); err == nil {
 		t.Fatal("longest accepted lazy preference")
 	}
-	for _, pattern := range []string{"a*??", "a+?+", "a{2}??", "a???", "a**", "a++"} {
+	for _, pattern := range []string{"a*??", "a+?+", "a{2}??", "a???", "a**", "a+++"} {
 		if _, err := Parse(pattern, Options{}); err == nil {
 			t.Errorf("accepted %q", pattern)
 		}

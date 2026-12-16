@@ -498,9 +498,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Possessive simple and bounded forms never give consumed text back to later expressions.
-- [ ] Unsupported profiles/backends reject the feature explicitly.
-- [ ] Lowering to atomic grouping, if used, preserves capture and zero-width behavior on the certified subset.
+- [x] Possessive simple and bounded forms never give consumed text back to later expressions.
+- [x] Unsupported profiles/backends reject the feature explicitly.
+- [x] Lowering to atomic grouping, if used, preserves capture and zero-width behavior on the certified subset.
 
 **Verification:** `go test ./... -run 'Test.*Possessive'`; `go build ./...`. Manual check: Compare `a*a` with `a*+a` on `aaa`.
 
