@@ -629,9 +629,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Escape forms decode only where valid for the selected profile and mode.
-- [ ] Numeric escape/backreference ambiguities and class-local escape rules are tested.
-- [ ] Invalid scalar values, truncated escapes, and unsupported forms produce precise spans.
+- [x] Escape forms decode only where valid for the selected profile and mode.
+- [x] Numeric escape/backreference ambiguities and class-local escape rules are tested.
+- [x] Invalid scalar values, truncated escapes, and unsupported forms produce precise spans.
 
 **Verification:** `go test ./lexer ./parser ./tests -run 'Test.*Escape'`; `go build ./...`. Manual check: Compare the same numeric escape under Go-style, ECMAScript, and PCRE2 targets.
 

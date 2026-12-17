@@ -8,6 +8,11 @@ import (
 
 // Class atoms retain escapedness so an escaped hyphen cannot become a range.
 func parseStrictClass(raw string) ([]ast.CharRange, error) {
+	for _, escape := range []string{`\n`, `\r`, `\t`, `\f`, `\v`, `\a`, `\x`} {
+		if strings.Contains(raw, escape) {
+			return expandedClass(raw)
+		}
+	}
 	if strings.ContainsAny(raw, "\\") && (strings.Contains(raw, `\p`) || strings.Contains(raw, `\P`) || strings.Contains(raw, `\d`) || strings.Contains(raw, `\D`) || strings.Contains(raw, `\w`) || strings.Contains(raw, `\W`) || strings.Contains(raw, `\s`) || strings.Contains(raw, `\S`)) {
 		return expandedClass(raw)
 	}

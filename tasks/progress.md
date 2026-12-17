@@ -155,3 +155,5 @@ Task 25: Unicode category/script/property lookup and negation use Go-pinned Unic
 Task 26: Unicode property/class unions and negation coexist with fixed ASCII shorthands/boundaries; supplementary, non-ASCII digits, and class conformance tests pass.
 
 Task 27: Explicit UnicodeFold option uses Go Unicode SimpleFold before negation; Kelvin/long-s/accented/supplementary and full-fold exclusion tests pass for both engines.
+
+Task 28: Common control, fixed/braced scalar, and explicit-octal escapes are tested with precise token spans. Class-local Go control/hex rules and numeric-reference ambiguity are explicit; profile-specific quoting is provided by the Go profile.

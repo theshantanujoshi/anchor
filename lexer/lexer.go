@@ -104,6 +104,11 @@ func (l *Lexer) readEscape() Token {
 	}
 
 	next := l.input[l.pos]
+	if l.strict {
+		if token, ok := l.extendedEscape(); ok {
+			return token
+		}
+	}
 	if l.strict && (next == 'p' || next == 'P') {
 		l.pos++
 		if l.pos >= len(l.input) || l.input[l.pos] != '{' {
