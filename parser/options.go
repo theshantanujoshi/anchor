@@ -16,6 +16,7 @@ const (
 // Options selects syntax independently of future engine selection.
 // Zero limits use conservative defaults; negative limits are invalid.
 type Options struct {
+	UnicodeFold     bool // Use Go simple Unicode folding for i; no locale/full folds.
 	Dialect         Dialect
 	MaxPatternBytes int
 	MaxDepth        int
@@ -45,6 +46,7 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 		return nil, &Diagnostic{Code: "invalid_utf8", End: len(pattern), Message: "pattern must be valid UTF-8"}
 	}
 	p := New(pattern)
+	p.unicodeFold = options.UnicodeFold
 	p.maxDepth = options.MaxDepth
 	if options.Dialect == Project {
 		p.lexer = lexer.NewStrict(pattern)

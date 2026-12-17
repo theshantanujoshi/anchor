@@ -153,3 +153,5 @@ Task 24: Final-capture policy and explicit bounded-history exclusion are public 
 Task 25: Unicode category/script/property lookup and negation use Go-pinned Unicode data; BMP and supplementary membership tests and metadata pass.
 
 Task 26: Unicode property/class unions and negation coexist with fixed ASCII shorthands/boundaries; supplementary, non-ASCII digits, and class conformance tests pass.
+
+Task 27: Explicit UnicodeFold option uses Go Unicode SimpleFold before negation; Kelvin/long-s/accented/supplementary and full-fold exclusion tests pass for both engines.

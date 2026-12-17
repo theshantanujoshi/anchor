@@ -25,6 +25,24 @@ func TestUnicodeClassAndShorthand(t *testing.T) {
 	}
 }
 
+func TestUnicodeFold(t *testing.T) {
+	for _, tc := range []struct {
+		p, s string
+		want bool
+	}{{`(?i)k`, "K", true}, {`(?i)s`, "ſ", true}, {`(?i)é`, "É", true}, {`(?i)𐐀`, "𐐨", true}, {`(?i)ß`, "SS", false}, {`(?i)[^k]`, "K", false}, {`(?i)[é]`, "É", true}} {
+		for _, mode := range []EngineMode{NFA, Advanced} {
+			p, e := Compile(tc.p, CompileOptions{Parse: Options{UnicodeFold: true}, Engine: mode, Policy: First})
+			if e != nil {
+				t.Fatal(e)
+			}
+			got, e := p.Match(tc.s)
+			if e != nil || got != tc.want {
+				t.Fatalf("%+v %t %v", tc, got, e)
+			}
+		}
+	}
+}
+
 func TestUnicodeProperty(t *testing.T) {
 	for _, tc := range []struct {
 		p, s string

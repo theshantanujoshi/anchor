@@ -13,6 +13,7 @@ import ( // importing fmt, ast and lexer
 
 // Parser holds the lexer and the current token during parsing.
 type Parser struct {
+	unicodeFold     bool
 	lexer           *lexer.Lexer
 	current         lexer.Token
 	strict          bool
@@ -199,7 +200,7 @@ func (p *Parser) parsePrimary() (ast.Node, error) {
 		value := p.current.Value
 		p.advance()
 
-		if p.flags.insensitive && ((value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z')) {
+		if p.flags.insensitive && (p.unicodeFold || (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z')) {
 			return p.foldClass(&ast.CharClass{Ranges: []ast.CharRange{{Lo: value, Hi: value}}}), nil
 		}
 		return &ast.Literal{Value: value}, nil

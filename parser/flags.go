@@ -54,6 +54,9 @@ func (p *Parser) foldClass(c *ast.CharClass) *ast.CharClass {
 	if !p.flags.insensitive {
 		return c
 	}
+	if p.unicodeFold {
+		return unicodeFold(c)
+	}
 	ranges := append([]ast.CharRange(nil), c.Ranges...)
 	for _, r := range c.Ranges {
 		for _, base := range []rune{'A', 'a'} {

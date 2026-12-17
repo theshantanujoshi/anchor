@@ -599,9 +599,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Case-insensitive Unicode matching uses the pinned data version and profile's folding rules.
-- [ ] Special cases and supplementary characters have reference-backed tests.
-- [ ] Unsupported multi-code-point folds or locale-sensitive behavior are rejected or excluded explicitly; text is not normalized automatically.
+- [x] Case-insensitive Unicode matching uses the pinned data version and profile's folding rules.
+- [x] Special cases and supplementary characters have reference-backed tests.
+- [x] Unsupported multi-code-point folds or locale-sensitive behavior are rejected or excluded explicitly; text is not normalized automatically.
 
 **Verification:** `go test ./... -run 'Test.*(Fold|Case)'`; `go build ./...`. Manual check: Inspect known non-ASCII folding cases against the pinned reference.
 
