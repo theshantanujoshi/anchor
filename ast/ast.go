@@ -105,8 +105,9 @@ func (*Question) node() {}
 // as in [^a-z0-9], it instead matches any rune not contained in one
 // of its ranges.
 type CharClass struct {
-	Ranges  []CharRange
-	Negated bool
+	Property string // Go Unicode property name, when sourced from a standalone property.
+	Ranges   []CharRange
+	Negated  bool
 }
 
 func (*CharClass) node() {}

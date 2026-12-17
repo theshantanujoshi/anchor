@@ -10,6 +10,7 @@ import (
 )
 
 type Report struct {
+	UnicodeVersion   string         `json:"unicode_version"`
 	CaptureHistory   bool           `json:"capture_history"`
 	CapturePolicy    string         `json:"capture_policy"`
 	AdvancedEligible bool           `json:"advanced_eligible"`
@@ -29,7 +30,7 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 	if options.Dialect == "" {
 		options.Dialect = parser.Project
 	}
-	r := Report{Dialect: options.Dialect, Features: []string{}, MatchPolicy: "leftmost-longest", CapturePolicy: "final participating capture; failed branches roll back; lookbehind evaluates right-to-left"}
+	r := Report{UnicodeVersion: parser.UnicodeVersion, Dialect: options.Dialect, Features: []string{}, MatchPolicy: "leftmost-longest", CapturePolicy: "final participating capture; failed branches roll back; lookbehind evaluates right-to-left"}
 	node, err := parser.Parse(pattern, options)
 	if err != nil {
 		return r, err
@@ -100,6 +101,9 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 			features["alternation"] = true
 			stack = append(stack, x.Left, x.Right)
 		case *ast.CharClass:
+			if x.Property != "" {
+				features["unicode_properties"] = true
+			}
 			features["character_classes"] = true
 		case *ast.StartAnchor, *ast.EndAnchor:
 			features["anchors"] = true

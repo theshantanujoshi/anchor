@@ -551,9 +551,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Profiles accept only their valid `\p`/`\P` syntax and property names.
-- [ ] Property membership and negation are tested at BMP and supplementary code points.
-- [ ] The Unicode version is exposed in metadata; no implicit input normalization occurs.
+- [x] Profiles accept only their valid `\p`/`\P` syntax and property names.
+- [x] Property membership and negation are tested at BMP and supplementary code points.
+- [x] The Unicode version is exposed in metadata; no implicit input normalization occurs.
 
 **Verification:** `go test ./... -run 'Test.*(Unicode|Property)'`; `go build ./...`. Manual check: Match representative category/script characters and reject an unknown property.
 

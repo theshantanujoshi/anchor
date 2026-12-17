@@ -180,6 +180,13 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 
 func (p *Parser) parsePrimary() (ast.Node, error) {
 	switch p.current.Type {
+	case lexer.TokenProperty:
+		c, err := propertyClass(p.current.Raw, p.current.Value == 'P')
+		if err != nil {
+			return nil, p.diagnostic("unknown_property", err.Error())
+		}
+		p.advance()
+		return p.foldClass(c), nil
 	case lexer.TokenBackreference:
 		return p.reference()
 	case lexer.TokenInvalid:
@@ -367,6 +374,7 @@ func canStartPrimary(tokenType lexer.TokenType) bool {
 	case lexer.TokenLiteral,
 		lexer.TokenBoundary,
 		lexer.TokenBackreference,
+		lexer.TokenProperty,
 		lexer.TokenDot,
 		lexer.TokenLParen,
 		lexer.TokenCharClass,

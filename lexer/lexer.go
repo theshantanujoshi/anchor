@@ -104,6 +104,23 @@ func (l *Lexer) readEscape() Token {
 	}
 
 	next := l.input[l.pos]
+	if l.strict && (next == 'p' || next == 'P') {
+		l.pos++
+		if l.pos >= len(l.input) || l.input[l.pos] != '{' {
+			return Token{Type: TokenInvalid, Error: "expected Unicode property {name}"}
+		}
+		l.pos++
+		start := l.pos
+		for l.pos < len(l.input) && l.input[l.pos] != '}' {
+			l.pos++
+		}
+		if start == l.pos || l.pos == len(l.input) {
+			return Token{Type: TokenInvalid, Error: "unterminated/empty Unicode property"}
+		}
+		raw := string(l.input[start:l.pos])
+		l.pos++
+		return Token{Type: TokenProperty, Raw: raw, Value: next}
+	}
 	if l.strict && next >= '1' && next <= '9' {
 		start := l.pos
 		for l.pos < len(l.input) && l.input[l.pos] >= '0' && l.input[l.pos] <= '9' {

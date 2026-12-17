@@ -113,3 +113,4 @@ with the same enforced timeout. Reference comparison is exact; an `i` reference
 is explicitly ineligible until ASCII-only reference folding is available.
 `(?>...)` is an atomic noncapturing group: once it succeeds, later failure cannot reconsider its internal choices. It requires First/advanced execution.
 Possessive forms `*+`, `++`, `?+`, and `{n,m}+` lower to atomic repetition and require First/advanced execution. Lazy/possessive stacking is invalid; nullable capture loops retain their explicit exclusion.
+Unicode properties use case-sensitive Go Unicode category, script, and property names in `\p{name}` / `\P{name}`. Analysis exposes unicode_version from the pinned Go toolchain. Matching uses scalar values with no normalization. Expanded properties may exceed the advanced lowering budget; the NFA remains available for regular patterns.
