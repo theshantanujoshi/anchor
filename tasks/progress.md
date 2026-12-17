@@ -151,3 +151,5 @@ Task 23: Possessive simple and bounded repetition lowers to atomic commitment, w
 Task 24: Final-capture policy and explicit bounded-history exclusion are public metadata. CaptureHistory compile requests fail structurally. Shared capture corpus passes; local race testing unavailable because CGO is disabled, assigned to CI.
 
 Task 25: Unicode category/script/property lookup and negation use Go-pinned Unicode data; BMP and supplementary membership tests and metadata pass.
+
+Task 26: Unicode property/class unions and negation coexist with fixed ASCII shorthands/boundaries; supplementary, non-ASCII digits, and class conformance tests pass.

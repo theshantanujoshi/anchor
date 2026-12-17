@@ -8,6 +8,9 @@ import (
 
 // Class atoms retain escapedness so an escaped hyphen cannot become a range.
 func parseStrictClass(raw string) ([]ast.CharRange, error) {
+	if strings.ContainsAny(raw, "\\") && (strings.Contains(raw, `\p`) || strings.Contains(raw, `\P`) || strings.Contains(raw, `\d`) || strings.Contains(raw, `\D`) || strings.Contains(raw, `\w`) || strings.Contains(raw, `\W`) || strings.Contains(raw, `\s`) || strings.Contains(raw, `\S`)) {
+		return expandedClass(raw)
+	}
 	type atom struct {
 		value   rune
 		escaped bool

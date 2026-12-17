@@ -575,9 +575,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] ASCII shorthand behavior stays stable for profiles that require it.
-- [ ] Unicode word/space modes are tested separately from property classes and boundaries.
-- [ ] Case-insensitive negated classes and supplementary characters follow the selected profile, or are explicitly unsupported.
+- [x] ASCII shorthand behavior stays stable for profiles that require it.
+- [x] Unicode word/space modes are tested separately from property classes and boundaries.
+- [x] Case-insensitive negated classes and supplementary characters follow the selected profile, or are explicitly unsupported.
 
 **Verification:** `go test ./... -run 'Test.*(UnicodeClass|Boundary|Shorthand)'`; `go build ./...`. Manual check: Compare ASCII digits and non-ASCII decimal digits under each implemented mode.
 
