@@ -1,6 +1,7 @@
 package regex
 
 import (
+	"context"
 	"regex/ast"
 	"regex/internal/engine"
 	"regex/matcher"
@@ -18,6 +19,7 @@ const (
 	NFA        EngineMode  = "nfa"
 	Advanced   EngineMode  = "advanced"
 	GoStandard EngineMode  = "go-standard"
+	JavaScript EngineMode  = "javascript"
 	Longest    MatchPolicy = "leftmost-longest"
 	First      MatchPolicy = "leftmost-first"
 )
@@ -33,13 +35,16 @@ type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
-	goRE, goFull *regexp.Regexp
-	machine      *nfa.NFA
-	advanced     *engine.Advanced
-	full         *engine.Advanced
-	backend      EngineMode
-	policy       MatchPolicy
-	names        map[string]int
+	nativePattern, nativeFlags string
+	nativeTimeout              time.Duration
+	isNative                   bool
+	goRE, goFull               *regexp.Regexp
+	machine                    *nfa.NFA
+	advanced                   *engine.Advanced
+	full                       *engine.Advanced
+	backend                    EngineMode
+	policy                     MatchPolicy
+	names                      map[string]int
 }
 
 // GroupNames returns a copy so callers cannot mutate a compiled pattern.
@@ -74,7 +79,7 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 	if options.Policy == "" {
 		options.Policy = Longest
 	}
-	if options.Engine != Auto && options.Engine != NFA && options.Engine != Advanced && options.Engine != GoStandard {
+	if options.Engine != Auto && options.Engine != NFA && options.Engine != Advanced && options.Engine != GoStandard && options.Engine != JavaScript {
 		return nil, &ExecutionError{Code: "invalid_engine"}
 	}
 	if options.Policy != First && options.Policy != Longest {
@@ -85,6 +90,25 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy}
+	if options.Parse.Dialect == ECMAScript {
+		if options.Policy != First {
+			return nil, &ExecutionError{Code: "incompatible_policy"}
+		}
+		if options.Engine != Auto && options.Engine != JavaScript {
+			return nil, &ExecutionError{Code: "unsupported_profile_engine"}
+		}
+		p.nativeTimeout = nativeBudget(options.Timeout)
+		if p.nativeTimeout <= 0 || p.nativeTimeout > time.Second {
+			return nil, &ExecutionError{Code: "invalid_timeout"}
+		}
+		p.nativePattern, p.nativeFlags, p.isNative = source, options.Parse.Flags, true
+		p.backend = JavaScript
+		p.names = node.(*ast.Native).Names
+		return p, nil
+	}
+	if options.Engine == JavaScript {
+		return nil, &ExecutionError{Code: "unsupported_profile_engine"}
+	}
 	if options.Parse.Dialect == Go {
 		if options.Engine != Auto && options.Engine != GoStandard {
 			return nil, &ExecutionError{Code: "unsupported_profile_engine"}
@@ -161,6 +185,10 @@ func (p *Pattern) Match(input string) (bool, error) {
 	if !utf8.ValidString(input) {
 		return false, &ExecutionError{Code: "invalid_utf8"}
 	}
+	if p.isNative {
+		m, e := p.nativeSearch(context.Background(), input, 0, true)
+		return m != nil, e
+	}
 	if p.full != nil {
 		m, err := p.full.Search(input)
 		return m != nil, err
@@ -178,6 +206,9 @@ func (p *Pattern) Search(input string) (*Match, error) {
 	}
 	if !utf8.ValidString(input) {
 		return nil, &ExecutionError{Code: "invalid_utf8"}
+	}
+	if p.isNative {
+		return p.nativeSearch(context.Background(), input, 0, false)
 	}
 	if p.advanced != nil {
 		return p.advanced.Search(input)

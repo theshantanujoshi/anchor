@@ -1,0 +1,53 @@
+package regex
+
+import (
+	"context"
+	"regex/internal/native"
+	"regex/internal/textindex"
+	"time"
+)
+
+func (p *Pattern) nativeSearch(ctx context.Context, input string, offset int, full bool) (*Match, error) {
+	op := "search"
+	if full {
+		op = "full"
+	}
+	u, ok := textindex.ByteToUTF16(input, offset)
+	if !ok {
+		return nil, &ExecutionError{Code: "invalid_offset"}
+	}
+	r, e := native.Run(ctx, native.Request{Op: op, Pattern: p.nativePattern, Flags: p.nativeFlags, Input: input, Offset: u}, p.nativeTimeout)
+	if e != nil {
+		return nil, &ExecutionError{Code: e.Error()}
+	}
+	if r.Spans == nil {
+		return nil, nil
+	}
+	mapping := textindex.UTF16Offsets(input)
+	m := &Match{}
+	for _, pair := range r.Spans {
+		if len(pair) != 2 {
+			return nil, &ExecutionError{Code: "native_protocol"}
+		}
+		a, b := pair[0], pair[1]
+		if a < 0 && b < 0 {
+			m.Captures = append(m.Captures, Capture{-1, -1})
+			continue
+		}
+		if a < 0 || b < a || b >= len(mapping) || mapping[a] < 0 || mapping[b] < 0 {
+			return nil, &ExecutionError{Code: "unrepresentable_utf16_match"}
+		}
+		m.Captures = append(m.Captures, Capture{mapping[a], mapping[b]})
+	}
+	if len(m.Captures) == 0 {
+		return nil, &ExecutionError{Code: "native_protocol"}
+	}
+	m.Start, m.End = m.Captures[0].Start, m.Captures[0].End
+	return m, nil
+}
+func nativeBudget(t time.Duration) time.Duration {
+	if t == 0 {
+		return time.Second
+	}
+	return t
+}

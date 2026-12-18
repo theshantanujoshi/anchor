@@ -728,9 +728,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Execution respects UTF-16 code-unit behavior in non-Unicode mode and code-point rules in Unicode modes, including supplementary characters.
-- [ ] Global/sticky iteration and last-index rules are specified; single-match and iteration APIs do not conflate them.
-- [ ] Lone surrogates and offsets inside surrogate pairs have an explicit representability policy; unrepresentable Go-string results are rejected or use a dedicated result model.
+- [x] Execution respects UTF-16 code-unit behavior in non-Unicode mode and code-point rules in Unicode modes, including supplementary characters.
+- [x] Global/sticky iteration and last-index rules are specified; single-match and iteration APIs do not conflate them.
+- [x] Lone surrogates and offsets inside surrogate pairs have an explicit representability policy; unrepresentable Go-string results are rejected or use a dedicated result model.
 
 **Verification:** `go test ./... -run 'Test.*(ECMAScript|UTF16)'`; `go build ./...`. Manual check: Verify supplementary-character matching and a boundary inside a surrogate pair.
 

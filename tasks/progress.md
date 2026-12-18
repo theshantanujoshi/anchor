@@ -163,3 +163,5 @@ Task 29: Pinned Go 1.26 grammar is converted to common AST; certified execution 
 Task 30: Version-pinned standard-library corpus compares acceptance, full/search, both policies, captures and flags over generated Unicode/newline inputs; exclusions documented.
 
 Task 31: Versioned ECMAScript grammar uses pinned native Node validation, retained flags/source/capture metadata, and structured v/duplicate-name exclusions. Grammar tests pass with Node v24.19.0.
+
+Task 32: Optional Node execution preserves real UTF-16 semantics with explicit inside-surrogate rejection, per-call g/y state, true full-match bounds, and process-killed timeout tests.
