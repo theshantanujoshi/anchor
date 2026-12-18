@@ -1,0 +1,71 @@
+// Package native isolates optional external runtimes behind killed-process
+// budgets. No pattern/input is interpolated into executable code.
+package native
+
+import (
+	"bytes"
+	"context"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"os/exec"
+	"time"
+)
+
+//go:embed worker.cjs
+var worker string
+
+type Request struct {
+	Op      string `json:"op"`
+	Pattern string `json:"pattern"`
+	Flags   string `json:"flags"`
+	Input   string `json:"input"`
+	Offset  int    `json:"offset"`
+}
+type Response struct {
+	Error string  `json:"error"`
+	Spans [][]int `json:"spans"`
+	Valid bool    `json:"valid"`
+}
+type Error struct{ Code string }
+
+func (e *Error) Error() string { return e.Code }
+
+type boundedBuffer struct{ bytes.Buffer }
+
+func (b *boundedBuffer) Write(p []byte) (int, error) {
+	if b.Len()+len(p) > 4<<20 {
+		return 0, errors.New("native_output_limit")
+	}
+	return b.Buffer.Write(p)
+}
+func Run(ctx context.Context, q Request, timeout time.Duration) (Response, error) {
+	if timeout <= 0 || timeout > time.Second {
+		return Response{}, &Error{Code: "invalid_timeout"}
+	}
+	if len(q.Pattern) > 4096 || len(q.Input) > 1<<20 {
+		return Response{}, &Error{Code: "native_input_limit"}
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	data, _ := json.Marshal(q)
+	cmd := exec.CommandContext(ctx, "node", "-e", worker)
+	cmd.Stdin = bytes.NewReader(data)
+	var out boundedBuffer
+	cmd.Stdout = &out
+	cmd.Stderr = &boundedBuffer{}
+	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return Response{}, &Error{Code: "execution_limit"}
+		}
+		return Response{}, &Error{Code: "node_unavailable"}
+	}
+	var r Response
+	if json.Unmarshal(out.Bytes(), &r) != nil {
+		return r, &Error{Code: "native_protocol"}
+	}
+	if r.Error != "" {
+		return r, &Error{Code: r.Error}
+	}
+	return r, nil
+}

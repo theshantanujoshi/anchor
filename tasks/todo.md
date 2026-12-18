@@ -705,9 +705,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Pinned-edition grammar covers named groups, assertions, escapes, and flag combinations, including `u`/`v` distinctions where applicable.
-- [ ] Unsupported Unicode set operations/string properties receive structured feature status rather than accidental acceptance.
-- [ ] AST metadata preserves edition and flags; parse acceptance is reported separately from execution.
+- [x] Pinned-edition grammar covers named groups, assertions, escapes, and flag combinations, including `u`/`v` distinctions where applicable.
+- [x] Unsupported Unicode set operations/string properties receive structured feature status rather than accidental acceptance.
+- [x] AST metadata preserves edition and flags; parse acceptance is reported separately from execution.
 
 **Verification:** `go test ./parser ./dialect -run 'Test.*ECMAScript'`; `go build ./...`. Manual check: Parse a Unicode-mode pattern and compare its status with non-Unicode mode.
 

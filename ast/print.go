@@ -22,6 +22,8 @@ func printNode(builder *strings.Builder, node Node, depth int) {
 	indent := strings.Repeat("  ", depth)
 
 	switch n := node.(type) {
+	case *Native:
+		fmt.Fprintf(builder, "%sNative(%s,flags=%s,captures=%d)\n", indent, n.Profile, n.Flags, n.Captures)
 	case *Backreference:
 		fmt.Fprintf(builder, "%sBackreference(%d,%s)\n", indent, n.Index, n.Name)
 	case *Empty:

@@ -41,6 +41,9 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		n := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		switch x := n.(type) {
+		case *ast.Native:
+			features["native_grammar"] = true
+			r.Captures = x.Captures
 		case *ast.Backreference:
 			features["backreferences"] = true
 		case *ast.Atomic:

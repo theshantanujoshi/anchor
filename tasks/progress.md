@@ -161,3 +161,5 @@ Task 28: Common control, fixed/braced scalar, and explicit-octal escapes are tes
 Task 29: Pinned Go 1.26 grammar is converted to common AST; certified execution uses standard regexp with explicit policy. Empty, flags, Unicode, escapes, classes, and exclusions tested; alternate profile engines rejected.
 
 Task 30: Version-pinned standard-library corpus compares acceptance, full/search, both policies, captures and flags over generated Unicode/newline inputs; exclusions documented.
+
+Task 31: Versioned ECMAScript grammar uses pinned native Node validation, retained flags/source/capture metadata, and structured v/duplicate-name exclusions. Grammar tests pass with Node v24.19.0.

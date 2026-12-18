@@ -18,6 +18,8 @@ func stateCost(node ast.Node, depth int) (int, error) {
 	child := func(n ast.Node) (int, error) { return stateCost(n, depth+1) }
 	cost := 2
 	switch n := node.(type) {
+	case *ast.Native:
+		return 0, fmt.Errorf("external grammar requires its certified backend")
 	case *ast.Backreference, *ast.Atomic, *ast.Possessive:
 		return 0, fmt.Errorf("advanced feature requires advanced execution")
 	case *ast.Lookbehind:

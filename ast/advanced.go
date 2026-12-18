@@ -19,6 +19,15 @@ type Possessive struct{ Expr Node }
 
 func (*Possessive) node() {}
 
+// Native preserves a runtime-validated external grammar without relabeling it as project AST.
+type Native struct {
+	Pattern, Flags, Profile string
+	Captures, Depth         int
+	Names                   map[string]int
+}
+
+func (*Native) node() {}
+
 type Empty struct{}
 
 func (*Empty) node() {}

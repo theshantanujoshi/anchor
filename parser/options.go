@@ -9,15 +9,17 @@ import (
 type Dialect string
 
 const (
-	Baseline Dialect = "baseline-v1"
-	Project  Dialect = "project-v1"
-	Go       Dialect = "go-1.26"
+	Baseline   Dialect = "baseline-v1"
+	Project    Dialect = "project-v1"
+	Go         Dialect = "go-1.26"
+	ECMAScript Dialect = "ecmascript-2025"
 )
 
 // Options selects syntax independently of future engine selection.
 // Zero limits use conservative defaults; negative limits are invalid.
 type Options struct {
-	UnicodeFold     bool // Use Go simple Unicode folding for i; no locale/full folds.
+	Flags           string // External-profile flags, independent from inline project flags.
+	UnicodeFold     bool   // Use Go simple Unicode folding for i; no locale/full folds.
 	Dialect         Dialect
 	MaxPatternBytes int
 	MaxDepth        int
@@ -28,7 +30,7 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 	if options.Dialect == "" {
 		options.Dialect = Project
 	}
-	if options.Dialect != Baseline && options.Dialect != Project && options.Dialect != Go {
+	if options.Dialect != Baseline && options.Dialect != Project && options.Dialect != Go && options.Dialect != ECMAScript {
 		return nil, &Diagnostic{Code: "unsupported_profile", Message: string(options.Dialect)}
 	}
 	if options.MaxPatternBytes < 0 || options.MaxDepth < 0 {
@@ -45,6 +47,19 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 	}
 	if options.Dialect != Baseline && !utf8.ValidString(pattern) {
 		return nil, &Diagnostic{Code: "invalid_utf8", End: len(pattern), Message: "pattern must be valid UTF-8"}
+	}
+	if options.Dialect == ECMAScript {
+		n, e := ecmaAST(pattern, options.Flags)
+		if e != nil {
+			return nil, e
+		}
+		if n.(*ast.Native).Depth > options.MaxDepth {
+			return nil, &Diagnostic{Code: "depth_limit"}
+		}
+		return n, nil
+	}
+	if options.Flags != "" {
+		return nil, &Diagnostic{Code: "unsupported_flags", Message: "external flags require ECMAScript"}
 	}
 	if options.Dialect == Go {
 		node, err := goAST(pattern)
