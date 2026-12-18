@@ -676,9 +676,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Corpus checks parse acceptance, full match, search, capture spans, flags, and error cases on the supported matrix.
-- [ ] Full-match reference uses `\A(?:pattern)\z`; search references select default or `Longest()` deliberately.
-- [ ] Every exclusion is recorded with a reason; mismatches fail tests rather than changing expected results automatically.
+- [x] Corpus checks parse acceptance, full match, search, capture spans, flags, and error cases on the supported matrix.
+- [x] Full-match reference uses `\A(?:pattern)\z`; search references select default or `Longest()` deliberately.
+- [x] Every exclusion is recorded with a reason; mismatches fail tests rather than changing expected results automatically.
 
 **Verification:** `go test ./tests -run 'TestGoConformance'`; `go build ./...`. Manual check: Inspect an ambiguous alternation and optional capture in reference and project results.
 

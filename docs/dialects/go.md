@@ -16,3 +16,4 @@ calls Longest(). Full matching anchors the complete pattern before execution.
 
 The common AST remains subject to Anchor's pattern/depth/output budgets. This is
 Go regexp syntax, not POSIX BRE/ERE or a claim about every RE2 implementation.
+TestGoConformance compares both policies, full matching, zero-width results, nested/repeated/unmatched captures, Unicode classes, flags, and escapes over 341 generated inputs per pattern. Exact target: go1.26.2; no invalid-UTF-8 compatibility is claimed.
