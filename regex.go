@@ -15,6 +15,7 @@ type Report = analysis.Report
 const (
 	Baseline = parser.Baseline
 	Project  = parser.Project
+	Go       = parser.Go
 )
 
 func Parse(pattern string, options Options) (ast.Node, error) { return parser.Parse(pattern, options) }

@@ -157,3 +157,5 @@ Task 26: Unicode property/class unions and negation coexist with fixed ASCII sho
 Task 27: Explicit UnicodeFold option uses Go Unicode SimpleFold before negation; Kelvin/long-s/accented/supplementary and full-fold exclusion tests pass for both engines.
 
 Task 28: Common control, fixed/braced scalar, and explicit-octal escapes are tested with precise token spans. Class-local Go control/hex rules and numeric-reference ambiguity are explicit; profile-specific quoting is provided by the Go profile.
+
+Task 29: Pinned Go 1.26 grammar is converted to common AST; certified execution uses standard regexp with explicit policy. Empty, flags, Unicode, escapes, classes, and exclusions tested; alternate profile engines rejected.

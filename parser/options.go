@@ -11,6 +11,7 @@ type Dialect string
 const (
 	Baseline Dialect = "baseline-v1"
 	Project  Dialect = "project-v1"
+	Go       Dialect = "go-1.26"
 )
 
 // Options selects syntax independently of future engine selection.
@@ -27,7 +28,7 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 	if options.Dialect == "" {
 		options.Dialect = Project
 	}
-	if options.Dialect != Baseline && options.Dialect != Project {
+	if options.Dialect != Baseline && options.Dialect != Project && options.Dialect != Go {
 		return nil, &Diagnostic{Code: "unsupported_profile", Message: string(options.Dialect)}
 	}
 	if options.MaxPatternBytes < 0 || options.MaxDepth < 0 {
@@ -42,8 +43,30 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 	if len(pattern) > options.MaxPatternBytes {
 		return nil, &Diagnostic{Code: "pattern_limit", End: len(pattern), Message: "pattern exceeds byte limit"}
 	}
-	if options.Dialect == Project && !utf8.ValidString(pattern) {
+	if options.Dialect != Baseline && !utf8.ValidString(pattern) {
 		return nil, &Diagnostic{Code: "invalid_utf8", End: len(pattern), Message: "pattern must be valid UTF-8"}
+	}
+	if options.Dialect == Go {
+		node, err := goAST(pattern)
+		if err != nil {
+			return nil, err
+		}
+		depthOK := true
+		var check func(ast.Node, int)
+		check = func(n ast.Node, d int) {
+			if d > options.MaxDepth {
+				depthOK = false
+				return
+			}
+			for _, c := range ast.Children(n) {
+				check(c, d+1)
+			}
+		}
+		check(node, 0)
+		if !depthOK {
+			return nil, &Diagnostic{Code: "depth_limit", Message: "Go AST nesting exceeds limit"}
+		}
+		return node, nil
 	}
 	p := New(pattern)
 	p.unicodeFold = options.UnicodeFold

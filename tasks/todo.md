@@ -653,9 +653,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] The matrix covers empty expressions, flags, repetition bounds, escapes, classes, named groups, and anchors against the selected Go version.
-- [ ] Lookaround/backreferences and other unsupported Go constructs fail validation even if another profile supports them.
-- [ ] NFA eligibility depends on proven leftmost-first/capture semantics; unresolved Go features remain explicitly partial.
+- [x] The matrix covers empty expressions, flags, repetition bounds, escapes, classes, named groups, and anchors against the selected Go version.
+- [x] Lookaround/backreferences and other unsupported Go constructs fail validation even if another profile supports them.
+- [x] NFA eligibility depends on proven leftmost-first/capture semantics; unresolved Go features remain explicitly partial.
 
 **Verification:** `go test ./dialect ./tests -run 'Test.*GoProfile'`; `go build ./...`. Manual check: Review every syntax-matrix row with an example and expected support state.
 

@@ -5,6 +5,7 @@ import (
 	"regex/internal/engine"
 	"regex/matcher"
 	"regex/nfa"
+	"regexp"
 	"time"
 	"unicode/utf8"
 )
@@ -13,11 +14,12 @@ type EngineMode string
 type MatchPolicy string
 
 const (
-	Auto     EngineMode  = "auto"
-	NFA      EngineMode  = "nfa"
-	Advanced EngineMode  = "advanced"
-	Longest  MatchPolicy = "leftmost-longest"
-	First    MatchPolicy = "leftmost-first"
+	Auto       EngineMode  = "auto"
+	NFA        EngineMode  = "nfa"
+	Advanced   EngineMode  = "advanced"
+	GoStandard EngineMode  = "go-standard"
+	Longest    MatchPolicy = "leftmost-longest"
+	First      MatchPolicy = "leftmost-first"
 )
 
 type CompileOptions struct {
@@ -31,12 +33,13 @@ type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
-	machine  *nfa.NFA
-	advanced *engine.Advanced
-	full     *engine.Advanced
-	backend  EngineMode
-	policy   MatchPolicy
-	names    map[string]int
+	goRE, goFull *regexp.Regexp
+	machine      *nfa.NFA
+	advanced     *engine.Advanced
+	full         *engine.Advanced
+	backend      EngineMode
+	policy       MatchPolicy
+	names        map[string]int
 }
 
 // GroupNames returns a copy so callers cannot mutate a compiled pattern.
@@ -71,7 +74,7 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 	if options.Policy == "" {
 		options.Policy = Longest
 	}
-	if options.Engine != Auto && options.Engine != NFA && options.Engine != Advanced {
+	if options.Engine != Auto && options.Engine != NFA && options.Engine != Advanced && options.Engine != GoStandard {
 		return nil, &ExecutionError{Code: "invalid_engine"}
 	}
 	if options.Policy != First && options.Policy != Longest {
@@ -82,6 +85,28 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy}
+	if options.Parse.Dialect == Go {
+		if options.Engine != Auto && options.Engine != GoStandard {
+			return nil, &ExecutionError{Code: "unsupported_profile_engine"}
+		}
+		p.goRE, err = regexp.Compile(source)
+		if err != nil {
+			return nil, err
+		}
+		p.goFull, err = regexp.Compile(`\A(?:` + source + `)\z`)
+		if err != nil {
+			return nil, err
+		}
+		if options.Policy == Longest {
+			p.goRE.Longest()
+		}
+		p.names = collectNames(node)
+		p.backend = GoStandard
+		return p, nil
+	}
+	if options.Engine == GoStandard {
+		return nil, &ExecutionError{Code: "unsupported_profile_engine"}
+	}
 	if options.Policy == Longest && ast.HasLazy(node) {
 		return nil, &ExecutionError{Code: "incompatible_policy"}
 	}
@@ -140,6 +165,9 @@ func (p *Pattern) Match(input string) (bool, error) {
 		m, err := p.full.Search(input)
 		return m != nil, err
 	}
+	if p.goFull != nil {
+		return p.goFull.MatchString(input), nil
+	}
 	return matcher.Match(p.machine, input), nil
 }
 
@@ -153,6 +181,9 @@ func (p *Pattern) Search(input string) (*Match, error) {
 	}
 	if p.advanced != nil {
 		return p.advanced.Search(input)
+	}
+	if p.goRE != nil {
+		return indexMatch(p.goRE.FindStringSubmatchIndex(input)), nil
 	}
 	slots := matcher.SearchCaptures(p.machine, input, p.policy == Longest)
 	if slots == nil {
@@ -173,6 +204,17 @@ func (p *Pattern) Search(input string) (*Match, error) {
 		result.Captures = append(result.Captures, c)
 	}
 	return result, nil
+}
+
+func indexMatch(indices []int) *Match {
+	if indices == nil {
+		return nil
+	}
+	m := &Match{Start: indices[0], End: indices[1]}
+	for i := 0; i < len(indices); i += 2 {
+		m.Captures = append(m.Captures, Capture{Start: indices[i], End: indices[i+1]})
+	}
+	return m
 }
 
 func requiresAdvanced(node ast.Node) bool {
