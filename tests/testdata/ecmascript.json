@@ -1,0 +1,140 @@
+{
+  "runtime": "v24.19.0",
+  "edition": 2025,
+  "cases": [
+    {
+      "pattern": "a|ab",
+      "flags": "",
+      "input": "ab",
+      "spans": [
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "pattern": "(?<x>a)?b",
+      "flags": "u",
+      "input": "b",
+      "spans": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "pattern": ".",
+      "flags": "u",
+      "input": "😀",
+      "spans": [
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "pattern": "(?<=é)界",
+      "flags": "u",
+      "input": "é界",
+      "spans": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "pattern": "^a$",
+      "flags": "m",
+      "input": "x\na\ny",
+      "spans": [
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "pattern": "b",
+      "flags": "y",
+      "input": "ab",
+      "spans": null
+    },
+    {
+      "pattern": "(?=(a))",
+      "flags": "g",
+      "input": "aa",
+      "spans": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "pattern": "\\p{Letter}+",
+      "flags": "u",
+      "input": "é界",
+      "spans": [
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "pattern": "(a)?\\1b",
+      "flags": "",
+      "input": "b",
+      "spans": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "pattern": "a$",
+      "flags": "",
+      "input": "a\n",
+      "spans": null
+    },
+    {
+      "pattern": "(?:)",
+      "flags": "",
+      "input": "😀",
+      "spans": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "pattern": "a*",
+      "flags": "gu",
+      "input": "aa😀",
+      "spans": [
+        [
+          0,
+          2
+        ]
+      ]
+    }
+  ]
+}

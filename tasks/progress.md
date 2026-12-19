@@ -165,3 +165,5 @@ Task 30: Version-pinned standard-library corpus compares acceptance, full/search
 Task 31: Versioned ECMAScript grammar uses pinned native Node validation, retained flags/source/capture metadata, and structured v/duplicate-name exclusions. Grammar tests pass with Node v24.19.0.
 
 Task 32: Optional Node execution preserves real UTF-16 semantics with explicit inside-surrogate rejection, per-call g/y state, true full-match bounds, and process-killed timeout tests.
+
+Task 33: Standalone pinned JavaScript oracle and committed fixtures certify syntax/flags/search/captures/UTF-16 mapping, with explicit Unicode-set and unrepresentable exclusions.

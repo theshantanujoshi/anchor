@@ -752,9 +752,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Fixtures compare acceptance, matches, captures, indices, flags, and zero-length progression.
-- [ ] Reference runtime/version and edition coverage are reproducible.
-- [ ] Unsupported or unrepresentable cases are explicit expected diagnostics; no blanket ECMAScript compatibility claim is made.
+- [x] Fixtures compare acceptance, matches, captures, indices, flags, and zero-length progression.
+- [x] Reference runtime/version and edition coverage are reproducible.
+- [x] Unsupported or unrepresentable cases are explicit expected diagnostics; no blanket ECMAScript compatibility claim is made.
 
 **Verification:** `go test ./tests -run 'TestECMAScriptConformance'`; `go build ./...`. Manual check: Regenerate a fixture sample using the pinned runtime and check reproducibility.
 

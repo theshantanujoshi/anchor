@@ -18,3 +18,4 @@ surrogate inputs are not representable. Non-Unicode dot can therefore produce a
 structured representation error; Unicode u dot consumes supplementary scalars.
 Full matching uses sticky start and a true end assertion while retaining m/s.
 Node process startup is included in the configurable maximum-one-second budget.
+The standalone oracle generator tests/oracles/ecmascript.cjs pins Node v24.19.0 and emits fixtures with UTF-16 capture indices. TestECMAScriptConformance checks byte conversion and routing against these fixtures; regenerate fixtures explicitly rather than accepting mismatches.
