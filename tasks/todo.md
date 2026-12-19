@@ -828,9 +828,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Corpus compares acceptance, full/search behavior, capture spans, and errors under pinned options.
-- [ ] Oracle tooling is isolated from normal library use and required explicitly in compatibility CI.
-- [ ] Reference differences block certification; parse-only profiles do not appear as executable.
+- [x] Corpus compares acceptance, full/search behavior, capture spans, and errors under pinned options.
+- [x] Oracle tooling is isolated from normal library use and required explicitly in compatibility CI.
+- [x] Reference differences block certification; parse-only profiles do not appear as executable.
 
 **Verification:** `go test ./tests -run 'TestPCRE2Conformance'`; `go build ./...`. Manual check: Reproduce an atomic-group and UTF/UCP example using the pinned reference.
 

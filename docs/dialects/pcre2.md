@@ -12,3 +12,4 @@ specialized constructs use actual PCRE2 validation, retained as a Native source
 node. Metadata records capture count from the actual compiled pattern. Specialized
 parse acceptance does not imply execution support. Every PCRE2 Compile request
 returns unsupported_pcre2_execution; analysis exposes parse-only status.
+The standalone tests/oracles/pcre2.mjs generator records actual native syntax acceptance and capture counts. TestPCRE2Conformance verifies those fixtures and mandatory execution rejection. Full/search capture execution conformance remains blocked by the recorded backend decision, not certified by these parse fixtures.

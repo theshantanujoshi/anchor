@@ -1,0 +1,41 @@
+{
+  "package": "pcre2-wasm@10.49.3",
+  "flags": "UTF|UCP|NEVER_BACKSLASH_C; LF",
+  "cases": [
+    {
+      "pattern": "(?<x>a)\\k<x>",
+      "valid": true,
+      "captures": 1
+    },
+    {
+      "pattern": "(?>a|ab)c",
+      "valid": true,
+      "captures": 0
+    },
+    {
+      "pattern": "a++",
+      "valid": true,
+      "captures": 0
+    },
+    {
+      "pattern": "(?<=é)界",
+      "valid": true,
+      "captures": 0
+    },
+    {
+      "pattern": "[invalid",
+      "valid": false,
+      "captures": 0
+    },
+    {
+      "pattern": "(?R)",
+      "valid": true,
+      "captures": 0
+    },
+    {
+      "pattern": "(?|(a)|(b))",
+      "valid": true,
+      "captures": 1
+    }
+  ]
+}
