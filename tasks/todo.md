@@ -781,9 +781,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Profile pins PCRE2 version, UTF/UCP options, newline conventions, and extended/ungreedy/scoped flag behavior.
-- [ ] Named references, lookaround, atomic groups, and possessive forms parse with PCRE2 rules.
-- [ ] Recursion, conditionals, branch-reset, duplicate names, control verbs, and other gated constructs are classified explicitly rather than silently translated.
+- [x] Profile pins PCRE2 version, UTF/UCP options, newline conventions, and extended/ungreedy/scoped flag behavior.
+- [x] Named references, lookaround, atomic groups, and possessive forms parse with PCRE2 rules.
+- [x] Recursion, conditionals, branch-reset, duplicate names, control verbs, and other gated constructs are classified explicitly rather than silently translated.
 
 **Verification:** `go test ./parser ./dialect -run 'Test.*PCRE2'`; `go build ./...`. Manual check: Inspect the support report for one ordinary and one specialized PCRE2 construct.
 

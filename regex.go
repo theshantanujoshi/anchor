@@ -17,6 +17,7 @@ const (
 	Project    = parser.Project
 	Go         = parser.Go
 	ECMAScript = parser.ECMAScript
+	PCRE2      = parser.PCRE2
 )
 
 func Parse(pattern string, options Options) (ast.Node, error) { return parser.Parse(pattern, options) }

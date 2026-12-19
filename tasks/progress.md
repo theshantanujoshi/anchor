@@ -167,3 +167,5 @@ Task 31: Versioned ECMAScript grammar uses pinned native Node validation, retain
 Task 32: Optional Node execution preserves real UTF-16 semantics with explicit inside-surrogate rejection, per-call g/y state, true full-match bounds, and process-killed timeout tests.
 
 Task 33: Standalone pinned JavaScript oracle and committed fixtures certify syntax/flags/search/captures/UTF-16 mapping, with explicit Unicode-set and unrepresentable exclusions.
+
+Task 34: PCRE2 10.49 grammar/flags validate through pinned actual WASM PCRE2; UTF/UCP/LF/C exclusions, specialized native acceptance, and parse-only reporting are tested.

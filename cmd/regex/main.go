@@ -43,7 +43,7 @@ func main() {
 		os.Exit(1)
 	}
 	options := parser.Options{Dialect: parser.Dialect(*dialect)}
-	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript {
+	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript && options.Dialect != parser.PCRE2 {
 		fmt.Fprintln(os.Stderr, "unsupported_profile:", *dialect)
 		os.Exit(1)
 	}

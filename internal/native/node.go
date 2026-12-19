@@ -15,7 +15,11 @@ import (
 //go:embed worker.cjs
 var worker string
 
+//go:embed pcre.cjs
+var pcreWorker string
+
 type Request struct {
+	Runtime string `json:"runtime"`
 	Op      string `json:"op"`
 	Pattern string `json:"pattern"`
 	Flags   string `json:"flags"`
@@ -23,9 +27,10 @@ type Request struct {
 	Offset  int    `json:"offset"`
 }
 type Response struct {
-	Error string  `json:"error"`
-	Spans [][]int `json:"spans"`
-	Valid bool    `json:"valid"`
+	Captures int     `json:"captures"`
+	Error    string  `json:"error"`
+	Spans    [][]int `json:"spans"`
+	Valid    bool    `json:"valid"`
 }
 type Error struct{ Code string }
 
@@ -49,7 +54,11 @@ func Run(ctx context.Context, q Request, timeout time.Duration) (Response, error
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	data, _ := json.Marshal(q)
-	cmd := exec.CommandContext(ctx, "node", "-e", worker)
+	source := worker
+	if q.Runtime == "pcre2" {
+		source = pcreWorker + "\nconst q=JSON.parse(fs.readFileSync(0,'utf8'));pcre(q).then(x=>process.stdout.write(JSON.stringify(x))).catch(()=>process.stdout.write(JSON.stringify({error:'pcre2_failure'})));"
+	}
+	cmd := exec.CommandContext(ctx, "node", "--max-old-space-size=96", "-e", source)
 	cmd.Stdin = bytes.NewReader(data)
 	var out boundedBuffer
 	cmd.Stdout = &out

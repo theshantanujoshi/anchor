@@ -90,6 +90,9 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy}
+	if options.Parse.Dialect == PCRE2 {
+		return nil, &ExecutionError{Code: "unsupported_pcre2_execution"}
+	}
 	if options.Parse.Dialect == ECMAScript {
 		if options.Policy != First {
 			return nil, &ExecutionError{Code: "incompatible_policy"}

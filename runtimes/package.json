@@ -1,0 +1,1 @@
+{"private":true,"description":"Optional pinned native regex runtimes for Anchor","dependencies":{"pcre2-wasm":"10.49.3"}}

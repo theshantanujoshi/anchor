@@ -13,6 +13,7 @@ const (
 	Project    Dialect = "project-v1"
 	Go         Dialect = "go-1.26"
 	ECMAScript Dialect = "ecmascript-2025"
+	PCRE2      Dialect = "pcre2-10.49"
 )
 
 // Options selects syntax independently of future engine selection.
@@ -30,7 +31,7 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 	if options.Dialect == "" {
 		options.Dialect = Project
 	}
-	if options.Dialect != Baseline && options.Dialect != Project && options.Dialect != Go && options.Dialect != ECMAScript {
+	if options.Dialect != Baseline && options.Dialect != Project && options.Dialect != Go && options.Dialect != ECMAScript && options.Dialect != PCRE2 {
 		return nil, &Diagnostic{Code: "unsupported_profile", Message: string(options.Dialect)}
 	}
 	if options.MaxPatternBytes < 0 || options.MaxDepth < 0 {
@@ -57,6 +58,9 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 			return nil, &Diagnostic{Code: "depth_limit"}
 		}
 		return n, nil
+	}
+	if options.Dialect == PCRE2 {
+		return pcreAST(pattern, options.Flags)
 	}
 	if options.Flags != "" {
 		return nil, &Diagnostic{Code: "unsupported_flags", Message: "external flags require ECMAScript"}

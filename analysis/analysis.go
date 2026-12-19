@@ -10,19 +10,22 @@ import (
 )
 
 type Report struct {
-	UnicodeVersion   string         `json:"unicode_version"`
-	CaptureHistory   bool           `json:"capture_history"`
-	CapturePolicy    string         `json:"capture_policy"`
-	AdvancedEligible bool           `json:"advanced_eligible"`
-	AdvancedReason   string         `json:"advanced_reason"`
-	Dialect          parser.Dialect `json:"dialect"`
-	Features         []string       `json:"features"`
-	Captures         int            `json:"capture_groups"`
-	CaptureResults   bool           `json:"capture_results"`
-	NFAEligible      bool           `json:"nfa_eligible"`
-	EstimatedStates  int            `json:"estimated_states"`
-	MatchPolicy      string         `json:"match_policy"`
-	Reason           string         `json:"reason"`
+	ExecutionEligible bool           `json:"execution_eligible"`
+	ExecutionBackend  string         `json:"execution_backend"`
+	ExecutionReason   string         `json:"execution_reason"`
+	UnicodeVersion    string         `json:"unicode_version"`
+	CaptureHistory    bool           `json:"capture_history"`
+	CapturePolicy     string         `json:"capture_policy"`
+	AdvancedEligible  bool           `json:"advanced_eligible"`
+	AdvancedReason    string         `json:"advanced_reason"`
+	Dialect           parser.Dialect `json:"dialect"`
+	Features          []string       `json:"features"`
+	Captures          int            `json:"capture_groups"`
+	CaptureResults    bool           `json:"capture_results"`
+	NFAEligible       bool           `json:"nfa_eligible"`
+	EstimatedStates   int            `json:"estimated_states"`
+	MatchPolicy       string         `json:"match_policy"`
+	Reason            string         `json:"reason"`
 }
 
 // Analyze parses with the requested limits and walks the AST, never pattern substrings.
@@ -120,6 +123,31 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		r.Features = append(r.Features, feature)
 	}
 	sort.Strings(r.Features)
+	if options.Dialect == parser.ECMAScript || options.Dialect == parser.PCRE2 {
+		r.MatchPolicy = "leftmost-first"
+		r.NFAEligible = false
+		if options.Dialect == parser.ECMAScript {
+			r.ExecutionEligible = true
+			r.ExecutionBackend = "javascript"
+			r.ExecutionReason = "Node v24.19.0 with UTF-16 boundary validation and a killed-process budget"
+			r.CaptureResults = true
+		} else {
+			r.ExecutionBackend = "none"
+			r.ExecutionReason = "unsupported_pcre2_execution: capture spans and heap limits are not exposed by the evaluated wrapper"
+		}
+		r.Reason = "Native grammar is inspectable; execution support is reported separately."
+		r.AdvancedReason = "external profiles do not use the project advanced adapter"
+		return r, nil
+	}
+	if options.Dialect == parser.Go {
+		r.ExecutionEligible = true
+		r.ExecutionBackend = "go-standard"
+		r.ExecutionReason = "Go 1.26.2 standard regexp executor"
+		r.CaptureResults = true
+		r.Reason = "The certified Go profile uses go-standard, not project adapters."
+		r.AdvancedReason = "unsupported_profile_engine"
+		return r, nil
+	}
 	// Eligibility describes the supported first-policy adapter, not a promise
 	// that a particular input will finish within its execution budget.
 	lowered, lowerErr := engine.Lower(node)
@@ -135,12 +163,18 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		r.MatchPolicy = "leftmost-first"
 	}
 	r.CaptureResults = r.AdvancedEligible
+	r.ExecutionEligible = r.AdvancedEligible
+	r.ExecutionBackend = "advanced"
+	r.ExecutionReason = r.AdvancedReason
 	r.EstimatedStates, err = nfa.EstimateStates(node)
 	if err != nil {
 		r.Reason = err.Error()
 		return r, nil
 	}
 	r.NFAEligible = true
+	r.ExecutionEligible = true
+	r.ExecutionBackend = "nfa"
+	r.ExecutionReason = "Regular AST has bounded NFA compilation."
 	if ast.HasLazy(node) {
 		r.MatchPolicy = "leftmost-first"
 		r.CaptureResults = true
