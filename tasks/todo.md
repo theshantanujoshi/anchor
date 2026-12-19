@@ -804,9 +804,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Decision records actual compatibility evidence and whether CGO/native libraries are required; no .NET-like backend is relabeled PCRE2.
-- [ ] Match/depth/heap limits, cancellation, UTF policy, and byte offsets are certified on supported platforms.
-- [ ] If no acceptable executor exists, PCRE2 remains parse/analyze-only and the blocked execution work is explicitly replanned.
+- [x] Decision records actual compatibility evidence and whether CGO/native libraries are required; no .NET-like backend is relabeled PCRE2.
+- [x] Match/depth/heap limits, cancellation, UTF policy, and byte offsets are certified on supported platforms.
+- [x] If no acceptable executor exists, PCRE2 remains parse/analyze-only and the blocked execution work is explicitly replanned.
 
 **Verification:** `go test ./internal/engine -run 'Test.*PCRE2'`; `go build ./...`. Manual check: Run resource-limit and Unicode cases on the actual selected backend.
 

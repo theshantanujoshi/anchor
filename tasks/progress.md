@@ -169,3 +169,5 @@ Task 32: Optional Node execution preserves real UTF-16 semantics with explicit i
 Task 33: Standalone pinned JavaScript oracle and committed fixtures certify syntax/flags/search/captures/UTF-16 mapping, with explicit Unicode-set and unrepresentable exclusions.
 
 Task 34: PCRE2 10.49 grammar/flags validate through pinned actual WASM PCRE2; UTF/UCP/LF/C exclusions, specialized native acceptance, and parse-only reporting are tested.
+
+Task 35: Backend research gate closed as defer: actual PCRE2 wrapper validated for parsing, but capture span/heap controls are absent. Production execution explicitly blocked and follow-up requirements recorded; no compatibility relabeling.
