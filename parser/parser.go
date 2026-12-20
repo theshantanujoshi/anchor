@@ -13,6 +13,8 @@ import ( // importing fmt, ast and lexer
 
 // Parser holds the lexer and the current token during parsing.
 type Parser struct {
+	positions       map[ast.Node]ast.Span
+	previousEnd     int
 	unicodeFold     bool
 	lexer           *lexer.Lexer
 	current         lexer.Token
@@ -41,6 +43,7 @@ func New(input string) *Parser {
 // advance consumes the next token from the lexer and stores it
 // as the parser's current token.
 func (p *Parser) advance() {
+	p.previousEnd = p.current.End
 	p.current = p.lexer.NextToken()
 }
 
@@ -68,7 +71,13 @@ func (p *Parser) parseExpression() (ast.Node, error) { // as of now expression -
 	return p.parseAlternation()
 }
 
-func (p *Parser) parseAlternation() (ast.Node, error) {
+func (p *Parser) parseAlternation() (node ast.Node, err error) {
+	positionStart := p.current.Start
+	defer func() {
+		if err == nil && node != nil && p.positions != nil {
+			p.positions[node] = ast.Span{Start: positionStart, End: p.previousEnd}
+		}
+	}()
 	left, err := p.parseConcatenation()
 	if err != nil {
 		return nil, err
@@ -86,12 +95,21 @@ func (p *Parser) parseAlternation() (ast.Node, error) {
 			Left:  left,
 			Right: right,
 		}
+		if p.positions != nil {
+			p.positions[left] = ast.Span{Start: positionStart, End: p.previousEnd}
+		}
 	}
 
 	return left, nil
 }
 
-func (p *Parser) parseConcatenation() (ast.Node, error) {
+func (p *Parser) parseConcatenation() (node ast.Node, err error) {
+	positionStart := p.current.Start
+	defer func() {
+		if err == nil && node != nil && p.positions != nil {
+			p.positions[node] = ast.Span{Start: positionStart, End: p.previousEnd}
+		}
+	}()
 	left, err := p.parseRepetition()
 	if err != nil {
 		return nil, err
@@ -107,12 +125,21 @@ func (p *Parser) parseConcatenation() (ast.Node, error) {
 			Left:  left,
 			Right: right,
 		}
+		if p.positions != nil {
+			p.positions[left] = ast.Span{Start: positionStart, End: p.previousEnd}
+		}
 	}
 	return left, nil
 }
 
-func (p *Parser) parseRepetition() (ast.Node, error) {
-	node, err := p.parsePrimary()
+func (p *Parser) parseRepetition() (node ast.Node, err error) {
+	positionStart := p.current.Start
+	defer func() {
+		if err == nil && node != nil && p.positions != nil {
+			p.positions[node] = ast.Span{Start: positionStart, End: p.previousEnd}
+		}
+	}()
+	node, err = p.parsePrimary()
 	if err != nil {
 		return nil, err
 	}
@@ -179,7 +206,13 @@ func (p *Parser) parseRepetition() (ast.Node, error) {
 	}
 }
 
-func (p *Parser) parsePrimary() (ast.Node, error) {
+func (p *Parser) parsePrimary() (node ast.Node, err error) {
+	positionStart := p.current.Start
+	defer func() {
+		if err == nil && node != nil && p.positions != nil {
+			p.positions[node] = ast.Span{Start: positionStart, End: p.previousEnd}
+		}
+	}()
 	switch p.current.Type {
 	case lexer.TokenProperty:
 		c, err := propertyClass(p.current.Raw, p.current.Value == 'P')

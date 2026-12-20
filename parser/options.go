@@ -19,6 +19,7 @@ const (
 // Options selects syntax independently of future engine selection.
 // Zero limits use conservative defaults; negative limits are invalid.
 type Options struct {
+	positions       map[ast.Node]ast.Span
 	Flags           string // External-profile flags, independent from inline project flags.
 	UnicodeFold     bool   // Use Go simple Unicode folding for i; no locale/full folds.
 	Dialect         Dialect
@@ -88,6 +89,7 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 		return node, nil
 	}
 	p := New(pattern)
+	p.positions = options.positions
 	p.unicodeFold = options.UnicodeFold
 	p.maxDepth = options.MaxDepth
 	if options.Dialect == Project {

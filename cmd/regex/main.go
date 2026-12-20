@@ -32,6 +32,8 @@ func main() {
 	}
 
 	flags := flag.NewFlagSet(command, flag.ExitOnError)
+	jsonOutput := flags.Bool("json", false, "structured output")
+	dialectFlags := flags.String("flags", "", "external profile flags")
 	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
 	policy := flags.String("policy", "leftmost-longest", "leftmost-longest or leftmost-first")
@@ -42,7 +44,7 @@ func main() {
 		printUsage()
 		os.Exit(1)
 	}
-	options := parser.Options{Dialect: parser.Dialect(*dialect)}
+	options := parser.Options{Dialect: parser.Dialect(*dialect), Flags: *dialectFlags}
 	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript && options.Dialect != parser.PCRE2 {
 		fmt.Fprintln(os.Stderr, "unsupported_profile:", *dialect)
 		os.Exit(1)
@@ -67,7 +69,19 @@ func main() {
 		runTokens(pattern, options)
 
 	case "parse":
-		runParse(pattern, options)
+		if *jsonOutput {
+			d, e := parser.ParseDocument(pattern, options)
+			if e != nil {
+				fatal(e)
+			}
+			b, e := d.JSON()
+			if e != nil {
+				fatal(e)
+			}
+			fmt.Println(string(b))
+		} else {
+			runParse(pattern, options)
+		}
 
 	case "match":
 		if len(args) < 2 {
@@ -178,3 +192,5 @@ func printUsage() {
 	fmt.Println("  anchors: ^ $")
 	fmt.Println(`  escaped metacharacters: \* \. etc.`)
 }
+
+func fatal(e error) { fmt.Fprintln(os.Stderr, e); os.Exit(1) }

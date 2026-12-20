@@ -173,3 +173,5 @@ Task 34: PCRE2 10.49 grammar/flags validate through pinned actual WASM PCRE2; UT
 Task 35: Backend research gate closed as defer: actual PCRE2 wrapper validated for parsing, but capture span/heap controls are absent. Production execution explicitly blocked and follow-up requirements recorded; no compatibility relabeling.
 
 Task 36: Pinned PCRE2 reference corpus verifies native acceptance/counts and explicit unsupported execution. Full/search span certification is blocked by the Task 35 gate; this parse-only boundary remains visible in the support contract.
+
+Task 37: Versioned deterministic JSON AST carries original source, dialect/flags, group/repeat/assertion metadata and precise project byte spans. Go/native unknown child provenance is null; CLI and 1 MiB output budget included.

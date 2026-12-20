@@ -857,9 +857,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] JSON includes schema version, node kind, children, source spans, dialect/version/flags, and relevant group/repetition metadata.
-- [ ] All implemented node kinds serialize deterministically, including assertions and dialect-specific nodes.
-- [ ] CLI parse supports JSON output; large output respects an explicit size policy.
+- [x] JSON includes schema version, node kind, children, source spans, dialect/version/flags, and relevant group/repetition metadata.
+- [x] All implemented node kinds serialize deterministically, including assertions and dialect-specific nodes.
+- [x] CLI parse supports JSON output; large output respects an explicit size policy.
 
 **Verification:** `go test ./ast ./cmd/regex -run 'Test.*JSON'`; `go build ./...`. Manual check: Inspect JSON for a named group containing a bounded repetition.
 
