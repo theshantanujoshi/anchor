@@ -177,3 +177,5 @@ Task 36: Pinned PCRE2 reference corpus verifies native acceptance/counts and exp
 Task 37: Versioned deterministic JSON AST carries original source, dialect/flags, group/repeat/assertion metadata and precise project byte spans. Go/native unknown child provenance is null; CLI and 1 MiB output budget included.
 
 Task 38: Deterministic structured/text explanations cover all common nodes, native-profile fallback, resolved attributes and independent routing eligibility. Explanation and CLI tests pass.
+
+Task 39: Positioned syntax, nested-repeat risk, suspicious A-z class, and ASCII portability findings are deterministic; severity/exit policies and native-profile lint limits documented and tested.

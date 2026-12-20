@@ -16,6 +16,7 @@ import (
 	"regex/ast"
 	"regex/explain"
 	"regex/lexer" // Importing custom lexer package!
+	"regex/lint"
 	"regex/parser"
 )
 
@@ -34,6 +35,7 @@ func main() {
 
 	flags := flag.NewFlagSet(command, flag.ExitOnError)
 	jsonOutput := flags.Bool("json", false, "structured output")
+	failOn := flags.String("fail-on", "error", "lint exit threshold: error or warning")
 	dialectFlags := flags.String("flags", "", "external profile flags")
 	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
@@ -54,6 +56,22 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "lint":
+		if *failOn != "error" && *failOn != "warning" {
+			fatal(fmt.Errorf("invalid lint threshold"))
+		}
+		findings, e := lint.Check(pattern, options)
+		if e != nil {
+			fatal(e)
+		}
+		if e = json.NewEncoder(os.Stdout).Encode(findings); e != nil {
+			fatal(e)
+		}
+		for _, f := range findings {
+			if f.Severity == "error" || (*failOn == "warning" && f.Severity == "warning") {
+				os.Exit(1)
+			}
+		}
 	case "explain":
 		e, err := explain.Describe(pattern, options)
 		if err != nil {

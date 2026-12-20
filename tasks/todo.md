@@ -905,9 +905,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Findings identify source spans and distinguish syntax errors, portability issues, and advisory performance risks.
-- [ ] Rules cover reserved syntax, ambiguous escapes, suspicious classes, and common nested-repeat risks without claiming a complete ReDoS detector.
-- [ ] CLI supports documented severity/exit policies; suggestions never silently rewrite patterns.
+- [x] Findings identify source spans and distinguish syntax errors, portability issues, and advisory performance risks.
+- [x] Rules cover reserved syntax, ambiguous escapes, suspicious classes, and common nested-repeat risks without claiming a complete ReDoS detector.
+- [x] CLI supports documented severity/exit policies; suggestions never silently rewrite patterns.
 
 **Verification:** `go test ./lint ./cmd/regex`; `go build ./...`. Manual check: Inspect a suspicious nested repeat and a harmless pattern with similar punctuation.
 
