@@ -179,3 +179,5 @@ Task 37: Versioned deterministic JSON AST carries original source, dialect/flags
 Task 38: Deterministic structured/text explanations cover all common nodes, native-profile fallback, resolved attributes and independent routing eligibility. Explanation and CLI tests pass.
 
 Task 39: Positioned syntax, nested-repeat risk, suspicious A-z class, and ASCII portability findings are deterministic; severity/exit policies and native-profile lint limits documented and tested.
+
+Task 40: Bounded lazy iterator/FindAll preserves captures, original assertions and profile zero-width rules; cancellation, byte/match limits, advanced lookbehind context and Go-reference cases pass.

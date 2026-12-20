@@ -18,6 +18,9 @@ func (p *Pattern) nativeSearch(ctx context.Context, input string, offset int, fu
 	}
 	r, e := native.Run(ctx, native.Request{Op: op, Pattern: p.nativePattern, Flags: p.nativeFlags, Input: input, Offset: u}, p.nativeTimeout)
 	if e != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
 		return nil, &ExecutionError{Code: e.Error()}
 	}
 	if r.Spans == nil {

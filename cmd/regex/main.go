@@ -5,6 +5,7 @@ package main
 // search against compiled patterns.
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -36,6 +37,7 @@ func main() {
 	flags := flag.NewFlagSet(command, flag.ExitOnError)
 	jsonOutput := flags.Bool("json", false, "structured output")
 	failOn := flags.String("fail-on", "error", "lint exit threshold: error or warning")
+	maxMatches := flags.Int("max-matches", 1000, "maximum emitted matches")
 	dialectFlags := flags.String("flags", "", "external profile flags")
 	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
@@ -56,6 +58,18 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "find-all":
+		if len(args) < 2 {
+			fatal(fmt.Errorf("input required"))
+		}
+		p := compilePattern(pattern, execution)
+		matches, e := p.FindAll(context.Background(), args[1], regex.IterationOptions{MaxMatches: *maxMatches})
+		if e != nil {
+			fatal(e)
+		}
+		if e = json.NewEncoder(os.Stdout).Encode(matches); e != nil {
+			fatal(e)
+		}
 	case "lint":
 		if *failOn != "error" && *failOn != "warning" {
 			fatal(fmt.Errorf("invalid lint threshold"))

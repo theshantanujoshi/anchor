@@ -1,6 +1,9 @@
 package matcher
 
-import "regex/nfa"
+import (
+	"context"
+	"regex/nfa"
+)
 
 type captureThread struct {
 	state *nfa.State
@@ -56,11 +59,18 @@ func captureClosure(seeds []captureThread, accept *nfa.State, pos int, ctx asser
 // SearchCaptures returns rune start/end pairs, including group zero. Unmatched
 // groups use -1,-1. Longest ties retain the highest-priority capture path.
 func SearchCaptures(machine *nfa.NFA, input string, longest bool) []int {
+	result, _ := SearchCapturesFrom(context.Background(), machine, input, longest, 0)
+	return result
+}
+func SearchCapturesFrom(ctx context.Context, machine *nfa.NFA, input string, longest bool, from int) ([]int, error) {
 	if machine == nil || machine.Start == nil {
-		return nil
+		return nil, nil
 	}
 	runes := []rune(input)
-	for start := 0; start <= len(runes); start++ {
+	for start := from; start <= len(runes); start++ {
+		if e := ctx.Err(); e != nil {
+			return nil, e
+		}
 		slots := make([]int, 2*(machine.Groups+1))
 		for i := range slots {
 			slots[i] = -1
@@ -69,6 +79,9 @@ func SearchCaptures(machine *nfa.NFA, input string, longest bool) []int {
 		current := captureClosure([]captureThread{{state: machine.Start, slots: slots}}, machine.Accept, start, assertionsAt(runes, start))
 		var candidate []int
 		for pos := start; ; pos++ {
+			if e := ctx.Err(); e != nil {
+				return nil, e
+			}
 			for i, t := range current {
 				if t.state == machine.Accept {
 					candidate = append([]int(nil), t.slots...)
@@ -93,8 +106,8 @@ func SearchCaptures(machine *nfa.NFA, input string, longest bool) []int {
 			current = captureClosure(next, machine.Accept, pos+1, assertionsAt(runes, pos+1))
 		}
 		if candidate != nil {
-			return candidate
+			return candidate, nil
 		}
 	}
-	return nil
+	return nil, nil
 }

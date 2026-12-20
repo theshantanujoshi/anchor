@@ -935,9 +935,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Iteration produces stable captures and byte spans and terminates for zero-width patterns.
-- [ ] Profile rules determine progression, including ECMAScript Unicode versus code-unit semantics.
-- [ ] Cancellation and output/match limits stop work with typed results; concurrent iterator state is isolated.
+- [x] Iteration produces stable captures and byte spans and terminates for zero-width patterns.
+- [x] Profile rules determine progression, including ECMAScript Unicode versus code-unit semantics.
+- [x] Cancellation and output/match limits stop work with typed results; concurrent iterator state is isolated.
 
 **Verification:** `go test -race ./... -run 'Test.*(Iterat|FindAll)'`; `go build ./...`. Manual check: Enumerate zero-width and multibyte matches with a small match limit.
 

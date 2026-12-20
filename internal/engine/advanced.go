@@ -44,13 +44,19 @@ func CompileAdvanced(pattern string, timeout time.Duration) (*Advanced, error) {
 }
 
 func (a *Advanced) Search(input string) (*Match, error) {
+	return a.SearchFrom(input, 0)
+}
+func (a *Advanced) SearchFrom(input string, startByte int) (*Match, error) {
 	if len(input) > 1<<20 {
 		return nil, &Error{Code: "input_limit"}
 	}
 	if !utf8.ValidString(input) {
 		return nil, &Error{Code: "invalid_utf8"}
 	}
-	m, err := a.expression.FindStringMatch(input)
+	if startByte < 0 || startByte > len(input) || (startByte < len(input) && !utf8.RuneStart(input[startByte])) {
+		return nil, &Error{Code: "invalid_offset"}
+	}
+	m, err := a.expression.FindRunesMatchStartingAt([]rune(input), utf8.RuneCountInString(input[:startByte]))
 	if err != nil {
 		// The pinned backend embeds the entire input in timeout errors. Never
 		// expose that error or assume other backend errors mean no match.
