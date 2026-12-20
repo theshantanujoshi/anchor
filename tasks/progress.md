@@ -175,3 +175,5 @@ Task 35: Backend research gate closed as defer: actual PCRE2 wrapper validated f
 Task 36: Pinned PCRE2 reference corpus verifies native acceptance/counts and explicit unsupported execution. Full/search span certification is blocked by the Task 35 gate; this parse-only boundary remains visible in the support contract.
 
 Task 37: Versioned deterministic JSON AST carries original source, dialect/flags, group/repeat/assertion metadata and precise project byte spans. Go/native unknown child provenance is null; CLI and 1 MiB output budget included.
+
+Task 38: Deterministic structured/text explanations cover all common nodes, native-profile fallback, resolved attributes and independent routing eligibility. Explanation and CLI tests pass.

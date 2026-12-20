@@ -14,6 +14,7 @@ import (
 	"regex"
 	"regex/analysis"
 	"regex/ast"
+	"regex/explain"
 	"regex/lexer" // Importing custom lexer package!
 	"regex/parser"
 )
@@ -53,6 +54,18 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "explain":
+		e, err := explain.Describe(pattern, options)
+		if err != nil {
+			fatal(err)
+		}
+		if *jsonOutput {
+			if err = json.NewEncoder(os.Stdout).Encode(e); err != nil {
+				fatal(err)
+			}
+		} else {
+			fmt.Print(e.Text())
+		}
 	case "inspect":
 		report, err := analysis.Analyze(pattern, options)
 		if err != nil {

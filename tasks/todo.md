@@ -881,9 +881,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Every supported node has a dialect-aware explanation; unknown nodes produce explicit fallback text.
-- [ ] Explanation includes engine eligibility/reason and separates parsing support from execution.
-- [ ] Text and structured output are deterministic and tested on representative patterns.
+- [x] Every supported node has a dialect-aware explanation; unknown nodes produce explicit fallback text.
+- [x] Explanation includes engine eligibility/reason and separates parsing support from execution.
+- [x] Text and structured output are deterministic and tested on representative patterns.
 
 **Verification:** `go test ./explain ./cmd/regex`; `go build ./...`. Manual check: Explain a lookaround with a named capture and inspect its routing reason.
 
