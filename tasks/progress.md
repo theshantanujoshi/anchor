@@ -185,3 +185,5 @@ Task 40: Bounded lazy iterator/FindAll preserves captures, original assertions a
 Task 41: Explicit braced/literal template dialects and replace-first/all/callback APIs use bounded capture iteration; unknown tokens, unmatched groups, cancellation and output caps tested.
 
 Task 42: Split has explicit empty-field/zero-width/capture and total-parts policies, bounded output/cancellation through shared iterator, and CLI support; split regression tests pass.
+
+Task 43: Source-positioned portability reports and strict project/Go regular translation preserve captures, flags, offsets and First policy; cross-profile corpus passes; native/advanced conversions rejected.

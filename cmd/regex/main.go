@@ -15,6 +15,7 @@ import (
 	"regex"
 	"regex/analysis"
 	"regex/ast"
+	"regex/compat"
 	"regex/explain"
 	"regex/lexer" // Importing custom lexer package!
 	"regex/lint"
@@ -41,6 +42,7 @@ func main() {
 	templateDialect := flags.String("template-dialect", "anchor-braced-v1", "replacement dialect")
 	maxParts := flags.Int("max-parts", 1000, "maximum total split fields")
 	includeCaptures := flags.Bool("include-captures", false, "include delimiter captures in split fields")
+	target := flags.String("target", "go-1.26", "translation target profile")
 	dialectFlags := flags.String("flags", "", "external profile flags")
 	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
@@ -61,6 +63,20 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "compat", "translate":
+		var result any
+		var e error
+		if command == "compat" {
+			result, e = compat.Check(pattern, options, parser.Dialect(*target))
+		} else {
+			result, e = compat.Translate(pattern, options, parser.Dialect(*target))
+		}
+		if e != nil {
+			fatal(e)
+		}
+		if e = json.NewEncoder(os.Stdout).Encode(result); e != nil {
+			fatal(e)
+		}
 	case "split":
 		if len(args) < 2 {
 			fatal(fmt.Errorf("input required"))

@@ -1013,9 +1013,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Reports list compatible, incompatible, and uncertain constructs with source spans and reasons.
-- [ ] Translator preserves flags, group numbering, match policy, and escape meaning for its certified subset.
-- [ ] Lossy or unproven conversions are rejected; round-trip and cross-oracle tests cover successful conversions.
+- [x] Reports list compatible, incompatible, and uncertain constructs with source spans and reasons.
+- [x] Translator preserves flags, group numbering, match policy, and escape meaning for its certified subset.
+- [x] Lossy or unproven conversions are rejected; round-trip and cross-oracle tests cover successful conversions.
 
 **Verification:** `go test ./compat ./tests -run 'Test.*(Compat|Translat)'`; `go build ./...`. Manual check: Translate a simple shared subset and reject a dialect-specific backreference ambiguity.
 
