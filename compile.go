@@ -35,6 +35,7 @@ type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
+	captureCount               int
 	nativePattern, nativeFlags string
 	nativeTimeout              time.Duration
 	isNative                   bool
@@ -90,6 +91,14 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy}
+	ast.Walk(node, func(n ast.Node) {
+		if g, ok := n.(*ast.Group); ok && g.Index > p.captureCount {
+			p.captureCount = g.Index
+		}
+		if x, ok := n.(*ast.Native); ok {
+			p.captureCount = x.Captures
+		}
+	})
 	if options.Parse.Dialect == PCRE2 {
 		return nil, &ExecutionError{Code: "unsupported_pcre2_execution"}
 	}

@@ -181,3 +181,5 @@ Task 38: Deterministic structured/text explanations cover all common nodes, nati
 Task 39: Positioned syntax, nested-repeat risk, suspicious A-z class, and ASCII portability findings are deterministic; severity/exit policies and native-profile lint limits documented and tested.
 
 Task 40: Bounded lazy iterator/FindAll preserves captures, original assertions and profile zero-width rules; cancellation, byte/match limits, advanced lookbehind context and Go-reference cases pass.
+
+Task 41: Explicit braced/literal template dialects and replace-first/all/callback APIs use bounded capture iteration; unknown tokens, unmatched groups, cancellation and output caps tested.

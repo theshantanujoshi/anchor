@@ -38,6 +38,7 @@ func main() {
 	jsonOutput := flags.Bool("json", false, "structured output")
 	failOn := flags.String("fail-on", "error", "lint exit threshold: error or warning")
 	maxMatches := flags.Int("max-matches", 1000, "maximum emitted matches")
+	templateDialect := flags.String("template-dialect", "anchor-braced-v1", "replacement dialect")
 	dialectFlags := flags.String("flags", "", "external profile flags")
 	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
@@ -58,6 +59,16 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "replace":
+		if len(args) < 3 {
+			fatal(fmt.Errorf("input and replacement required"))
+		}
+		p := compilePattern(pattern, execution)
+		out, e := p.Replace(context.Background(), args[1], args[2], regex.ReplaceOptions{Dialect: regex.TemplateDialect(*templateDialect), Iteration: regex.IterationOptions{MaxMatches: *maxMatches}})
+		if e != nil {
+			fatal(e)
+		}
+		fmt.Println(out)
 	case "find-all":
 		if len(args) < 2 {
 			fatal(fmt.Errorf("input required"))

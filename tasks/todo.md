@@ -959,9 +959,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Numbered/named substitutions, literal replacement escapes, and unmatched groups follow the selected template contract.
-- [ ] Replace-first/all and callback APIs honor cancellation and output-size limits.
-- [ ] Unsupported substitution tokens produce diagnostics instead of being interpreted using another dialect's rules.
+- [x] Numbered/named substitutions, literal replacement escapes, and unmatched groups follow the selected template contract.
+- [x] Replace-first/all and callback APIs honor cancellation and output-size limits.
+- [x] Unsupported substitution tokens produce diagnostics instead of being interpreted using another dialect's rules.
 
 **Verification:** `go test ./... -run 'Test.*Replace'`; `go build ./...`. Manual check: Replace named captures and literal dollar characters under an explicit template policy.
 
