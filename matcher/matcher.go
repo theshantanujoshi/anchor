@@ -131,49 +131,12 @@ func Match(machine *nfa.NFA, input string) bool {
 // it also returns the [start, end) rune indices of the leftmost,
 // longest such match. As with Match, ^ and $ are tied to the absolute
 // start and end of input, not to where a candidate match begins.
-func Search(machine *nfa.NFA, input string) (start, end int, found bool) {
-	if machine == nil || machine.Start == nil {
+func Search(machine *nfa.NFA, input string) (int, int, bool) {
+	slots := SearchCaptures(machine, input, true)
+	if slots == nil {
 		return 0, 0, false
 	}
-
-	runes := []rune(input)
-
-	for start := 0; start <= len(runes); start++ {
-		if end, ok := longestMatchFrom(machine, runes, start); ok {
-			return start, end, true
-		}
-	}
-
-	return 0, 0, false
-}
-
-// longestMatchFrom attempts to match machine against runes starting at
-// position start, returning the end position of the longest match
-// found there, if any.
-func longestMatchFrom(machine *nfa.NFA, runes []rune, start int) (end int, found bool) {
-	current := epsilonClosureAt([]*nfa.State{machine.Start}, assertionsAt(runes, start))
-
-	longest := -1
-	if containsAcceptState(current, machine.Accept) {
-		longest = start
-	}
-
-	for pos := start; pos < len(runes); pos++ {
-		current = epsilonClosureAt(Move(current, runes[pos]), assertionsAt(runes, pos+1))
-		if len(current) == 0 {
-			break
-		}
-
-		if containsAcceptState(current, machine.Accept) {
-			longest = pos + 1
-		}
-	}
-
-	if longest == -1 {
-		return 0, false
-	}
-
-	return longest, true
+	return slots[0], slots[1], true
 }
 
 // containsAcceptState reports whether accept appears in states.

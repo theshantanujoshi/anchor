@@ -1037,9 +1037,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Optimized results match pre-optimization conformance cases for ordering, assertions, captures, and zero-width matches.
-- [ ] Benchmarks include long failures and ambiguous patterns; complexity claims specify pattern and input parameters.
-- [ ] Working memory and execution limits remain bounded; regressions reject the optimization.
+- [x] Optimized results match pre-optimization conformance cases for ordering, assertions, captures, and zero-width matches.
+- [x] Benchmarks include long failures and ambiguous patterns; complexity claims specify pattern and input parameters.
+- [x] Working memory and execution limits remain bounded; regressions reject the optimization.
 
 **Verification:** `go test ./matcher ./tests`; `go test ./matcher -run '^$' -bench Search -benchmem`; `go build ./...`. Manual check: Compare long unsuccessful searches before and after using recorded workload sizes.
 

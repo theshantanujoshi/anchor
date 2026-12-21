@@ -9,7 +9,22 @@ import (
 const MaxStates = 100000
 
 // EstimateStates checks the same expansion budget used by Compile without allocating an NFA.
-func EstimateStates(node ast.Node) (int, error) { return stateCost(node, 0) }
+func EstimateStates(node ast.Node) (int, error) {
+	states, e := stateCost(node, 0)
+	if e != nil {
+		return 0, e
+	}
+	groups := 0
+	ast.Walk(node, func(n ast.Node) {
+		if g, ok := n.(*ast.Group); ok && g.Index > groups {
+			groups = g.Index
+		}
+	})
+	if groups > 0 && states > (4<<20)/(2*(groups+1)) {
+		return 0, fmt.Errorf("capture_state_limit")
+	}
+	return states, nil
+}
 
 func stateCost(node ast.Node, depth int) (int, error) {
 	if depth > 4096 {

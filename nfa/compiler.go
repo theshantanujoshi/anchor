@@ -40,7 +40,7 @@ func Compile(node ast.Node) (*NFA, error) {
 // Compile converts the given AST node into an NFA. It returns the
 // constructed NFA or an error if the AST contains unsupported nodes.
 func (c *Compiler) Compile(node ast.Node) (*NFA, error) {
-	if _, err := stateCost(node, 0); err != nil {
+	if _, err := EstimateStates(node); err != nil {
 		return nil, err
 	}
 	c.builder = NewBuilder()

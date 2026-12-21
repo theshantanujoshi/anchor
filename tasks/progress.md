@@ -187,3 +187,5 @@ Task 41: Explicit braced/literal template dialects and replace-first/all/callbac
 Task 42: Split has explicit empty-field/zero-width/capture and total-parts policies, bounded output/cancellation through shared iterator, and CLI support; split regression tests pass.
 
 Task 43: Source-positioned portability reports and strict project/Go regular translation preserve captures, flags, offsets and First policy; cross-profile corpus passes; native/advanced conversions rejected.
+
+Task 44: Single-pass ordered starts replace repeated restarts across public/lower search routes. Generated old/new capture conformance passes; state/capture-cell caps and measured long-failure benchmark recorded.
