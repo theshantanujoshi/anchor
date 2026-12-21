@@ -983,9 +983,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Leading/trailing/adjacent delimiters and zero-width separators follow documented profile/API rules.
-- [ ] Capture inclusion is explicit and does not accidentally inherit a backend default.
-- [ ] Maximum parts, memory/output limits, and cancellation are enforced.
+- [x] Leading/trailing/adjacent delimiters and zero-width separators follow documented profile/API rules.
+- [x] Capture inclusion is explicit and does not accidentally inherit a backend default.
+- [x] Maximum parts, memory/output limits, and cancellation are enforced.
 
 **Verification:** `go test ./... -run 'Test.*Split'`; `go build ./...`. Manual check: Split around a zero-width separator and a capturing delimiter.
 

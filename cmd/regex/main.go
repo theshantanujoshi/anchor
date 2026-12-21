@@ -39,6 +39,8 @@ func main() {
 	failOn := flags.String("fail-on", "error", "lint exit threshold: error or warning")
 	maxMatches := flags.Int("max-matches", 1000, "maximum emitted matches")
 	templateDialect := flags.String("template-dialect", "anchor-braced-v1", "replacement dialect")
+	maxParts := flags.Int("max-parts", 1000, "maximum total split fields")
+	includeCaptures := flags.Bool("include-captures", false, "include delimiter captures in split fields")
 	dialectFlags := flags.String("flags", "", "external profile flags")
 	dialect := flags.String("dialect", string(parser.Baseline), "baseline-v1 or project-v1")
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
@@ -59,6 +61,18 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "split":
+		if len(args) < 2 {
+			fatal(fmt.Errorf("input required"))
+		}
+		p := compilePattern(pattern, execution)
+		out, e := p.Split(context.Background(), args[1], regex.SplitOptions{MaxParts: *maxParts, IncludeCaptures: *includeCaptures, Iteration: regex.IterationOptions{MaxMatches: *maxMatches}})
+		if e != nil {
+			fatal(e)
+		}
+		if e = json.NewEncoder(os.Stdout).Encode(out); e != nil {
+			fatal(e)
+		}
 	case "replace":
 		if len(args) < 3 {
 			fatal(fmt.Errorf("input and replacement required"))
