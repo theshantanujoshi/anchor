@@ -1089,9 +1089,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Matrix covers conditionals, recursion/subroutines, branch-reset, duplicate names, control verbs/reset-start, variable-width lookbehind, grapheme clusters, and Unicode sets/string properties.
-- [ ] Each construct has parse/execute status, reference example, backend/version requirements, limits, and implement/defer/reject rationale.
-- [ ] Any accepted feature expands into separate tasks of at most five files before implementation; unsupported syntax already has useful diagnostics.
+- [x] Matrix covers conditionals, recursion/subroutines, branch-reset, duplicate names, control verbs/reset-start, variable-width lookbehind, grapheme clusters, and Unicode sets/string properties.
+- [x] Each construct has parse/execute status, reference example, backend/version requirements, limits, and implement/defer/reject rationale.
+- [x] Any accepted feature expands into separate tasks of at most five files before implementation; unsupported syntax already has useful diagnostics.
 
 **Verification:** `go test ./internal/experiments -run 'TestSpecialized'`; `review each matrix row against its pinned oracle`; `go build ./...`. Manual check: Review a recursive PCRE2 pattern and a Unicode set-operation pattern without implying universal support.
 

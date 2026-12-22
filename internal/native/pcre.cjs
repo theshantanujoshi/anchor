@@ -2,7 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const {pathToFileURL} = require('url');
 async function pcre(q) {
-  const root=process.env.ANCHOR_PCRE2_MODULE || path.join(process.cwd(),'runtimes/node_modules/pcre2-wasm');
+  let root=process.env.ANCHOR_PCRE2_MODULE;
+  if(!root){let dir=process.cwd();for(let i=0;i<12;i++){const candidate=path.join(dir,'runtimes/node_modules/pcre2-wasm');if(fs.existsSync(path.join(candidate,'package.json'))){root=candidate;break;}const parent=path.dirname(dir);if(parent===dir)break;dir=parent;}}
+  if(!root)return {error:'pcre2_unavailable'};
   let pkg;try {pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));}catch{return {error:'pcre2_unavailable'};}
   if(pkg.version!=='10.49.3')return {error:'unsupported_pcre2_version'};
   const {createPCRE2,FLAGS,parseFlags}=await import(pathToFileURL(path.join(root,'lib/index.js')).href);

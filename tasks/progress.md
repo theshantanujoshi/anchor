@@ -191,3 +191,5 @@ Task 43: Source-positioned portability reports and strict project/Go regular tra
 Task 44: Single-pass ordered starts replace repeated restarts across public/lower search routes. Generated old/new capture conformance passes; state/capture-cell caps and measured long-failure benchmark recorded.
 
 Task 45: Bounded boolean DFA experiment preserves fallback under cache churn and rejects capture/assertion/priority semantics. Benchmarks show regression, so production integration is deferred with measured evidence.
+
+Task 46: Specialized-feature gate records individual parse/execute/defer decisions against pinned actual PCRE2/Node references. Native parse examples and Unicode-set exclusion tests pass; no unsupported execution is implied.
