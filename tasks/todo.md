@@ -1060,9 +1060,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Eligibility excludes unsupported capture/priority/assertion semantics instead of dropping them.
-- [ ] Cache has explicit memory limits and deterministic NFA fallback without changing match results.
-- [ ] Adversarial state growth, cache churn, and representative benchmarks determine ship/defer; no production speed claim precedes evidence.
+- [x] Eligibility excludes unsupported capture/priority/assertion semantics instead of dropping them.
+- [x] Cache has explicit memory limits and deterministic NFA fallback without changing match results.
+- [x] Adversarial state growth, cache churn, and representative benchmarks determine ship/defer; no production speed claim precedes evidence.
 
 **Verification:** `go test ./internal/experiments`; `go test ./internal/experiments -run '^$' -bench DFA -benchmem`; `go build ./...`. Manual check: Force cache exhaustion and compare fallback results with the NFA.
 

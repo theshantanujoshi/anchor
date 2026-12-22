@@ -189,3 +189,5 @@ Task 42: Split has explicit empty-field/zero-width/capture and total-parts polic
 Task 43: Source-positioned portability reports and strict project/Go regular translation preserve captures, flags, offsets and First policy; cross-profile corpus passes; native/advanced conversions rejected.
 
 Task 44: Single-pass ordered starts replace repeated restarts across public/lower search routes. Generated old/new capture conformance passes; state/capture-cell caps and measured long-failure benchmark recorded.
+
+Task 45: Bounded boolean DFA experiment preserves fallback under cache churn and rejects capture/assertion/priority semantics. Benchmarks show regression, so production integration is deferred with measured evidence.
