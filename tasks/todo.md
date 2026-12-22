@@ -1,6 +1,6 @@
 # Hybrid Regex Parser: Implementation Tasks
 
-Status: implementation started; see progress.md for verified work. Hybrid scope is confirmed as multiple engines plus multiple dialects. See [plan.md](plan.md) for milestones and architecture. Library plus CLI is the proposed delivery format. Paths below are proposed local paths after baseline setup. Commands are future verification steps, not claims that tests have run. Later dialect features are implemented only against pinned specifications and certified backends.
+Status: implemented to the preview support matrix; research gates have explicit defer outcomes and remote race/platform certification remains pending. See progress.md for evidence. Hybrid scope is confirmed as multiple engines plus multiple dialects. See [plan.md](plan.md) for milestones and architecture. Library plus CLI is the proposed delivery format. Paths below are proposed local paths after baseline setup. Commands are future verification steps, not claims that tests have run. Later dialect features are implemented only against pinned specifications and certified backends.
 
 ## Task 1: Establish a reproducible baseline
 
@@ -24,9 +24,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 **Description:** Define the dialect-profile contract and first-release support matrix before changing parser behavior. Hybrid now means multiple engines plus multiple dialects; preserve both tracks throughout the roadmap.
 
 **Acceptance criteria:**
-- [ ] A syntax matrix marks supported, reserved, and deferred constructs, including empty expressions, repeated quantifiers, escapes, flags, and malformed classes.
-- [ ] Contract specifies full match versus search, match ordering, offset units, dot/newline, shorthand classes, and invalid UTF-8 behavior with examples.
-- [ ] Profiles identify baseline, project extensions, Go-style, ECMAScript, and PCRE2 targets with pinned reference versions; parse/execute support, public engine modes, budgets, and staged milestones are recorded after review.
+- [x] A syntax matrix marks supported, reserved, and deferred constructs, including empty expressions, repeated quantifiers, escapes, flags, and malformed classes.
+- [x] Contract specifies full match versus search, match ordering, offset units, dot/newline, shorthand classes, and invalid UTF-8 behavior with examples.
+- [x] Profiles identify baseline, project extensions, Go-style, ECMAScript, and PCRE2 targets with pinned reference versions; parse/execute support, public engine modes, budgets, and staged milestones are recorded after review.
 
 **Verification:** Review examples `a|ab` on `ab`, `a*?`, an empty pattern, `\\`, and a multibyte input against the written contract; existing `go test ./...` and `go build ./...` still pass.
 
@@ -64,9 +64,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 **Description:** Apply the agreed strict syntax rules to escapes and class boundaries, including escaped delimiters. Replace accidental literal fallback only where the reviewed contract calls for it.
 
 **Acceptance criteria:**
-- [ ] Escaped class delimiters and literal metacharacters tokenize and match according to the syntax matrix.
-- [ ] Trailing escapes, unclosed classes, invalid ranges, and reserved unsupported constructs return positioned diagnostics as specified.
-- [ ] Existing shorthand classes retain their documented character sets; new Unicode properties are not implied.
+- [x] Escaped class delimiters and literal metacharacters tokenize and match according to the syntax matrix.
+- [x] Trailing escapes, unclosed classes, invalid ranges, and reserved unsupported constructs return positioned diagnostics as specified.
+- [x] Existing shorthand classes retain their documented character sets; new Unicode properties are not implied.
 
 **Verification:** `go test ./lexer ./parser ./tests`; `go build ./...`. Inspect valid escaped brackets alongside a malformed class.
 
@@ -143,9 +143,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 **Description:** Run one narrow feasibility experiment before committing to a second execution backend. Evaluate a maintained Go backend using positive lookahead and ambiguous/Unicode/limit cases under an explicitly named dialect profile. This is an isolated experiment, not production integration; a backend's native dialect must not be relabeled PCRE2 or ECMAScript.
 
 **Acceptance criteria:**
-- [ ] Record candidate/version/license, pure-Go or CGO requirements, supported syntax, match ordering, and offset conventions.
-- [ ] Demonstrate `foo(?=bar)` on `foobar`, `a|ab` on `ab`, a multibyte input, and deterministic resource-limit failure; show how execution actually stops.
-- [ ] Record proceed/reject with evidence. If no candidate meets the contract, stop this track and propose smaller scope or separate custom-engine tasks.
+- [x] Record candidate/version/license, pure-Go or CGO requirements, supported syntax, match ordering, and offset conventions.
+- [x] Demonstrate `foo(?=bar)` on `foobar`, `a|ab` on `ab`, a multibyte input, and deterministic resource-limit failure; show how execution actually stops.
+- [x] Record proceed/reject with evidence. If no candidate meets the contract, stop this track and propose smaller scope or separate custom-engine tasks.
 
 **Verification:** `go test ./internal/experiments/... -v`; `go build ./...`. Review the recorded commands and observations, including the exact certified profile/subset, in the decision document.
 
@@ -183,9 +183,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 **Description:** Wrap the successful Task 8 backend behind a small internal interface. Prove the chosen advanced feature through that adapter before exposing automatic routing.
 
 **Acceptance criteria:**
-- [ ] Adapter compiles and searches the selected positive-lookahead example with explicitly declared semantics.
-- [ ] Compile failures, no-match, execution-limit failures, and cancellation are distinguishable; backend offsets convert correctly.
-- [ ] Backend handles are safe for the documented reuse/concurrency policy and execution budgets are enforced inside the backend.
+- [x] Adapter compiles and searches the selected positive-lookahead example with explicitly declared semantics.
+- [x] Compile failures, no-match, execution-limit failures, and cancellation are distinguishable; backend offsets convert correctly.
+- [x] Backend handles are safe for the documented reuse/concurrency policy and execution budgets are enforced inside the backend.
 
 **Verification:** `go test -race ./internal/engine/...`; `go build ./...`. Run the limit-exhaustion and multibyte-offset tests against the actual dependency.
 
@@ -200,9 +200,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 **Description:** Recognize the one approved advanced construct in the parser, analyze it, and route the complete pattern through the certified backend. Expose explicit engine modes through the library before extending the CLI.
 
 **Acceptance criteria:**
-- [ ] Positive lookahead has an explicit AST node; regular patterns use the NFA and the approved advanced case uses the adapter.
-- [ ] Forced NFA mode rejects advanced nodes; incompatible match-order modes fail clearly instead of silently changing results.
-- [ ] Syntax or compile errors never trigger blind fallback; results expose dialect, backend choice, and typed execution errors; uncertified dialect/backend combinations are rejected.
+- [x] Positive lookahead has an explicit AST node; regular patterns use the NFA and the approved advanced case uses the adapter.
+- [x] Forced NFA mode rejects advanced nodes; incompatible match-order modes fail clearly instead of silently changing results.
+- [x] Syntax or compile errors never trigger blind fallback; results expose dialect, backend choice, and typed execution errors; uncertified dialect/backend combinations are rejected.
 
 **Verification:** `go test ./... -run 'Test.*(Hybrid|Lookahead|Routing)'`; `go build ./...`. Verify regular, advanced, forced-NFA, ambiguous-order, and no-match cases through the public API.
 
@@ -217,9 +217,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 **Description:** Add CLI access to the selected hybrid mode, fuzz parser boundaries, and document the measured limitations and first-release feature matrix. Keep the release limited to behavior already proven in Task 11.
 
 **Acceptance criteria:**
-- [ ] CLI can request the documented engine mode and reports unsupported modes and limit errors distinctly.
-- [ ] A parser fuzz target and conformance cases cover malformed patterns, multibyte input, ambiguous matches, and advanced-mode failures.
-- [ ] README states supported syntax, match semantics, resource limits, attribution, and deferred features; benchmarks include long unsuccessful search without unsupported speed claims.
+- [x] CLI can request the documented engine mode and reports unsupported modes and limit errors distinctly.
+- [x] A parser fuzz target and conformance cases cover malformed patterns, multibyte input, ambiguous matches, and advanced-mode failures.
+- [x] README states supported syntax, match semantics, resource limits, attribution, and deferred features; benchmarks include long unsuccessful search without unsupported speed claims.
 
 **Verification:** `go test ./...`; `go test -race ./...`; `go vet ./...`; `go build ./...`; `go test ./parser -run '^$' -fuzz '^FuzzParse$' -fuzztime=30s`; `go test ./tests -run '^$' -bench . -benchmem`. Manually exercise CLI regular and advanced examples.
 
@@ -241,9 +241,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Alternation priority for `a|ab` on `ab` follows the selected mode and profile.
-- [ ] Greedy search and zero-width matches follow documented priority without dropping viable paths.
-- [ ] Regular-only execution rejects semantics it cannot yet implement rather than switching backend silently.
+- [x] Alternation priority for `a|ab` on `ab` follows the selected mode and profile.
+- [x] Greedy search and zero-width matches follow documented priority without dropping viable paths.
+- [x] Regular-only execution rejects semantics it cannot yet implement rather than switching backend silently.
 
 **Verification:** `go test ./matcher ./internal/engine ./... -run 'Test.*(Priority|Ordered|Hybrid)'`; `go build ./...`. Manual check: Check ambiguous alternation under both ordering modes.
 
@@ -264,9 +264,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Nested, optional, and repeated captures have tested numbering and unmatched-versus-empty behavior.
-- [ ] Results use documented byte spans and preserve the entire match as group zero.
-- [ ] Capture state does not leak between searches or concurrent calls under the documented reuse policy.
+- [x] Nested, optional, and repeated captures have tested numbering and unmatched-versus-empty behavior.
+- [x] Results use documented byte spans and preserve the entire match as group zero.
+- [x] Capture state does not leak between searches or concurrent calls under the documented reuse policy.
 
 **Verification:** `go test -race ./... -run 'Test.*Capture'`; `go build ./...`. Manual check: Inspect nested and unmatched captures on multibyte input.
 
@@ -1136,9 +1136,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] Public APIs, error codes, JSON schema, profiles/versions, offsets, limits, and concurrency guarantees have a compatibility policy.
-- [ ] Examples cover parsing, analysis, matching, captures, iteration, replacement, split, explanations, and portability using supported configurations.
-- [ ] Release support matrix links every claimed feature to tests; deferred specialized work stays visible and prevents overclaiming completeness.
+- [x] Public APIs, error codes, JSON schema, profiles/versions, offsets, limits, and concurrency guarantees have a compatibility policy.
+- [x] Examples cover parsing, analysis, matching, captures, iteration, replacement, split, explanations, and portability using supported configurations.
+- [x] Release support matrix links every claimed feature to tests; deferred specialized work stays visible and prevents overclaiming completeness.
 
 **Verification:** `go test ./...`; `go vet ./...`; `go build ./...`; `review documented examples and complete feature matrix`; `go build ./...`. Manual check: Review the support matrix and public examples as a new library/CLI user.
 

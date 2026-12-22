@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"strings"
 )
 
 type Span struct {
@@ -30,6 +31,9 @@ func JSONTree(n Node, spans map[Node]Span) (JSONNode, error) { return jsonTree(n
 func jsonTree(n Node, spans map[Node]Span, depth int) (JSONNode, error) {
 	if n == nil || depth > 4096 {
 		return JSONNode{}, fmt.Errorf("ast_depth_limit")
+	}
+	if reflect.ValueOf(n).Kind() != reflect.Pointer || reflect.ValueOf(n).IsNil() {
+		return JSONNode{}, fmt.Errorf("unsupported_ast_node")
 	}
 	v := JSONNode{Kind: reflect.TypeOf(n).Elem().Name(), Attributes: map[string]any{}}
 	if s, ok := spans[n]; ok {
@@ -91,6 +95,30 @@ func jsonTree(n Node, spans map[Node]Span, depth int) (JSONNode, error) {
 	return v, nil
 }
 func (d Document) JSON() ([]byte, error) {
+	budget := len(d.Source) + len(d.Dialect) + len(d.Flags) + 128
+	var count func(JSONNode, int) error
+	count = func(n JSONNode, depth int) error {
+		if depth > 4096 {
+			return fmt.Errorf("ast_depth_limit")
+		}
+		attrs, e := json.MarshalIndent(n.Attributes, "", strings.Repeat(" ", min(depth*2, 8192)))
+		if e != nil {
+			return e
+		}
+		budget += len(attrs) + len(n.Kind) + depth*16 + 192
+		if budget > MaxJSONBytes {
+			return fmt.Errorf("ast_output_limit")
+		}
+		for _, c := range n.Children {
+			if e = count(c, depth+1); e != nil {
+				return e
+			}
+		}
+		return nil
+	}
+	if e := count(d.Root, 0); e != nil {
+		return nil, e
+	}
 	b, e := json.MarshalIndent(d, "", "  ")
 	if len(b) > MaxJSONBytes {
 		return nil, fmt.Errorf("ast_output_limit")

@@ -61,7 +61,7 @@ func Parse(pattern string, options Options) (ast.Node, error) {
 		return n, nil
 	}
 	if options.Dialect == PCRE2 {
-		return pcreAST(pattern, options.Flags)
+		return pcreAST(pattern, options.Flags, options.MaxDepth)
 	}
 	if options.Flags != "" {
 		return nil, &Diagnostic{Code: "unsupported_flags", Message: "external flags require ECMAScript"}

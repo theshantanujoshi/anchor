@@ -22,6 +22,14 @@ func TestCLIProcess(t *testing.T) {
 		want string
 		fail bool
 	}{
+		{[]string{"parse", "--json", "--dialect", "project-v1", "(?<x>a{2,3})"}, `anchor.ast/v1`, false},
+		{[]string{"explain", "--dialect", "project-v1", "(a)\\1"}, `Backreference`, false},
+		{[]string{"lint", "--dialect", "project-v1", "--fail-on", "warning", "(a+)+"}, `nested_repetition`, true},
+		{[]string{"find-all", "--dialect", "project-v1", "a", "aba"}, `"start":2`, false},
+		{[]string{"replace", "--dialect", "project-v1", "(a)", "a", "${1}!"}, `a!`, false},
+		{[]string{"split", "--dialect", "project-v1", ",", "a,b"}, `["a","b"]`, false},
+		{[]string{"translate", "--dialect", "project-v1", "a+"}, `go-1.26`, false},
+		{[]string{"tokens", "--dialect", "go-1.26", "a"}, `unsupported_profile_tokens`, true},
 		{[]string{"search", "--dialect", "project-v1", "--policy", "leftmost-first", "(?<=foo)bar", "foobar"}, `found: "bar"`, false},
 		{[]string{"inspect", "--dialect", "project-v1", "(?<=a+)b"}, `unsupported_lookbehind_width`, false},
 		{[]string{"search", "--dialect", "project-v1", "--policy", "leftmost-first", "(?<=a+)b", "ab"}, `unsupported_lookbehind_width`, true},

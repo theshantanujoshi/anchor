@@ -21,6 +21,21 @@ jobs:
         run: ./scripts/release.ps1 -Version $env:PACKAGE_VERSION
         env:
           PACKAGE_VERSION: ${{ inputs.version }}
+      - name: Smoke packaged Linux CLI
+        shell: pwsh
+        run: |
+          $binary = "./.artifacts/release/anchor-$env:PACKAGE_VERSION-linux-amd64/regex"
+          & $binary version
+          if ($LASTEXITCODE -ne 0) { throw 'Version smoke failed' }
+          & $binary help
+          if ($LASTEXITCODE -ne 0) { throw 'Help smoke failed' }
+          & $binary inspect --dialect project-v1 '(?<x>a{2,3})'
+          if ($LASTEXITCODE -ne 0) { throw 'Inspection smoke failed' }
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+      - name: Verify archive hashes
+        working-directory: .artifacts/release/archives
+        run: sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: anchor-review-packages

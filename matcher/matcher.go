@@ -3,7 +3,10 @@ package matcher
 // Package matcher implements matching algorithms over NFAs. It exposes
 // functionality to run an NFA against input and check for acceptance.
 
-import "regex/nfa"
+import (
+	"context"
+	"regex/nfa"
+)
 
 // EpsilonClosure returns the states reachable from states by taking zero or
 // more epsilon transitions. Each reachable state appears at most once.
@@ -102,28 +105,28 @@ func transitionMatches(transition nfa.Transition, input rune) bool {
 // and $ anchors are satisfied at the start and end of input
 // respectively.
 func Match(machine *nfa.NFA, input string) bool {
-	if machine == nil || machine.Start == nil {
-		return false
+	matched, _ := MatchContext(context.Background(), machine, input)
+	return matched
+}
+func MatchContext(ctx context.Context, machine *nfa.NFA, input string) (bool, error) {
+	if e := ctx.Err(); e != nil {
+		return false, e
 	}
-
+	if machine == nil || machine.Start == nil {
+		return false, nil
+	}
 	runes := []rune(input)
-
 	current := epsilonClosureAt([]*nfa.State{machine.Start}, assertionsAt(runes, 0))
-
 	for i, char := range runes {
+		if e := ctx.Err(); e != nil {
+			return false, e
+		}
 		current = epsilonClosureAt(Move(current, char), assertionsAt(runes, i+1))
 		if len(current) == 0 {
-			return false
+			return false, nil
 		}
 	}
-
-	for _, state := range current {
-		if state == machine.Accept {
-			return true
-		}
-	}
-
-	return false
+	return containsAcceptState(current, machine.Accept), ctx.Err()
 }
 
 // Search reports whether machine matches anywhere within input, unlike

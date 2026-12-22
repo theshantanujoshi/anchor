@@ -2,6 +2,7 @@ package regex
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -71,7 +72,16 @@ func (p *Pattern) replacement(template string, dialect TemplateDialect) ([]repla
 			return nil, &ExecutionError{Code: "invalid_replacement_template"}
 		}
 		key := template[1:end]
+		numeric := key != ""
+		for _, r := range key {
+			if r < '0' || r > '9' {
+				numeric = false
+			}
+		}
 		index, e := strconv.Atoi(key)
+		if !numeric {
+			e = fmt.Errorf("named capture")
+		}
 		if e != nil {
 			var ok bool
 			index, ok = p.names[key]
@@ -145,6 +155,7 @@ func (p *Pattern) ReplaceFunc(ctx context.Context, input string, fn func(*Match)
 		if e = appendText(input[cursor:m.Start]); e != nil {
 			return "", e
 		}
+		end := m.End
 		value, e := fn(m)
 		if e != nil {
 			return "", e
@@ -158,7 +169,7 @@ func (p *Pattern) ReplaceFunc(ctx context.Context, input string, fn func(*Match)
 		if e = appendText(value); e != nil {
 			return "", e
 		}
-		cursor = m.End
+		cursor = end
 		if options.First {
 			break
 		}

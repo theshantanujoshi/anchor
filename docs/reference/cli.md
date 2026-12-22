@@ -1,36 +1,42 @@
 # CLI reference
 
-Run `go run ./cmd/regex <command> [flags] <pattern> [input]` from the checkout.
-Flags must precede positional arguments. Use `--` before a pattern starting with
-`-`. Quote patterns to prevent shell expansion. The executable name is `regex`.
+Run regex COMMAND [flags] PATTERN [INPUT] [TEMPLATE]. Flags precede positional
+arguments; quote patterns and templates for the shell, and use -- before a
+pattern beginning with a dash. Go run may wrap exit codes; use the binary when
+exact codes matter.
 
-| Command | Arguments | Output |
-|---|---|---|
-| `help` | None | Usage |
-| `tokens` | Pattern | Token names, ending in EOF |
-| `parse` | Pattern | Text AST |
-| `inspect` | Pattern | JSON feature and NFA capability report |
-| `match` | Pattern, input | `match` or `no match` |
-| `search` | Pattern, input | `found: "..."` or `no match` |
+| Command | Output |
+|---|---|
+| version / help | Build metadata / usage |
+| tokens | Baseline/project token stream only |
+| parse [--json] | Text or anchor.ast/v1 JSON AST |
+| inspect | Parse/features and independent backend eligibility JSON |
+| explain [--json] | Deterministic semantics and routing |
+| lint [--fail-on error\|warning] | Findings JSON; threshold controls exit 1 |
+| match / search | Full-match boolean / first selected substring |
+| find-all | Bounded match/capture JSON |
+| replace | Replaced text; requires input and template |
+| split | Field JSON with explicit capture policy |
+| compat / translate | Portability report / certified translation JSON |
 
-| Flag | Default | Values and applicability |
-|---|---|---|
-| `--dialect` | `baseline-v1` | `baseline-v1`, `project-v1`; all pattern commands |
-| `--engine` | `auto` | `auto`, `nfa`, `advanced`; match/search |
-| `--policy` | `leftmost-longest` | `leftmost-longest`, `leftmost-first`; match/search |
-| `--timeout` | `100ms` | Go duration; advanced match/search only |
+Profiles: --dialect baseline-v1 (CLI default), project-v1, go-1.26,
+ecmascript-2025, pcre2-10.49 (parse/analyze-only). --flags supplies native
+ECMAScript or PCRE2 flags, not project inline flags. Tokens rejects external
+profiles explicitly rather than lexing with the wrong grammar.
 
-Execution flags are parsed but ignored by tokens, parse, and inspect. Inspect
-reports current NFA eligibility and its longest-policy description; it does not
-certify an advanced route. Tokens only lexes and does not enforce all parser
-validation or parser resource limits. Parse emits text, not JSON AST.
+Matching flags: --engine auto|nfa|advanced|go-standard|javascript;
+--policy leftmost-longest (default)|leftmost-first; --timeout 100ms (positive,
+maximum 1s for bounded backends; Node startup counts against its budget).
+Use explicit first policy for project advanced expressions or ECMAScript.
+For Node calls, --timeout 1s allows more process-startup headroom.
 
-Successful commands and no-match return exit code 0. Application errors return
-1; flag parsing errors return 2. A `go run` wrapper can itself return 1 for a
-child's nonzero exit, so use the built binary when exact exit codes matter.
-Diagnostics are not yet uniform across streams: parse errors and usage may be
-written to stdout, while compilation/execution errors use stderr. Extra positional
-arguments are currently ignored; callers should supply exactly those listed.
+Output flags: --json for parse/explain; --max-matches 1000 (maximum 10000);
+--max-parts 1000; --include-captures for split;
+--template-dialect anchor-braced-v1|literal-v1; --target go-1.26|project-v1.
+Extraction limits and zero-width behavior are documented in the corresponding
+iteration/replacement/split references. Extra positional arguments are ignored.
 
-There is no CLI capture-result or JSON-match output yet. Use the Go API for
-numbered/named capture spans. See the [syntax reference](../syntax.md).
+Success and no-match return 0; errors return 1; flag parsing returns 2. Lint
+warnings fail only with --fail-on warning. Match/search print human-readable
+results; find-all emits captured byte spans. Native grammar validation may need
+optional runtimes even when not matching. See ../compatibility.md for requirements.

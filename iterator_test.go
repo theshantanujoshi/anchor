@@ -66,3 +66,18 @@ func TestIterationAssertionContext(t *testing.T) {
 		t.Fatalf("%+v %v", m, e)
 	}
 }
+
+func TestContextAndSerializedOutputBudget(t *testing.T) {
+	p, _ := Compile(`a`, CompileOptions{})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, e := p.SearchContext(ctx, "a"); !errors.Is(e, context.Canceled) {
+		t.Fatal(e)
+	}
+	if _, e := p.MatchContext(ctx, "a"); !errors.Is(e, context.Canceled) {
+		t.Fatal(e)
+	}
+	if _, e := p.FindAll(context.Background(), "a", IterationOptions{MaxBytes: 32}); e == nil {
+		t.Fatal("serialized object exceeded byte cap")
+	}
+}

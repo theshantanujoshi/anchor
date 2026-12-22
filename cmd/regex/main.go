@@ -200,6 +200,9 @@ func main() {
 }
 
 func runTokens(pattern string, options parser.Options) {
+	if options.Dialect != parser.Project && options.Dialect != parser.Baseline {
+		fatal(fmt.Errorf("unsupported_profile_tokens"))
+	}
 	l := lexer.New(pattern)
 	if options.Dialect == parser.Project {
 		l = lexer.NewStrict(pattern)
@@ -269,6 +272,9 @@ func compilePattern(pattern string, options regex.CompileOptions) *regex.Pattern
 }
 
 func printUsage() {
+	fmt.Println("Anchor commands: version, tokens, parse [--json], inspect, explain [--json], lint, match, search, find-all, replace, split, compat, translate")
+	fmt.Println("profiles: baseline-v1, project-v1, go-1.26, ecmascript-2025, pcre2-10.49 (parse-only)")
+	fmt.Println("external flags: --flags imsu; Go backend: go-standard; ECMAScript backend: javascript")
 	fmt.Println("usage (optional --dialect baseline-v1|project-v1 before pattern):")
 	fmt.Println("  regex tokens <pattern>")
 	fmt.Println("  regex parse <pattern>")

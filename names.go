@@ -6,7 +6,9 @@ func collectNames(node ast.Node) map[string]int {
 	names := map[string]int{}
 	ast.Walk(node, func(n ast.Node) {
 		if x, ok := n.(*ast.Group); ok && x.Name != "" {
-			names[x.Name] = x.Index
+			if _, exists := names[x.Name]; !exists {
+				names[x.Name] = x.Index
+			}
 		}
 	})
 	return names

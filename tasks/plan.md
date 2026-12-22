@@ -1,10 +1,10 @@
 # Implementation Plan: Hybrid Regex Parser in Go
 
-Status: comprehensive roadmap for review. Hybrid scope confirmed: multiple execution engines plus multiple regex dialects. Implementation authorized and started; see progress.md for verified work.
+Status: roadmap implementation and research gates completed to the preview support boundary. PCRE2 execution, specialized execution, and production DFA are explicitly deferred; remote race/platform certification remains pending. See progress.md and docs/compatibility.md.
 
 ## Overview
 
-Build a Go regex library using [three-thirds/regex-parser](https://github.com/three-thirds/regex-parser) as the baseline. Preserve its inspectable lexer-to-matcher pipeline and CLI, then add explicit syntax rules, useful diagnostics, and capability analysis before introducing hybrid behavior. This planning session adds documentation only; no implementation, repository initialization, dependency installation, or upstream import has occurred.
+Build a Go regex library using [three-thirds/regex-parser](https://github.com/three-thirds/regex-parser) as the baseline. Preserve its inspectable lexer-to-matcher pipeline and CLI, then add explicit syntax rules, useful diagnostics, and capability analysis before introducing hybrid behavior. The upstream import, implementation, reference suites, and documentation are now present; original planning findings below remain historical context.
 
 Confirmed requirements: Go, the linked baseline, multiple execution engines, multiple dialects, and a roadmap covering the full feature set. Library plus CLI is the proposed delivery format. This is a staged roadmap, not a promise to fit every feature into the first release. Detailed tasks and checkpoints live in [todo.md](todo.md).
 
@@ -81,13 +81,13 @@ Tasks 10-12 depend on a successful Task 8 backend experiment. If it finds no acc
 ### Phase 1: Reproducible baseline and syntax contract
 
 - [x] Task 1: Establish a reproducible baseline.
-- [ ] Task 2: Specify syntax and observable semantics.
+- [x] Task 2: Specify syntax and observable semantics.
 - [ ] Checkpoint A: Baseline verified; contract reviewed.
 
 ### Phase 2: Reliable syntax extensions
 
 - [x] Task 3: Report source-positioned syntax errors.
-- [ ] Task 4: Make escape and character-class handling explicit.
+- [x] Task 4: Make escape and character-class handling explicit.
 - [ ] Checkpoint B: Diagnostics and malformed syntax verified.
 - [x] Task 5: Match bounded repetitions.
 - [x] Task 6: Preserve group identity in the AST.
@@ -96,15 +96,15 @@ Tasks 10-12 depend on a successful Task 8 backend experiment. If it finds no acc
 ### Phase 3: Explainable capabilities and feasibility
 
 - [x] Task 7: Expose AST capability analysis through a Go API.
-- [ ] Task 8: Prove the selected hybrid design in a small experiment.
+- [x] Task 8: Prove the selected hybrid design in a small experiment.
 - [x] Task 9: Expose analysis through the CLI.
 - [ ] Checkpoint D: Foundation complete; hybrid decision recorded.
 
 ### Phase 4: Hybrid execution
 
-- [ ] Task 10: Implement the bounded advanced-engine adapter.
-- [ ] Task 11: Route complete patterns through a common execution API.
-- [ ] Task 12: Verify hybrid behavior and document the release.
+- [x] Task 10: Implement the bounded advanced-engine adapter.
+- [x] Task 11: Route complete patterns through a common execution API.
+- [x] Task 12: Verify hybrid behavior and document the release.
 - [ ] Checkpoint E: Release acceptance met.
 
 ### Later Milestones
@@ -191,13 +191,13 @@ The requested work is the roadmap; this revision does not begin implementation. 
 
 
 
-## Current implementation slices: Tasks 17–18
+## Current implementation slices: Tasks 17â€“18
 
 1. Add project `i`/`s` directives and scoped groups. Lower ASCII folding and
    dot/newline choices into existing AST classes; preserve flag metadata for
    inspection. Verify scope restoration, negated classes, malformed flags,
    captures, and both engines before committing locally.
-2. Add `m` and line assertions to finish Tasks 17–18. Preserve absolute escapes,
+2. Add `m` and line assertions to finish Tasks 17â€“18. Preserve absolute escapes,
    propagate LF line positions through all NFA executors, and lower equivalent
    advanced assertions. Verify empty/final-newline/CRLF/multibyte cases against
    Go's documented common subset, then run all tests/build/vet.
@@ -207,7 +207,7 @@ this vertical feature exceeds the original five-file estimate. Existing referenc
 sections will be updated under the approved documentation structure. No push;
 normal Git timestamps. Unicode folding and external dialect variants stay deferred.
 
-## Current implementation slices: Tasks 19–20
+## Current implementation slices: Tasks 19â€“20
 
 1. Certify lookahead captures, rollback, nesting, and zero-width matching against
    explicit expected spans for regexp2 v1.12.0. Add advanced eligibility to
@@ -221,3 +221,14 @@ Shared AST traversal, parser, and engine changes form one vertical lookbehind
 slice; its file count exceeds the initial roadmap estimate. Update the existing
 syntax/execution references and task status, run tests/build/vet, and commit
 locally with normal timestamps. Do not push as part of this batch.
+
+
+## Final preview boundary
+
+Tasks 1-48 now have implementation or explicit research-gate outcomes. This does
+not close the remote race/platform or stable-publication checkpoints. PCRE2
+execution and specialized production syntax require the follow-up adapter work
+in the backend decision. DFA stays experimental after measured regression.
+The authoritative supported matrix is docs/compatibility.md; unchecked
+checkpoints describe remaining certification/review gates rather than hidden
+feature claims. Scheduled daily batches begin 2026-12-16 at 09:00 Asia/Kolkata.

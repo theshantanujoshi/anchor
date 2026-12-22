@@ -30,16 +30,21 @@ Expected output: `found: "aaa"`.
 
 ## Project status
 
-Implemented: strict project and baseline syntax profiles, bounded repetitions,
-noncapturing and named groups, lazy quantifiers, ASCII word boundaries,
-positive/negative lookahead, fixed-width lookbehind, diagnostics, AST
-printing, capability inspection, full matching, and substring search.
+Project/baseline matching includes captures, greedy/lazy/bounded/possessive
+repetition, ASCII or explicit Unicode folding, Unicode properties, scoped flags,
+lookaround, exact references, and atomic groups under the documented routes.
 
-Project syntax supports `i` (ASCII folding), `m` (LF line anchors), and `s`
-(dot-all) directives and scoped groups. See [syntax](docs/syntax.md) for defaults.
-External Go/RE2, ECMAScript, and PCRE2 profiles remain planned. Variable-width
-lookbehind, backreferences, replacement, and split are not implemented.
-The [roadmap](tasks/plan.md) describes future work; it is not a support claim.
+Profiles: `go-1.26` uses the standard Go executor; `ecmascript-2025` optionally
+uses Node v24.19.0 with explicit UTF-16 mapping; `pcre2-10.49` is native
+**parse/analyze-only**. PCRE2 execution and production DFA integration were
+research-gate deferrals, not shipped capabilities.
+
+Tools include versioned JSON AST, deterministic explanations/lint, bounded
+iteration, replacement, split, conservative translation, and single-pass NFA
+search. See the [evidence/support matrix](docs/compatibility.md),
+[public contract](docs/api.md), [release checks](docs/releases.md), and
+[roadmap outcomes](tasks/progress.md). No stable package release is published;
+remote race/platform jobs remain pending scheduled pushes.
 
 The module still declares `regex`; the executable is still named `regex`.
 Use the source checkout for now. No canonical published module installation is
@@ -54,8 +59,9 @@ go vet ./...
 ```
 
 Race testing requires a working CGO-enabled toolchain. It has not been certified
-in the current development environment. Feature development has resumed locally. See the roadmap and progress log for
-implemented work and current limitations.
+in the current development environment. CI is configured for CGO race checks and all supported platforms. Optional native
+tests skip without their runtimes locally; CI requires them explicitly. Install
+Node v24.19.0 and run `npm ci --ignore-scripts --prefix runtimes` for those tests.
 
 ## Attribution
 

@@ -115,8 +115,8 @@ func (*CharClass) node() {}
 // CharRange represents an inclusive range of runes within a
 // character class. A single character is represented as Lo == Hi.
 type CharRange struct {
-	Lo rune
-	Hi rune
+	Lo rune `json:"lo"`
+	Hi rune `json:"hi"`
 }
 
 // StartAnchor matches the start of input, or also just after LF when Multiline.

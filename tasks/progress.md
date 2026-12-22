@@ -1,3 +1,13 @@
+# Current verified preview status (15 December 2026)
+
+The full roadmap has implementation or explicit research-gate outcomes in the
+support matrix. PCRE2 execution, specialized production execution and DFA routing
+remain explicit deferrals; remote platform/race checks and stable publication
+are pending. Local tests/vet/build, parser fuzzing, six-platform cross-build
+archives and Windows artifact smoke checks passed. The publication schedule is
+four commits per day, 16-22 December at 09:00 Asia/Kolkata. Older entries below
+are a chronological development record and may describe earlier repository state.
+
 # Implementation progress
 
 Implementation authorized by the user's instruction to start work.
@@ -195,3 +205,15 @@ Task 45: Bounded boolean DFA experiment preserves fallback under cache churn and
 Task 46: Specialized-feature gate records individual parse/execute/defer decisions against pinned actual PCRE2/Node references. Native parse examples and Unicode-set exclusion tests pass; no unsupported execution is implied.
 
 Task 47: Cross-platform CI/review packaging configured with mandatory native conformance, CGO race, fuzz and smoke jobs; local full suite and 100879 parser fuzz executions pass. Local race blocked by disabled CGO; remote job outcomes remain pending scheduled pushes.
+
+Task 48: Preview public API/schema/profile/error/offset/limit/concurrency contract and evidence matrix published; runnable examples and CLI workflows pass. Stable-release certification remains gated on remote race/platform jobs, canonical module decision, and explicit publication. Scheduled pushes use immutable SHA batches and reject divergent main without force.
+
+## Whole-roadmap outcome
+
+All roadmap implementation slices and feasibility decisions have been addressed
+within the documented preview matrix. PCRE2 execution, specialized production
+execution, and DFA routing are explicit gate deferrals. ECMAScript v/string sets
+and unrepresentable UTF-16 matches are explicit exclusions. Stable publication,
+remote race/platform CI outcomes, and canonical module migration are not claimed.
+No existing published commit is rewritten. Pending local commits will be dated
+and scheduled in batches of up to four at 09:00 Asia/Kolkata, starting 2026-12-16.

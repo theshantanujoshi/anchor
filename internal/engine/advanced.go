@@ -13,10 +13,14 @@ type Error struct{ Code string }
 
 func (e *Error) Error() string { return e.Code }
 
-type Capture struct{ Start, End int }
+type Capture struct {
+	Start int `json:"start"`
+	End   int `json:"end"`
+}
 type Match struct {
-	Start, End int
-	Captures   []Capture
+	Start    int       `json:"start"`
+	End      int       `json:"end"`
+	Captures []Capture `json:"captures"`
 }
 
 // Advanced is immutable after construction and safe for concurrent searches.

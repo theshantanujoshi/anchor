@@ -38,3 +38,11 @@ func TestReplaceCallbackCancellation(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestReplaceCallbackCannotCorruptCursor(t *testing.T) {
+	p, _ := Compile(`a`, CompileOptions{})
+	s, e := p.ReplaceFunc(context.Background(), "ab", func(m *Match) (string, error) { m.End = 999; return "x", nil }, ReplaceOptions{})
+	if e != nil || s != "xb" {
+		t.Fatalf("%q %v", s, e)
+	}
+}

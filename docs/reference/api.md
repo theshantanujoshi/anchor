@@ -73,9 +73,25 @@ messages are sanitized so they do not echo complete input text.
 
 Translation may expand a short source pattern. Limits constrain specific stages;
 they are not a total heap bound. Advanced timeout uses a coarse internal clock
-and may overshoot. Immediate cancellation is not supported. NFA search has no
-per-call timeout and currently restarts at successive candidate positions.
+and may overshoot. Context-aware APIs check NFA input positions and kill Node processes; regexp2
+cancellation remains bounded by its coarse configured timeout. Go standard
+matching checks context before/after its bounded call. NFA search carries starts
+in one pass. See iteration.md and search-performance.md for the precise limits.
 
 Compiled patterns can be reused concurrently without mutation. Each search
 returns independent capture results. Concurrency tests pass; race-instrumented
 verification requires CGO and remains outstanding in the current environment.
+
+
+## Additional APIs
+
+Options also contains UnicodeFold and external-profile Flags. CompileOptions
+contains CaptureHistory (currently rejected explicitly). GoStandard and
+JavaScript identify certified external execution routes; PCRE2 remains parse-only.
+SearchContext and MatchContext accept context.Context. Iterator / FindAll use
+IterationOptions; Replace / ReplaceFunc use ReplaceOptions and an explicit
+TemplateDialect; Split uses SplitOptions. See the dedicated iteration,
+replacement, and split references for limits and zero-width rules.
+parser.ParseDocument returns schema-versioned JSON AST. explain.Describe,
+lint.Check, compat.Check and compat.Translate are deterministic tooling APIs.
+The complete preview compatibility/error policy is in ../api.md.

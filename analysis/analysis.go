@@ -124,9 +124,11 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 	}
 	sort.Strings(r.Features)
 	if options.Dialect == parser.ECMAScript || options.Dialect == parser.PCRE2 {
+		r.UnicodeVersion = "runtime-defined (pinned external build)"
 		r.MatchPolicy = "leftmost-first"
 		r.NFAEligible = false
 		if options.Dialect == parser.ECMAScript {
+			r.UnicodeVersion = "17.0 (Node v24.19.0)"
 			r.ExecutionEligible = true
 			r.ExecutionBackend = "javascript"
 			r.ExecutionReason = "Node v24.19.0 with UTF-16 boundary validation and a killed-process budget"

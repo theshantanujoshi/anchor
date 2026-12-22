@@ -2,6 +2,7 @@ package regex
 
 import (
 	"context"
+	"encoding/json"
 	"regex/internal/textindex"
 	"regex/matcher"
 	"unicode/utf8"
@@ -46,7 +47,10 @@ func (p *Pattern) Iterator(ctx context.Context, input string, options IterationO
 	if options.MaxBytes == 0 {
 		options.MaxBytes = MaxResultBytes
 	}
-	return &Iterator{p: p, ctx: ctx, input: input, options: options, lastEnd: -1}, nil
+	if options.MaxBytes < 2 {
+		return nil, &ExecutionError{Code: "output_limit"}
+	}
+	return &Iterator{p: p, ctx: ctx, input: input, options: options, lastEnd: -1, bytes: 2}, nil
 }
 func (p *Pattern) searchFrom(ctx context.Context, input string, offset int) (*Match, error) {
 	if e := ctx.Err(); e != nil {
@@ -57,6 +61,9 @@ func (p *Pattern) searchFrom(ctx context.Context, input string, offset int) (*Ma
 	}
 	if p.advanced != nil {
 		m, e := p.advanced.SearchFrom(input, offset)
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
 		if e != nil {
 			return nil, e
 		}
@@ -145,7 +152,12 @@ func (it *Iterator) Next() (*Match, error) {
 			it.done = true
 			return nil, &ExecutionError{Code: "match_limit"}
 		}
-		size := 16 * (len(m.Captures) + 1)
+		encoded, encodeErr := json.Marshal(m)
+		if encodeErr != nil {
+			it.done = true
+			return nil, encodeErr
+		}
+		size := len(encoded) + 1
 		if it.bytes+size > it.options.MaxBytes {
 			it.done = true
 			return nil, &ExecutionError{Code: "output_limit"}

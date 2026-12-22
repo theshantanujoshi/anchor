@@ -14,9 +14,9 @@ groups retain the upstream AST behavior. Public Search returns numbered and name
 Project syntax rejects invalid UTF-8, unknown/trailing escapes, unclosed classes,
 stacked quantifiers, and malformed bounds. Escaped brackets, braces, anchors,
 and hyphens are literal. Within classes, escaped backslash, brackets, caret,
-and hyphen are supported; shorthand/property escapes in classes remain reserved.
-Escaped hyphens never create ranges. Possessive repetition,
-references remain an upcoming feature.
+and hyphen are supported, along with documented control/hex/shorthand/property
+class forms. Escaped hyphens never create ranges. Advanced repetition and
+references require their explicit eligible route.
 Positive `(?=...)` and negative `(?!...)` lookahead parse in project syntax
 and execute through the advanced backend with explicit leftmost-first policy.
 Positive lookahead retains captures from its successful assertion, even when
@@ -52,9 +52,9 @@ The default limits are 4096 pattern bytes and 128 nested groups. Zero uses the
 default; negative limits are rejected. These are parser limits, not execution
 timeouts. Baseline's old constructor remains unbounded for compatibility.
 
-External Go, ECMAScript, and PCRE2 profiles are planned; requesting them currently
-returns `unsupported_profile`. Their reference versions will be pinned when
-their conformance suites are introduced; no external compatibility is claimed.
+External profiles are versioned separately: [Go](dialects/go.md),
+[ECMAScript](dialects/ecmascript.md), and parse-only [PCRE2](dialects/pcre2.md).
+Each reference records the certified subset and runtime requirements.
 
 Project syntax supports `{n}`, `{n,}`, and `{n,m}` with bounds up to 1000.
 Compilation rejects expansion beyond 100000 states before allocation.
