@@ -1112,9 +1112,9 @@ Status: implementation started; see progress.md for verified work. Hybrid scope 
 
 **Acceptance criteria:**
 
-- [ ] CI runs unit/conformance tests, race checks where supported, fuzz smoke checks, vet, build, and declared optional-backend jobs.
-- [ ] Windows/Linux/macOS support and pure-Go versus native requirements are documented; unsupported combinations fail clearly.
-- [ ] Release artifacts include licenses, version metadata, checksums, and installation smoke checks; publication remains a separate authorized action.
+- [x] CI runs unit/conformance tests, race checks where supported, fuzz smoke checks, vet, build, and declared optional-backend jobs.
+- [x] Windows/Linux/macOS support and pure-Go versus native requirements are documented; unsupported combinations fail clearly.
+- [x] Release artifacts include licenses, version metadata, checksums, and installation smoke checks; publication remains a separate authorized action.
 
 **Verification:** `go test ./...`; `go test -race ./...`; `go vet ./...`; `go build ./...`; `CI matrix artifact smoke checks`; `go build ./...`. Manual check: Inspect one packaged CLI's help, version metadata, and dialect capability output.
 

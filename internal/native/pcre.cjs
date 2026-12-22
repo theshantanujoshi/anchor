@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const {pathToFileURL} = require('url');
 async function pcre(q) {
+	if(process.version!=='v24.19.0')return {error:'unsupported_node_version'};
   let root=process.env.ANCHOR_PCRE2_MODULE;
   if(!root){let dir=process.cwd();for(let i=0;i<12;i++){const candidate=path.join(dir,'runtimes/node_modules/pcre2-wasm');if(fs.existsSync(path.join(candidate,'package.json'))){root=candidate;break;}const parent=path.dirname(dir);if(parent===dir)break;dir=parent;}}
   if(!root)return {error:'pcre2_unavailable'};

@@ -8,6 +8,7 @@ import (
 )
 
 func TestPCRE2Conformance(t *testing.T) {
+	requireNative(t, true)
 	b, e := os.ReadFile("tests/testdata/pcre2.json")
 	if e != nil {
 		t.Fatal(e)

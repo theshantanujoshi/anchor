@@ -22,6 +22,9 @@ import (
 	"regex/parser"
 )
 
+var version = "dev"
+var commit = "unknown"
+
 func main() {
 	if len(os.Args) < 2 {
 		printUsage()
@@ -29,6 +32,10 @@ func main() {
 	}
 
 	command := os.Args[1]
+	if command == "version" {
+		fmt.Printf("Anchor %s (%s)\n", version, commit)
+		return
+	}
 
 	if command == "help" || command == "-h" || command == "--help" {
 		printUsage()

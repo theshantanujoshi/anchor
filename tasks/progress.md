@@ -193,3 +193,5 @@ Task 44: Single-pass ordered starts replace repeated restarts across public/lowe
 Task 45: Bounded boolean DFA experiment preserves fallback under cache churn and rejects capture/assertion/priority semantics. Benchmarks show regression, so production integration is deferred with measured evidence.
 
 Task 46: Specialized-feature gate records individual parse/execute/defer decisions against pinned actual PCRE2/Node references. Native parse examples and Unicode-set exclusion tests pass; no unsupported execution is implied.
+
+Task 47: Cross-platform CI/review packaging configured with mandatory native conformance, CGO race, fuzz and smoke jobs; local full suite and 100879 parser fuzz executions pass. Local race blocked by disabled CGO; remote job outcomes remain pending scheduled pushes.

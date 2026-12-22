@@ -34,13 +34,13 @@ func (p *Pattern) nativeSearch(ctx context.Context, input string, offset int, fu
 		}
 		a, b := pair[0], pair[1]
 		if a < 0 && b < 0 {
-			m.Captures = append(m.Captures, Capture{-1, -1})
+			m.Captures = append(m.Captures, Capture{Start: -1, End: -1})
 			continue
 		}
 		if a < 0 || b < a || b >= len(mapping) || mapping[a] < 0 || mapping[b] < 0 {
 			return nil, &ExecutionError{Code: "unrepresentable_utf16_match"}
 		}
-		m.Captures = append(m.Captures, Capture{mapping[a], mapping[b]})
+		m.Captures = append(m.Captures, Capture{Start: mapping[a], End: mapping[b]})
 	}
 	if len(m.Captures) == 0 {
 		return nil, &ExecutionError{Code: "native_protocol"}

@@ -9,6 +9,7 @@ import (
 )
 
 func TestECMAScriptConformance(t *testing.T) {
+	requireNative(t, false)
 	data, e := os.ReadFile("tests/testdata/ecmascript.json")
 	if e != nil {
 		t.Fatal(e)

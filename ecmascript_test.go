@@ -8,6 +8,7 @@ import (
 )
 
 func TestECMAScriptUTF16(t *testing.T) {
+	requireNative(t, false)
 	for _, tc := range []struct {
 		p, f, s    string
 		start, end int
@@ -56,6 +57,7 @@ func TestECMAScriptUTF16(t *testing.T) {
 }
 
 func TestECMAScriptGrammar(t *testing.T) {
+	requireNative(t, false)
 	for _, tc := range []struct {
 		p, f  string
 		count int

@@ -7,6 +7,7 @@ import (
 )
 
 func TestPCRE2Grammar(t *testing.T) {
+	requireNative(t, true)
 	for _, s := range []string{`(?P<x>a)\k<x>`, `(?>a|ab)c`, `a++`, `(?<=a)b`, `(?x)a # comment`, `(?R)`, `(?|(a)|(b))`, `(a)?(?(1)b|c)`, `\X`} {
 		n, e := Parse(s, Options{Dialect: PCRE2})
 		if e != nil {
