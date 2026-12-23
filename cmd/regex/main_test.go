@@ -22,6 +22,8 @@ func TestCLIProcess(t *testing.T) {
 		want string
 		fail bool
 	}{
+		{[]string{"parse", "--error-format", "json", "--dialect", "project-v1", "é("}, `"span":`, true},
+		{[]string{"search", "--error-format", "json", "--dialect", "project-v1", "--engine", "invalid", "a", "a"}, `"code":"invalid_engine"`, true},
 		{[]string{"parse", "--json", "--dialect", "project-v1", "(?<x>a{2,3})"}, `anchor.ast/v1`, false},
 		{[]string{"explain", "--dialect", "project-v1", "(a)\\1"}, `Backreference`, false},
 		{[]string{"lint", "--dialect", "project-v1", "--fail-on", "warning", "(a+)+"}, `nested_repetition`, true},

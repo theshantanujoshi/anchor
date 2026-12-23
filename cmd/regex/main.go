@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"time"
 
@@ -26,6 +27,16 @@ var version = "dev"
 var commit = "unknown"
 
 func main() {
+	for i, arg := range os.Args[1:] {
+		if arg == "--error-format=json" {
+			errorFormat = "json"
+		}
+		if arg == "--error-format" && i+2 < len(os.Args) {
+			errorFormat = os.Args[i+2]
+		}
+	}
+	defer recoverCommand()
+
 	if len(os.Args) < 2 {
 		printUsage()
 		os.Exit(1)
@@ -42,7 +53,9 @@ func main() {
 		return
 	}
 
-	flags := flag.NewFlagSet(command, flag.ExitOnError)
+	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.StringVar(&errorFormat, "error-format", errorFormat, "text or json diagnostics")
 	jsonOutput := flags.Bool("json", false, "structured output")
 	failOn := flags.String("fail-on", "error", "lint exit threshold: error or warning")
 	maxMatches := flags.Int("max-matches", 1000, "maximum emitted matches")
@@ -55,7 +68,12 @@ func main() {
 	engineMode := flags.String("engine", "auto", "auto, nfa, or advanced")
 	policy := flags.String("policy", "leftmost-longest", "leftmost-longest or leftmost-first")
 	timeout := flags.Duration("timeout", 100*time.Millisecond, "approximate advanced execution timeout")
-	flags.Parse(os.Args[2:])
+	if e := flags.Parse(os.Args[2:]); e != nil {
+		panic(commandFailure{e, 2})
+	}
+	if errorFormat != "text" && errorFormat != "json" {
+		fatal(fmt.Errorf("invalid_error_format"))
+	}
 	args := flags.Args()
 	if len(args) < 1 {
 		printUsage()
@@ -63,8 +81,7 @@ func main() {
 	}
 	options := parser.Options{Dialect: parser.Dialect(*dialect), Flags: *dialectFlags}
 	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript && options.Dialect != parser.PCRE2 {
-		fmt.Fprintln(os.Stderr, "unsupported_profile:", *dialect)
-		os.Exit(1)
+		fatal(&regex.Diagnostic{Code: "unsupported_profile", Message: *dialect})
 	}
 	pattern := args[0]
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
@@ -149,14 +166,12 @@ func main() {
 	case "inspect":
 		report, err := analysis.Analyze(pattern, options)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			fatal(err)
 		}
 		encoder := json.NewEncoder(os.Stdout)
 		encoder.SetIndent("", "  ")
 		if err := encoder.Encode(report); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			fatal(err)
 		}
 	case "tokens":
 		runTokens(pattern, options)
@@ -212,8 +227,7 @@ func runTokens(pattern string, options parser.Options) {
 		token := l.NextToken()
 
 		if token.Type == lexer.TokenInvalid {
-			fmt.Fprintln(os.Stderr, token.Error)
-			os.Exit(1)
+			fatal(&regex.Diagnostic{Code: "invalid_syntax", Start: token.Start, End: token.End, Message: token.Error})
 		}
 		fmt.Println(token)
 
@@ -227,8 +241,7 @@ func runParse(pattern string, options parser.Options) {
 	node, err := parser.Parse(pattern, options)
 
 	if err != nil {
-		fmt.Printf("Parse error: %v\n", err)
-		os.Exit(1)
+		fatal(err)
 	}
 
 	fmt.Print(ast.Print(node))
@@ -238,8 +251,7 @@ func runMatch(pattern, input string, options regex.CompileOptions) {
 	compiled := compilePattern(pattern, options)
 	ok, err := compiled.Match(input)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fatal(err)
 	}
 	if ok {
 		fmt.Println("match")
@@ -252,8 +264,7 @@ func runSearch(pattern, input string, options regex.CompileOptions) {
 	compiled := compilePattern(pattern, options)
 	match, err := compiled.Search(input)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fatal(err)
 	}
 	if match != nil {
 		fmt.Printf("found: %q\n", input[match.Start:match.End])
@@ -265,8 +276,7 @@ func runSearch(pattern, input string, options regex.CompileOptions) {
 func compilePattern(pattern string, options regex.CompileOptions) *regex.Pattern {
 	compiled, err := regex.Compile(pattern, options)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fatal(err)
 	}
 	return compiled
 }
@@ -292,4 +302,4 @@ func printUsage() {
 	fmt.Println(`  escaped metacharacters: \* \. etc.`)
 }
 
-func fatal(e error) { fmt.Fprintln(os.Stderr, e); os.Exit(1) }
+func fatal(e error) { panic(commandFailure{e, 1}) }
