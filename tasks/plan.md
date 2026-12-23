@@ -232,3 +232,34 @@ in the backend decision. DFA stays experimental after measured regression.
 The authoritative supported matrix is docs/compatibility.md; unchecked
 checkpoints describe remaining certification/review gates rather than hidden
 feature claims. Scheduled daily batches begin 2026-12-16 at 09:00 Asia/Kolkata.
+
+
+## Follow-on roadmap: Tasks 49-72
+
+Proposed on 20 December 2026 in response to the request for additional
+functionalities. See [the follow-on roadmap](../docs/roadmap-next.md) for priorities,
+architecture, milestone dependencies and risks. Detailed executable acceptance
+criteria are appended in todo.md; no implementation starts in this revision.
+Existing certification checkpoints and historical records are retained.
+
+| Milestone | Tasks | Scope |
+|---|---|---|
+| M9 | 49-51 | Reliability audit, diagnostics, canonical module rehearsal |
+| M10 | 52-54 | Real PCRE2 execution adapter and cross-platform certification |
+| M11 | 55-57 | Dedicated UTF-16 state, Unicode sets, bounded native workers |
+| M12 | 58-60 | Insensitive references, bounded capture history, specialized gates |
+| M13 | 61-63 | Lossless syntax, bounded traces, language server |
+| M14 | 64-66 | Streaming feasibility, file/batch CLI, replacement adapters |
+| M15 | 67-69 | Bounded compile cache, proven optimizations, performance gates |
+| M16 | 70-72 | Local playground, installation channels, stable release audit |
+
+Each task is a small or medium proposed slice (at most five initial files).
+If implementation requires broader shared-contract changes, split the task
+before coding. Native integration/streaming/specialized tasks have explicit
+proceed/defer gates. A defer outcome leaves dependent functionality blocked,
+not implemented. Recommended first batch: Tasks 49-51.
+
+This extends the same project plan; it does not overwrite incomplete review or
+certification work. Existing scheduled pushes remain pinned to their original
+SHAs. New roadmap files are local planning changes and are not added to those
+batches, dated commits, or release/publication actions.

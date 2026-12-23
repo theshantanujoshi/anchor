@@ -1175,3 +1175,585 @@ Status: implemented to the preview support matrix; research gates have explicit 
 
 
 
+
+
+# Follow-on implementation tasks (49-72)
+
+Proposed work only. Priorities, release slices, and explicit feasibility gates:
+[follow-on roadmap](../docs/roadmap-next.md). Existing incomplete certification
+checkpoints above remain open. All verification commands below are planned
+checks, not assertions that the proposed functionality exists or has passed.
+Use tests/build/vet at each checkpoint, with optional-runtime/race jobs required
+for the corresponding support claims. Human review of this roadmap precedes
+implementation. No changes to existing commit dates or push automation.
+
+## Task 49: Audit preview correctness and resource limits
+
+**Description:** Reconcile existing implementation claims with executable evidence before extending the engines.
+
+**Acceptance criteria:**
+- [ ] Every current support-matrix claim links to a passing focused test or an explicitly open certification gate.
+- [ ] Add regressions for adversarial compilation, capture-state growth, iteration/output bounds, and cancellation behavior.
+- [ ] Record actual platform/race/native-runtime job results; unavailable jobs remain pending rather than assumed passing.
+
+**Verification:** go test ./... -timeout 120s; go vet ./...; go build ./...; run configured platform/race jobs. Manual check: Reproduce a limit failure and compare analysis with Compile.
+
+**Dependencies:** Existing preview.
+
+**Files likely touched:**
+- `tests/preview_audit_test.go`
+- `analysis/analysis_test.go`
+- `docs/compatibility.md`
+- `tasks/progress.md`
+
+**Estimated scope:** Medium: 4 proposed files; split further before broader implementation.
+
+## Task 50: Unify diagnostics across APIs and CLI
+
+**Description:** Provide one usable error vocabulary with accurate source provenance and machine-readable command failures.
+
+**Acceptance criteria:**
+- [ ] CLI errors expose code, message and byte span in an explicit JSON mode with consistent exit statuses.
+- [ ] Unknown locations are null; syntax/runtime/cancellation/unsupported outcomes remain distinct and sensitive input is not echoed.
+- [ ] Native diagnostics preserve validated source offsets where available, and existing errors.As/context behavior stays compatible.
+
+**Verification:** go test ./... -run 'Diagnostic|CLI|Context'; go build ./.... Manual check: Compare malformed Unicode patterns through API and CLI.
+
+**Dependencies:** 49.
+
+**Files likely touched:**
+- `diagnostic.go`
+- `cmd/regex/diagnostics.go`
+- `cmd/regex/main.go`
+- `cmd/regex/main_test.go`
+- `docs/reference/cli.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 51: Rehearse canonical module and version migration
+
+**Description:** Make the library importable under a real module path without prematurely publishing a stable version.
+
+**Acceptance criteria:**
+- [ ] Propose github.com/theshantanujoshi/anchor with a reviewed import migration and explicit supported Go versions.
+- [ ] A clean external example imports the migrated preview module; CLI reports version/revision and compatibility notes.
+- [ ] Existing profiles/schema/error behavior remain tested; tags, package publication and scheduled SHA history are not rewritten.
+
+**Verification:** go test ./...; go vet ./...; go build ./...; clean external-module smoke. Manual check: Build an example from a clean temporary module.
+
+**Dependencies:** 50.
+
+**Files likely touched:**
+- `go.mod`
+- `scripts/migrate-module.ps1`
+- `tests/install_smoke_test.go`
+- `docs/releases.md`
+- `docs/api.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M9: Tasks 49-51
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 52: Prove a PCRE2 adapter with native span vectors
+
+**Description:** Evaluate an execution adapter that actually meets the deferred PCRE2 result and memory contract.
+
+**Acceptance criteria:**
+- [ ] Record pinned version/license/platforms and native helper versus binding versus controlled WASM-host tradeoffs.
+- [ ] Demonstrate ovector captures including assertions/unmatched groups and enforceable match/depth/heap/cancellation limits.
+- [ ] Produce an evidence-backed proceed/defer decision; absent span vectors or memory controls block Tasks 53-54.
+
+**Verification:** go test ./internal/experiments -run PCRE2Adapter -v; go build ./.... Manual check: Force each budget and inspect repeated identical-substring capture offsets.
+
+**Dependencies:** 49.
+
+**Files likely touched:**
+- `internal/experiments/pcre2_adapter_test.go`
+- `internal/experiments/pcre2_helper.c`
+- `docs/decisions/pcre2-backend.md`
+- `tests/testdata/pcre2_limits.json`
+
+**Estimated scope:** Medium: 4 proposed files; split further before broader implementation.
+
+## Task 53: Execute the certified PCRE2 subset
+
+**Description:** Integrate the approved adapter behind whole-pattern routing while retaining explicit platform/runtime requirements.
+
+**Acceptance criteria:**
+- [ ] Search/full matching return actual native capture spans with validated UTF-8 byte boundaries and correct numeric/named slots.
+- [ ] Enforced budgets, cleanup, reuse and cancellation work without silent fallback; unavailable executors report structured errors.
+- [ ] Analysis and CLI distinguish executable PCRE2 from native parse-only support per platform and requested options.
+
+**Verification:** go test ./... -run 'PCRE2|Limit|Context'; go build ./.... Manual check: Search a Unicode named capture and force a depth-limit error.
+
+**Dependencies:** 52 proceed decision.
+
+**Files likely touched:**
+- `internal/engine/pcre2.go`
+- `internal/engine/pcre2_test.go`
+- `compile.go`
+- `native.go`
+- `docs/dialects/pcre2.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 54: Certify PCRE2 execution across platforms
+
+**Description:** Use an independent pinned PCRE2 oracle to certify results rather than validating an adapter against itself.
+
+**Acceptance criteria:**
+- [ ] Corpus covers full/search ordering, captures, UTF/UCP, newline/options and all enforced error/limit outcomes.
+- [ ] Windows/Linux/macOS executor matrix runs the real adapter; optional jobs fail explicitly when certification dependencies are missing.
+- [ ] Conformance differences block the corresponding claim and remain documented; parse-only installations remain supported.
+
+**Verification:** go test ./... -run PCRE2Execution; native oracle regeneration comparison; go build ./.... Manual check: Reproduce an assertion capture and budget failure with the independent oracle.
+
+**Dependencies:** 53.
+
+**Files likely touched:**
+- `tests/pcre2_execution_test.go`
+- `tests/oracles/pcre2_native.c`
+- `tests/testdata/pcre2_execution.json`
+- `.github/workflows/pcre2.yml`
+- `docs/dialects/pcre2.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M10: Tasks 52-54
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 55: Expose explicit ECMAScript UTF-16 state
+
+**Description:** Provide a dedicated model for JavaScript inputs and indices that cannot be represented by current Go byte-span APIs.
+
+**Acceptance criteria:**
+- [ ] A separate API represents UTF-16 code units, lone surrogates, interior-pair indices, captures and lastIndex without lossy conversion.
+- [ ] g/y state and zero-width progress match the pinned runtime; ordinary Go-string methods retain explicit representation errors.
+- [ ] Conversion and state-transition tests cover BMP/supplementary/lone-surrogate inputs and reuse isolation.
+
+**Verification:** go test ./... -run 'UTF16|ECMAScriptState'; go build ./.... Manual check: Match non-u dot inside a supplementary pair through the dedicated API.
+
+**Dependencies:** 49.
+
+**Files likely touched:**
+- `internal/textindex/utf16.go`
+- `ecmascript_state.go`
+- `ecmascript_state_test.go`
+- `internal/native/worker.cjs`
+- `docs/dialects/ecmascript.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 56: Certify an ECMAScript Unicode-set subset
+
+**Description:** Add v-mode set and string-property support only against a pinned runtime and explicit Unicode-data version.
+
+**Acceptance criteria:**
+- [ ] Flags/grammar distinguish u/v, set intersection/subtraction and finite string properties with structured unsupported cases.
+- [ ] Native metadata and UTF-16 results retain edition/flags and do not flatten string-valued sets into scalar classes.
+- [ ] Pinned independent fixtures cover acceptance, captures and iteration; supported rows are documented individually.
+
+**Verification:** go test ./... -run ECMAScriptSets; regenerate/compare pinned fixtures; go build ./.... Manual check: Compare a set intersection with an emoji string property.
+
+**Dependencies:** 55.
+
+**Files likely touched:**
+- `parser/ecmascript.go`
+- `internal/native/worker.cjs`
+- `tests/oracles/ecmascript_sets.cjs`
+- `ecmascript_sets_test.go`
+- `docs/dialects/ecmascript.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 57: Reuse bounded native runtime workers
+
+**Description:** Reduce process startup cost without weakening process isolation or cancellation behavior.
+
+**Acceptance criteria:**
+- [ ] Bounded worker count, queue length, request size/output, lifetime and compile cache are configurable with conservative defaults.
+- [ ] Timeout/cancel kills or recycles the affected worker; state, lastIndex and request IDs cannot leak between callers.
+- [ ] Stress/restart/concurrency tests pass and cold/warm benchmarks justify enabling reuse; one-shot execution remains a fallback.
+
+**Verification:** go test -race ./internal/native; go test ./internal/native -bench Pool -benchmem; go build ./.... Manual check: Cancel one request while another caller waits and confirm worker recovery.
+
+**Dependencies:** 55; 56 if v is enabled.
+
+**Files likely touched:**
+- `internal/native/pool.go`
+- `internal/native/pool_test.go`
+- `internal/native/node.go`
+- `internal/native/pool_bench_test.go`
+- `docs/execution.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M11: Tasks 55-57
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 58: Support profile-correct insensitive backreferences
+
+**Description:** Close the current project i-reference gap without inheriting an incompatible backend fold.
+
+**Acceptance criteria:**
+- [ ] Choose an executor/comparator capable of exact ASCII or explicitly selected simple-Unicode reference folding.
+- [ ] Unmatched/empty/repeated/assertion captures, negative classes and scoped flag changes follow the profile contract.
+- [ ] Kelvin sign, long s, supplementary folds and excluded full folds have oracle/contract tests; unsupported combinations still reject explicitly.
+
+**Verification:** go test ./... -run 'ReferenceFold|Backreference'; go build ./.... Manual check: Compare ASCII i references with Kelvin sign and explicit Unicode folding.
+
+**Dependencies:** 50; executor feasibility decision.
+
+**Files likely touched:**
+- `internal/experiments/reference_fold_test.go`
+- `internal/engine/references.go`
+- `parser/references.go`
+- `reference_fold_test.go`
+- `docs/semantics.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 59: Add bounded capture history
+
+**Description:** Expose repeated capture events through a separate opt-in result model where the backend can prove correct rollback.
+
+**Acceptance criteria:**
+- [ ] History specifies order, lookbehind direction, unmatched slots and rollback independently from final captures.
+- [ ] Event/byte/depth limits terminate collection with typed errors; default matching allocates no history.
+- [ ] Each eligible backend is certified or explicitly rejected; reuse/concurrent searches cannot share history state.
+
+**Verification:** go test -race ./... -run CaptureHistory; go build ./.... Manual check: Inspect repeated captures then exhaust a small history-event budget.
+
+**Dependencies:** 58; backend history feasibility.
+
+**Files likely touched:**
+- `capture_history.go`
+- `capture_history_test.go`
+- `internal/engine/history.go`
+- `analysis/analysis.go`
+- `docs/semantics.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 60: Reopen selected specialized syntax gates
+
+**Description:** Assess conditionals, subroutines/recursion, branch reset, duplicate names, control verbs/reset-start, graphemes and variable lookbehind individually.
+
+**Acceptance criteria:**
+- [ ] Each candidate has actual reference behavior, parse/execute status, result-model impact and resource bounds recorded.
+- [ ] Choose implement/defer/reject individually; no deferred row becomes executable merely because PCRE2 validates it.
+- [ ] Every accepted candidate receives its own small follow-up task before implementation and cannot close a release gate without conformance.
+
+**Verification:** go test ./internal/experiments -run SpecializedExecution; review every pinned reference row; go build ./.... Manual check: Compare a reset-start result and recursive-depth failure with PCRE2.
+
+**Dependencies:** 54; 59 when capture semantics depend on history.
+
+**Files likely touched:**
+- `docs/specialized-features.md`
+- `internal/experiments/specialized_execution_test.go`
+- `tests/testdata/specialized_execution.json`
+- `tasks/todo.md`
+
+**Estimated scope:** Medium: 4 proposed files; split further before broader implementation.
+
+## Checkpoint M12: Tasks 58-60
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 61: Preserve a lossless syntax tree
+
+**Description:** Add original source structure alongside the semantic AST for editing, explanations and precise external-profile tooling.
+
+**Acceptance criteria:**
+- [ ] Lossless nodes retain tokens, escapes, delimiters, flags, comments/trivia and byte provenance; round trips preserve source exactly.
+- [ ] Incremental reparsing invalidates only safe regions and recovers useful incomplete-pattern diagnostics without promising execution.
+- [ ] Native-profile unsupported decomposition is explicit; new serialized shape is versioned separately from anchor.ast/v1.
+
+**Verification:** go test ./syntax ./parser -run 'Lossless|Incremental|Recovery'; go build ./.... Manual check: Edit an incomplete scoped group and round-trip escaped classes unchanged.
+
+**Dependencies:** 50.
+
+**Files likely touched:**
+- `syntax/tree.go`
+- `syntax/parse.go`
+- `syntax/tree_test.go`
+- `parser/document.go`
+- `docs/ast-schema.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 62: Explain bounded execution traces
+
+**Description:** Show how the selected engine reaches a match using observable trace events rather than fabricated backend steps.
+
+**Acceptance criteria:**
+- [ ] NFA events expose active states, input positions, priorities and capture changes under a bounded opt-in trace API.
+- [ ] Trace event/byte/work limits stop collection; unsupported native internal tracing is clearly reported.
+- [ ] Deterministic text/JSON traces integrate with CLI explain and preserve byte/rune/index labeling.
+
+**Verification:** go test ./... -run Trace; go build ./.... Manual check: Trace a|ab under both policies and show the selected capture path.
+
+**Dependencies:** 61.
+
+**Files likely touched:**
+- `trace.go`
+- `trace_test.go`
+- `matcher/trace.go`
+- `cmd/regex/trace.go`
+- `docs/explanations.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 63: Offer a language-server workflow
+
+**Description:** Use syntax/analysis features for a local editor integration with diagnostics, hover, completion and safe code actions.
+
+**Acceptance criteria:**
+- [ ] LSP document versions/cancellation handle incomplete patterns, dialect selection, diagnostics and hover without remote services.
+- [ ] Completions and explicit-preview edits use correct source spans; no automatic semantic rewrite occurs.
+- [ ] Protocol transcript tests cover Unicode position conversion, stale results and a minimal editor setup guide.
+
+**Verification:** go test ./internal/lsp ./cmd/anchor-lsp; go build ./.... Manual check: Edit a multibyte pattern and verify hover/diagnostic ranges in an editor.
+
+**Dependencies:** 61; 62 for trace integration.
+
+**Files likely touched:**
+- `cmd/anchor-lsp/main.go`
+- `internal/lsp/server.go`
+- `internal/lsp/server_test.go`
+- `internal/lsp/textindex.go`
+- `docs/editor.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M13: Tasks 61-63
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 64: Prove a streaming matching subset
+
+**Description:** Determine when a reader-based matcher can produce correct results without retaining an entire unbounded input.
+
+**Acceptance criteria:**
+- [ ] Eligibility addresses UTF-8 chunk splits, anchors, longest/first decisions, captures and end-of-input assertions explicitly.
+- [ ] Prototype has buffer/work/capture-output budgets and cancellation; unsupported backreferences/lookbehind/unbounded retention reject explicitly.
+- [ ] Chunk-partition oracle tests and measurements produce a proceed/defer decision; no universal streaming claim is made.
+
+**Verification:** go test ./internal/experiments -run Stream; go test ./internal/experiments -bench Stream -benchmem; go build ./.... Manual check: Split a UTF-8 scalar and a candidate match across several reader chunks.
+
+**Dependencies:** 49.
+
+**Files likely touched:**
+- `internal/experiments/stream.go`
+- `internal/experiments/stream_test.go`
+- `internal/experiments/stream_bench_test.go`
+- `docs/decisions/streaming.md`
+
+**Estimated scope:** Medium: 4 proposed files; split further before broader implementation.
+
+## Task 65: Process files and batches through the CLI
+
+**Description:** Add bounded stdin/file/batch workflows with useful locations and explicit per-record matching behavior.
+
+**Acceptance criteria:**
+- [ ] CLI supports stdin and named files, text/JSONL results, byte offsets and clearly defined line/column units.
+- [ ] Concurrency, file size, result count, output bytes and cancellation are bounded; traversal/symlink and error-exit policies are explicit.
+- [ ] Streaming is enabled only if Task64 proves eligibility; otherwise bounded per-record/per-file processing is the documented fallback.
+
+**Verification:** go test ./... -run 'FileBatch|JSONL|Stdin'; go build ./.... Manual check: Process two files including CRLF/multibyte text and one unreadable input.
+
+**Dependencies:** 50; 64 decision.
+
+**Files likely touched:**
+- `cmd/regex/files.go`
+- `cmd/regex/files_test.go`
+- `batch.go`
+- `batch_test.go`
+- `docs/reference/cli.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 66: Add selected replacement dialect adapters
+
+**Description:** Expand replacement interoperability while keeping pattern syntax and template syntax separate.
+
+**Acceptance criteria:**
+- [ ] Go expansion and ECMAScript replacement adapters specify numeric/name ambiguity, unmatched groups, prefix/suffix tokens and escaping.
+- [ ] Existing braced/literal contracts stay unchanged; callback and output budgets remain effective.
+- [ ] Independent Go/Node fixtures certify only implemented template forms; unsupported PCRE2 replacement syntax stays explicit.
+
+**Verification:** go test ./... -run ReplacementDialect; compare independent fixtures; go build ./.... Manual check: Compare a literal dollar and unmatched named capture in both template dialects.
+
+**Dependencies:** 55; 65.
+
+**Files likely touched:**
+- `replacement/dialect.go`
+- `replacement/dialect_test.go`
+- `replace.go`
+- `tests/oracles/replacement.cjs`
+- `docs/replacement.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M14: Tasks 64-66
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 67: Cache compiled patterns within explicit budgets
+
+**Description:** Improve repeated requests without creating shared mutable matching state or an unbounded global cache.
+
+**Acceptance criteria:**
+- [ ] Opt-in cache keys include profile/version/flags/policy/engine/limits and all semantic options.
+- [ ] Entry/byte/lifetime limits, eviction and concurrent compile deduplication are enforced; failures/oversized patterns cannot poison other requests.
+- [ ] Concurrency tests and hit/miss/churn benchmarks demonstrate reuse without state leakage or hidden default global retention.
+
+**Verification:** go test -race ./... -run CompileCache; go test . -bench CompileCache -benchmem; go build ./.... Manual check: Force cache eviction and compare captures before/after recompilation.
+
+**Dependencies:** 49.
+
+**Files likely touched:**
+- `cache.go`
+- `cache_test.go`
+- `cache_bench_test.go`
+- `docs/execution.md`
+
+**Estimated scope:** Medium: 4 proposed files; split further before broader implementation.
+
+## Task 68: Optimize a proven regular AST subset
+
+**Description:** Apply measured literal-prefix and semantic-preserving AST improvements before revisiting speculative acceleration.
+
+**Acceptance criteria:**
+- [ ] Optimization eligibility preserves ordered alternatives, captures, flags, assertions and diagnostic provenance.
+- [ ] Optimized/unoptimized differential tests cover full/search/iteration and adversarial/Unicode inputs; unsupported transforms stay off.
+- [ ] Compile cost, memory and representative throughput benchmarks justify each transform independently; regressions disable it.
+
+**Verification:** go test ./... -run Optimization; go test ./internal/optimize -bench . -benchmem; go build ./.... Manual check: Compare ambiguous alternatives and capture spans with optimization toggled.
+
+**Dependencies:** 67.
+
+**Files likely touched:**
+- `internal/optimize/regular.go`
+- `internal/optimize/regular_test.go`
+- `internal/optimize/regular_bench_test.go`
+- `compile.go`
+- `docs/search-performance.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 69: Maintain reproducible performance regression gates
+
+**Description:** Measure actual workloads and allocation budgets across supported executors without flaky wall-time-only CI assertions.
+
+**Acceptance criteria:**
+- [ ] Pinned workload suite covers compile, successful/failed search, Unicode, captures, extraction and native startup/reuse.
+- [ ] Record hardware/toolchain/runtime parameters and compare repeated samples; deterministic allocation/state regressions have explicit thresholds.
+- [ ] Reconsider DFA/SIMD only through a new experiment if a measured bottleneck justifies it; preserve deterministic semantic fallback.
+
+**Verification:** go test ./benchmarks -run '^$' -bench . -benchmem -count 5; go build ./.... Manual check: Reproduce long unsuccessful search and native cold/warm results.
+
+**Dependencies:** 57; 68.
+
+**Files likely touched:**
+- `benchmarks/workloads_test.go`
+- `benchmarks/testdata/workloads.json`
+- `scripts/bench.ps1`
+- `.github/workflows/bench.yml`
+- `docs/search-performance.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M15: Tasks 67-69
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+## Task 70: Build a local interactive regex playground
+
+**Description:** Offer an accessible visual frontend over the proven parser/inspection/matching APIs.
+
+**Acceptance criteria:**
+- [ ] Pattern/input/profile/policy controls show matches, captures, diagnostics, source-aware explanations and eligible traces.
+- [ ] The initial local/browser-safe execution model has cancellation and output limits; advanced remote execution is absent unless separately designed.
+- [ ] Keyboard/screen-reader behavior, Unicode selection and end-to-end error/limit cases pass; no hosting deployment is implied.
+
+**Verification:** frontend build and end-to-end/accessibility checks; Go bridge tests; go build ./.... Manual check: Inspect a named Unicode capture and cancel an expensive eligible request.
+
+**Dependencies:** 61; 62; 63.
+
+**Files likely touched:**
+- `playground/package.json`
+- `playground/src/App.tsx`
+- `playground/src/engine.ts`
+- `playground/tests/workflows.spec.ts`
+- `docs/playground.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 71: Package supported installation channels
+
+**Description:** Make the chosen module/CLI/editor/runtime combinations installable and verifiable from a clean environment.
+
+**Acceptance criteria:**
+- [ ] Choose artifact/install channels for supported OS/architectures with complete licenses, checksums and runtime requirements.
+- [ ] Clean-install/version/capability smoke tests cover module import, CLI, optional PCRE2/Node and editor packaging.
+- [ ] Document upgrades/uninstall and offline operation; publication/signing credentials are external release steps after review.
+
+**Verification:** cross-platform package/install smoke matrix; go test ./...; go build ./.... Manual check: Install the artifact in a clean environment with and without optional runtimes.
+
+**Dependencies:** 51; 54; 57; 63 for editor packages.
+
+**Files likely touched:**
+- `scripts/release.ps1`
+- `.github/workflows/release.yml`
+- `tests/install_smoke_test.go`
+- `docs/releases.md`
+- `THIRD_PARTY_LICENSES.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Task 72: Review a stable release against proven support
+
+**Description:** Decide stable API and release readiness from the actual supported product rather than the number of checked roadmap tasks.
+
+**Acceptance criteria:**
+- [ ] Public API/schema/error/profile/offset/concurrency contracts and migration policy link to passing local/remote evidence.
+- [ ] All claimed runtime/platform combinations have real CI/oracle/install results; blocked or deferred features remain visible.
+- [ ] Versioned release notes, runnable examples and publication artifacts are reviewed; the release action is explicit and never inferred from roadmap approval.
+
+**Verification:** go test ./...; go test -race ./...; go vet ./...; go build ./...; full documented CI/install/oracle matrix. Manual check: Follow the documentation from clean installation through matching and extraction.
+
+**Dependencies:** 54; 57; 60 decision; 63; 66; 69; 70; 71.
+
+**Files likely touched:**
+- `docs/api.md`
+- `docs/compatibility.md`
+- `docs/releases.md`
+- `examples_test.go`
+- `tasks/progress.md`
+
+**Estimated scope:** Medium: 5 proposed files; split further before broader implementation.
+
+## Checkpoint M16: Tasks 70-72
+
+- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
