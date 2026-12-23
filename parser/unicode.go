@@ -47,6 +47,15 @@ func expandedClass(raw string) ([]ast.CharRange, error) {
 	if re.Op == syntax.OpLiteral {
 		return []ast.CharRange{{Lo: re.Rune[0], Hi: re.Rune[0]}}, nil
 	}
+	if re.Op == syntax.OpAnyChar {
+		return []ast.CharRange{{Lo: 0, Hi: unicode.MaxRune}}, nil
+	}
+	if re.Op == syntax.OpAnyCharNotNL {
+		return []ast.CharRange{{Lo: 0, Hi: '\n' - 1}, {Lo: '\n' + 1, Hi: unicode.MaxRune}}, nil
+	}
+	if re.Op == syntax.OpNoMatch {
+		return []ast.CharRange{}, nil
+	}
 	if re.Op != syntax.OpCharClass {
 		return nil, fmt.Errorf("unsupported class")
 	}
