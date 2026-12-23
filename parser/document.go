@@ -1,6 +1,6 @@
 package parser
 
-import "regex/ast"
+import "github.com/theshantanujoshi/anchor/ast"
 
 func ParseDocument(pattern string, options Options) (ast.Document, error) {
 	spans := map[ast.Node]ast.Span{}

@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
-	"regex"
+	"github.com/theshantanujoshi/anchor"
 )
 
 func main() {

@@ -2,9 +2,9 @@
 package regex
 
 import (
-	"regex/analysis"
-	"regex/ast"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/analysis"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/parser"
 )
 
 type Options = parser.Options

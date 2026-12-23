@@ -2,7 +2,7 @@ package matcher
 
 import (
 	"context"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/nfa"
 )
 
 type captureThread struct {

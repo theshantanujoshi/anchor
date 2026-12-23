@@ -3,10 +3,10 @@ package regex_test
 import (
 	"context"
 	"fmt"
-	"regex"
-	"regex/compat"
-	"regex/explain"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor"
+	"github.com/theshantanujoshi/anchor/compat"
+	"github.com/theshantanujoshi/anchor/explain"
+	"github.com/theshantanujoshi/anchor/parser"
 )
 
 func Example_workflows() {

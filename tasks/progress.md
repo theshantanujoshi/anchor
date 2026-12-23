@@ -217,3 +217,8 @@ and unrepresentable UTF-16 matches are explicit exclusions. Stable publication,
 remote race/platform CI outcomes, and canonical module migration are not claimed.
 No existing published commit is rewritten. Pending local commits will be dated
 and scheduled in batches of up to four at 09:00 Asia/Kolkata, starting 2026-12-16.
+
+M9 local verification: universal-class regression was observed failing then fixed;
+full suite passes with canonical imports and an external consumer module smoke.
+Structured CLI/API diagnostics preserve errors.As/Is. Existing remote platform /
+race certification remains pending and is not inferred from local success.

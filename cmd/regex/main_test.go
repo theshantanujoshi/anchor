@@ -11,7 +11,7 @@ func TestCLIProcess(t *testing.T) {
 	if os.Getenv("REGEX_CLI_TEST") == "1" {
 		for i, arg := range os.Args {
 			if arg == "--" {
-				os.Args = append([]string{"regex"}, os.Args[i+1:]...)
+				os.Args = append([]string{"github.com/theshantanujoshi/anchor"}, os.Args[i+1:]...)
 				main()
 				return
 			}

@@ -2,8 +2,8 @@ package compat_test
 
 import (
 	"reflect"
-	"regex"
-	"regex/compat"
+	"github.com/theshantanujoshi/anchor"
+	"github.com/theshantanujoshi/anchor/compat"
 	"testing"
 )
 

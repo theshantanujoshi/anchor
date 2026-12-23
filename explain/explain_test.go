@@ -3,7 +3,7 @@ package explain
 import (
 	"bytes"
 	"encoding/json"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/parser"
 	"strings"
 	"testing"
 )

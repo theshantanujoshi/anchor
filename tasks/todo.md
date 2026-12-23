@@ -1192,9 +1192,9 @@ implementation. No changes to existing commit dates or push automation.
 **Description:** Reconcile existing implementation claims with executable evidence before extending the engines.
 
 **Acceptance criteria:**
-- [ ] Every current support-matrix claim links to a passing focused test or an explicitly open certification gate.
-- [ ] Add regressions for adversarial compilation, capture-state growth, iteration/output bounds, and cancellation behavior.
-- [ ] Record actual platform/race/native-runtime job results; unavailable jobs remain pending rather than assumed passing.
+- [x] Every current support-matrix claim links to a passing focused test or an explicitly open certification gate.
+- [x] Add regressions for adversarial compilation, capture-state growth, iteration/output bounds, and cancellation behavior.
+- [x] Record actual platform/race/native-runtime job results; unavailable jobs remain pending rather than assumed passing.
 
 **Verification:** go test ./... -timeout 120s; go vet ./...; go build ./...; run configured platform/race jobs. Manual check: Reproduce a limit failure and compare analysis with Compile.
 
@@ -1213,9 +1213,9 @@ implementation. No changes to existing commit dates or push automation.
 **Description:** Provide one usable error vocabulary with accurate source provenance and machine-readable command failures.
 
 **Acceptance criteria:**
-- [ ] CLI errors expose code, message and byte span in an explicit JSON mode with consistent exit statuses.
-- [ ] Unknown locations are null; syntax/runtime/cancellation/unsupported outcomes remain distinct and sensitive input is not echoed.
-- [ ] Native diagnostics preserve validated source offsets where available, and existing errors.As/context behavior stays compatible.
+- [x] CLI errors expose code, message and byte span in an explicit JSON mode with consistent exit statuses.
+- [x] Unknown locations are null; syntax/runtime/cancellation/unsupported outcomes remain distinct and sensitive input is not echoed.
+- [x] Native diagnostics preserve validated source offsets where available, and existing errors.As/context behavior stays compatible.
 
 **Verification:** go test ./... -run 'Diagnostic|CLI|Context'; go build ./.... Manual check: Compare malformed Unicode patterns through API and CLI.
 
@@ -1235,9 +1235,9 @@ implementation. No changes to existing commit dates or push automation.
 **Description:** Make the library importable under a real module path without prematurely publishing a stable version.
 
 **Acceptance criteria:**
-- [ ] Propose github.com/theshantanujoshi/anchor with a reviewed import migration and explicit supported Go versions.
-- [ ] A clean external example imports the migrated preview module; CLI reports version/revision and compatibility notes.
-- [ ] Existing profiles/schema/error behavior remain tested; tags, package publication and scheduled SHA history are not rewritten.
+- [x] Propose github.com/theshantanujoshi/anchor with a reviewed import migration and explicit supported Go versions.
+- [x] A clean external example imports the migrated preview module; CLI reports version/revision and compatibility notes.
+- [x] Existing profiles/schema/error behavior remain tested; tags, package publication and scheduled SHA history are not rewritten.
 
 **Verification:** go test ./...; go vet ./...; go build ./...; clean external-module smoke. Manual check: Build an example from a clean temporary module.
 

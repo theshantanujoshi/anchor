@@ -1,6 +1,6 @@
 package regex
 
-import "regex/ast"
+import "github.com/theshantanujoshi/anchor/ast"
 
 func collectNames(node ast.Node) map[string]int {
 	names := map[string]int{}

@@ -1,8 +1,8 @@
 package parser
 
 import (
-	"regex/ast"
-	"regex/lexer"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/lexer"
 	"unicode/utf8"
 )
 

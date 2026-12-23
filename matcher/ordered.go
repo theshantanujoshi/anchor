@@ -1,6 +1,6 @@
 package matcher
 
-import "regex/nfa"
+import "github.com/theshantanujoshi/anchor/nfa"
 
 // SearchFirst returns leftmost-first rune offsets using the shared single-pass executor.
 func SearchFirst(machine *nfa.NFA, input string) (int, int, bool) {

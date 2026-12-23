@@ -1,9 +1,9 @@
 package parser
 
 import (
-	"regex/ast"
-	"regex/matcher"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/matcher"
+	"github.com/theshantanujoshi/anchor/nfa"
 	"testing"
 )
 

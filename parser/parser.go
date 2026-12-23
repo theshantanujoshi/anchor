@@ -7,8 +7,8 @@ import ( // importing fmt, ast and lexer
 	"fmt"
 	"strings"
 
-	"regex/ast"
-	"regex/lexer"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/lexer"
 )
 
 // Parser holds the lexer and the current token during parsing.

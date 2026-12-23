@@ -1,7 +1,8 @@
 # Go API reference
 
-The current module/import path is `regex`. Use examples inside this checkout;
-a canonical GitHub module path and stable versioned API are not published yet.
+The canonical module/import path is `github.com/theshantanujoshi/anchor`.
+The Go package name remains `regex`; callers may alias it as `anchor`.
+A stable versioned release is not published yet.
 
 ## Entry points
 

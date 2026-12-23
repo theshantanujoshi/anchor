@@ -3,7 +3,7 @@ package regex
 import (
 	"bytes"
 	"encoding/json"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/parser"
 	"testing"
 )
 

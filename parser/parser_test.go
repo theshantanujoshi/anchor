@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 )
 
 func TestParserPrimary(t *testing.T) {

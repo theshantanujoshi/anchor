@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"reflect"
-	"regex/internal/textindex"
+	"github.com/theshantanujoshi/anchor/internal/textindex"
 	"testing"
 )
 

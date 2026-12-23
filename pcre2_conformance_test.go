@@ -3,7 +3,7 @@ package regex
 import (
 	"encoding/json"
 	"os"
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 	"testing"
 )
 

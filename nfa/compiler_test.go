@@ -3,7 +3,7 @@ package nfa
 import (
 	"testing"
 
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 )
 
 func TestCompileBasicNodes(t *testing.T) {

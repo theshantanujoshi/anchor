@@ -40,3 +40,7 @@ Success and no-match return 0; errors return 1; flag parsing returns 2. Lint
 warnings fail only with --fail-on warning. Match/search print human-readable
 results; find-all emits captured byte spans. Native grammar validation may need
 optional runtimes even when not matching. See ../compatibility.md for requirements.
+
+Use `--error-format json` to emit structured stderr diagnostics with code,
+message and nullable byte span. Flag syntax errors return 2; operation errors
+return 1. Public DescribeError retains the original error for errors.As/Is.

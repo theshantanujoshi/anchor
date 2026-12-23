@@ -1,9 +1,9 @@
 package matcher_test
 
 import (
-	"regex/matcher"
-	"regex/nfa"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/matcher"
+	"github.com/theshantanujoshi/anchor/nfa"
+	"github.com/theshantanujoshi/anchor/parser"
 	"regexp"
 	"testing"
 )

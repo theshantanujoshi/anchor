@@ -2,7 +2,7 @@ package matcher
 
 import (
 	"context"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/nfa"
 )
 
 // SearchCapturesFrom carries ordered starts in one pass. At a shared state and

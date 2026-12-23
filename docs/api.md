@@ -1,6 +1,6 @@
 # Preview public support contract
 
-This source checkout uses module regex and schema anchor.ast/v1. It is a preview,
+This source checkout uses module github.com/theshantanujoshi/anchor and schema anchor.ast/v1. It is a preview,
 not a published stable v1 library. Changes to exported signatures, error meaning,
 profile semantics, offset units, or AST schema require a versioned migration and
 compatibility tests. Additive report attributes may appear; consumers ignore

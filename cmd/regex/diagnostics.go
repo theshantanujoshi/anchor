@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
-	"regex"
+	"github.com/theshantanujoshi/anchor"
 )
 
 type commandFailure struct {

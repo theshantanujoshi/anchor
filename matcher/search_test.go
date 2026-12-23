@@ -3,8 +3,8 @@ package matcher
 import (
 	"context"
 	"reflect"
-	"regex/nfa"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/nfa"
+	"github.com/theshantanujoshi/anchor/parser"
 	"strings"
 	"testing"
 )

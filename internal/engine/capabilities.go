@@ -1,6 +1,6 @@
 package engine
 
-import "regex/ast"
+import "github.com/theshantanujoshi/anchor/ast"
 
 func nullable(n ast.Node) bool {
 	switch x := n.(type) {

@@ -1,4 +1,4 @@
-module regex
+module github.com/theshantanujoshi/anchor
 
 go 1.26.2
 

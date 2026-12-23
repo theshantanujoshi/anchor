@@ -2,7 +2,7 @@ package regex
 
 import (
 	"context"
-	"regex/matcher"
+	"github.com/theshantanujoshi/anchor/matcher"
 	"unicode/utf8"
 )
 

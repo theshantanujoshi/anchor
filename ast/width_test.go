@@ -1,8 +1,8 @@
 package ast_test
 
 import (
-	"regex/ast"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/parser"
 	"testing"
 )
 

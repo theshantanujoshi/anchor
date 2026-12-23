@@ -2,10 +2,10 @@
 package analysis
 
 import (
-	"regex/ast"
-	"regex/internal/engine"
-	"regex/nfa"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/internal/engine"
+	"github.com/theshantanujoshi/anchor/nfa"
+	"github.com/theshantanujoshi/anchor/parser"
 	"sort"
 )
 

@@ -3,8 +3,8 @@ package regex
 import (
 	"context"
 	"encoding/json"
-	"regex/internal/textindex"
-	"regex/matcher"
+	"github.com/theshantanujoshi/anchor/internal/textindex"
+	"github.com/theshantanujoshi/anchor/matcher"
 	"unicode/utf8"
 )
 

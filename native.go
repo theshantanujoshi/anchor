@@ -2,8 +2,8 @@ package regex
 
 import (
 	"context"
-	"regex/internal/native"
-	"regex/internal/textindex"
+	"github.com/theshantanujoshi/anchor/internal/native"
+	"github.com/theshantanujoshi/anchor/internal/textindex"
 	"time"
 )
 

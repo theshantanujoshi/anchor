@@ -2,10 +2,10 @@ package regex
 
 import (
 	"context"
-	"regex/ast"
-	"regex/internal/engine"
-	"regex/matcher"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/internal/engine"
+	"github.com/theshantanujoshi/anchor/matcher"
+	"github.com/theshantanujoshi/anchor/nfa"
 	"regexp"
 	"time"
 	"unicode/utf8"

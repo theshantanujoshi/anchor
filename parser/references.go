@@ -1,7 +1,7 @@
 package parser
 
 import (
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 	"strconv"
 )
 

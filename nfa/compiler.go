@@ -6,7 +6,7 @@ package nfa
 import (
 	"fmt"
 
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 )
 
 // Compiler converts AST nodes into NFA fragments used during

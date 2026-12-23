@@ -2,7 +2,7 @@ package matcher
 
 import (
 	"context"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/nfa"
 )
 
 func searchCapturesRestart(ctx context.Context, machine *nfa.NFA, input string, longest bool, from int) ([]int, error) {

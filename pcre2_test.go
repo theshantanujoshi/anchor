@@ -2,7 +2,7 @@ package regex
 
 import (
 	"errors"
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 	"testing"
 )
 

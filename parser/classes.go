@@ -2,7 +2,7 @@ package parser
 
 import (
 	"fmt"
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 	"strings"
 )
 

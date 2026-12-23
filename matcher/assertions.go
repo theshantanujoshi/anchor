@@ -1,6 +1,6 @@
 package matcher
 
-import "regex/nfa"
+import "github.com/theshantanujoshi/anchor/nfa"
 
 type assertionContext struct {
 	start, end, lineStart, lineEnd, boundary, hasInput bool

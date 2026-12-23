@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 )
 
 // ErrorReport is a transport representation; the original error remains usable

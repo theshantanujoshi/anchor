@@ -2,7 +2,7 @@ package nfa
 
 import (
 	"fmt"
-	"regex/ast"
+	"github.com/theshantanujoshi/anchor/ast"
 )
 
 // Preflight limits expansion before allocating states, including nested repeats.

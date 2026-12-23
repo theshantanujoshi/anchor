@@ -13,14 +13,14 @@ import (
 	"os"
 	"time"
 
-	"regex"
-	"regex/analysis"
-	"regex/ast"
-	"regex/compat"
-	"regex/explain"
-	"regex/lexer" // Importing custom lexer package!
-	"regex/lint"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor"
+	"github.com/theshantanujoshi/anchor/analysis"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/compat"
+	"github.com/theshantanujoshi/anchor/explain"
+	"github.com/theshantanujoshi/anchor/lexer" // Importing custom lexer package!
+	"github.com/theshantanujoshi/anchor/lint"
+	"github.com/theshantanujoshi/anchor/parser"
 )
 
 var version = "dev"

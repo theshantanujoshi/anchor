@@ -2,7 +2,7 @@ package experiments
 
 import (
 	"os"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/parser"
 	"strings"
 	"testing"
 )

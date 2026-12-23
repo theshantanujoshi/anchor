@@ -1,6 +1,6 @@
 package parser
 
-import "regex/lexer"
+import "github.com/theshantanujoshi/anchor/lexer"
 
 // groupName starts at the first name character, after the opening <.
 func (p *Parser) groupName() (string, error) {

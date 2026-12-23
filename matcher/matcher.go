@@ -5,7 +5,7 @@ package matcher
 
 import (
 	"context"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/nfa"
 )
 
 // EpsilonClosure returns the states reachable from states by taking zero or

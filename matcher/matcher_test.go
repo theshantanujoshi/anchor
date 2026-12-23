@@ -3,8 +3,8 @@ package matcher
 import (
 	"testing"
 
-	"regex/ast"
-	"regex/nfa"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/nfa"
 )
 
 func TestEpsilonClosureFollowsEpsilonTransitions(t *testing.T) {

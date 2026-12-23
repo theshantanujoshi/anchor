@@ -1,7 +1,7 @@
 package lint
 
 import (
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/parser"
 	"testing"
 )
 

@@ -2,7 +2,7 @@ package analysis
 
 import (
 	"reflect"
-	"regex/parser"
+	"github.com/theshantanujoshi/anchor/parser"
 	"testing"
 )
 

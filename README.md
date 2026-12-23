@@ -46,7 +46,8 @@ search. See the [evidence/support matrix](docs/compatibility.md),
 [roadmap outcomes](tasks/progress.md). No stable package release is published;
 remote race/platform jobs remain pending scheduled pushes.
 
-The module still declares `regex`; the executable is still named `regex`.
+The canonical module is `github.com/theshantanujoshi/anchor`; the executable
+is named `regex`.
 Use the source checkout for now. No canonical published module installation is
 promised until the module path is migrated.
 

@@ -2,8 +2,8 @@ package parser
 
 import (
 	"context"
-	"regex/ast"
-	"regex/internal/native"
+	"github.com/theshantanujoshi/anchor/ast"
+	"github.com/theshantanujoshi/anchor/internal/native"
 	"time"
 )
 
