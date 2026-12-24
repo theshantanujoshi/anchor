@@ -8,6 +8,9 @@ import (
 )
 
 func (p *Pattern) nativeSearch(ctx context.Context, input string, offset int, full bool) (*Match, error) {
+	if p.isPCRE2 {
+		return p.pcreSearch(ctx, input, offset, full)
+	}
 	op := "search"
 	if full {
 		op = "full"

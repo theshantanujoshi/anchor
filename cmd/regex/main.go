@@ -80,7 +80,7 @@ func main() {
 		os.Exit(1)
 	}
 	options := parser.Options{Dialect: parser.Dialect(*dialect), Flags: *dialectFlags}
-	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript && options.Dialect != parser.PCRE2 {
+	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript && options.Dialect != parser.PCRE2 && options.Dialect != parser.PCRE2Native {
 		fatal(&regex.Diagnostic{Code: "unsupported_profile", Message: *dialect})
 	}
 	pattern := args[0]

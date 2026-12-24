@@ -26,6 +26,9 @@ type Iterator struct {
 }
 
 func (p *Pattern) Iterator(ctx context.Context, input string, options IterationOptions) (*Iterator, error) {
+	if p.isPCRE2 {
+		return nil, &ExecutionError{Code: "unsupported_pcre2_iteration"}
+	}
 	if ctx == nil {
 		return nil, &ExecutionError{Code: "invalid_context"}
 	}

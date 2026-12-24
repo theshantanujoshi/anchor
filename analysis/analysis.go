@@ -123,6 +123,16 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 		r.Features = append(r.Features, feature)
 	}
 	sort.Strings(r.Features)
+	if options.Dialect == parser.PCRE2Native {
+		r.ExecutionEligible = true
+		r.ExecutionBackend = "pcre2-native"
+		r.ExecutionReason = "PCRE2 10.47 interpreter with native spans and match/depth/heap budgets"
+		r.MatchPolicy = "leftmost-first"
+		r.CaptureResults = true
+		r.AdvancedReason = "external profile"
+		r.UnicodeVersion = "PCRE2 native runtime"
+		return r, nil
+	}
 	if options.Dialect == parser.ECMAScript || options.Dialect == parser.PCRE2 {
 		r.UnicodeVersion = "runtime-defined (pinned external build)"
 		r.MatchPolicy = "leftmost-first"

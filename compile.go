@@ -15,16 +15,18 @@ type EngineMode string
 type MatchPolicy string
 
 const (
-	Auto       EngineMode  = "auto"
-	NFA        EngineMode  = "nfa"
-	Advanced   EngineMode  = "advanced"
-	GoStandard EngineMode  = "go-standard"
-	JavaScript EngineMode  = "javascript"
-	Longest    MatchPolicy = "leftmost-longest"
-	First      MatchPolicy = "leftmost-first"
+	Auto             EngineMode  = "auto"
+	NFA              EngineMode  = "nfa"
+	Advanced         EngineMode  = "advanced"
+	GoStandard       EngineMode  = "go-standard"
+	JavaScript       EngineMode  = "javascript"
+	PCRE2Interpreter EngineMode  = "pcre2-native"
+	Longest          MatchPolicy = "leftmost-longest"
+	First            MatchPolicy = "leftmost-first"
 )
 
 type CompileOptions struct {
+	PCRE2Limits    PCRE2Limits
 	CaptureHistory bool
 	Parse          Options
 	Engine         EngineMode
@@ -35,6 +37,8 @@ type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
+	isPCRE2                    bool
+	pcreLimits                 map[string]uint32
 	captureCount               int
 	nativePattern, nativeFlags string
 	nativeTimeout              time.Duration
@@ -80,7 +84,7 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 	if options.Policy == "" {
 		options.Policy = Longest
 	}
-	if options.Engine != Auto && options.Engine != NFA && options.Engine != Advanced && options.Engine != GoStandard && options.Engine != JavaScript {
+	if options.Engine != Auto && options.Engine != NFA && options.Engine != Advanced && options.Engine != GoStandard && options.Engine != JavaScript && options.Engine != PCRE2Interpreter {
 		return nil, &ExecutionError{Code: "invalid_engine"}
 	}
 	if options.Policy != First && options.Policy != Longest {
@@ -91,6 +95,12 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy}
+	if options.Parse.Dialect == PCRE2Native {
+		return compilePCRE2(source, options, p, node)
+	}
+	if options.Engine == PCRE2Interpreter {
+		return nil, &ExecutionError{Code: "unsupported_profile_engine"}
+	}
 	ast.Walk(node, func(n ast.Node) {
 		if g, ok := n.(*ast.Group); ok && g.Index > p.captureCount {
 			p.captureCount = g.Index
