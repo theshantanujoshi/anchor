@@ -19,18 +19,22 @@ var worker string
 var pcreWorker string
 
 type Request struct {
-	Runtime string `json:"runtime"`
-	Op      string `json:"op"`
-	Pattern string `json:"pattern"`
-	Flags   string `json:"flags"`
-	Input   string `json:"input"`
-	Offset  int    `json:"offset"`
+	Limits  map[string]uint32 `json:"limits,omitempty"`
+	Runtime string            `json:"runtime"`
+	Op      string            `json:"op"`
+	Pattern string            `json:"pattern"`
+	Flags   string            `json:"flags"`
+	Input   string            `json:"input"`
+	Offset  int               `json:"offset"`
 }
 type Response struct {
-	Captures int     `json:"captures"`
-	Error    string  `json:"error"`
-	Spans    [][]int `json:"spans"`
-	Valid    bool    `json:"valid"`
+	Names          map[string]int
+	RuntimeVersion string  `json:"runtime_version"`
+	ErrorOffset    *int    `json:"error_offset"`
+	Captures       int     `json:"captures"`
+	Error          string  `json:"error"`
+	Spans          [][]int `json:"spans"`
+	Valid          bool    `json:"valid"`
 }
 type Error struct{ Code string }
 
