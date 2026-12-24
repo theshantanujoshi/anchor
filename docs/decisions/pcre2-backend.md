@@ -18,3 +18,18 @@ match/depth/heap controls and explicit UTF error behavior, then certify Windows,
 Linux, and macOS. Current Compile always returns unsupported_pcre2_execution.
 Reference matching is used only to inspect semantics; no project backend is
 renamed PCRE2. This is the roadmap's explicit parse-only gate outcome.
+
+## Native execution follow-up (M10)
+
+A second optional adapter now uses hash-locked python-pcre2 0.7.1 with native
+PCRE2 10.47 and JIT disabled. The separately named pcre2-10.47 profile executes
+through public native capture span APIs. It enforces interpreter match/depth/heap
+limits plus parent-process cancellation/timeout. User LIMIT overrides and the
+scalar-splitting backslash-C operator are rejected. Existing pcre2-10.49 remains
+parse-only; no version is relabeled. Install the optional runtime with:
+uv pip install --target runtimes/python --require-hashes -r runtimes/python-requirements.txt
+
+Windows adapter tests demonstrate assertion/unmatched byte spans and distinct
+match, depth and heap failures. Cross-platform CI and an independent C ovector
+oracle are added but not claimed passing until actually run. Native iteration
+remains explicitly unsupported pending its empty-match retry contract.
