@@ -26,17 +26,19 @@ const (
 )
 
 type CompileOptions struct {
-	PCRE2Limits    PCRE2Limits
-	CaptureHistory bool
-	Parse          Options
-	Engine         EngineMode
-	Policy         MatchPolicy
-	Timeout        time.Duration
+	JavaScriptRuntime *JavaScriptRuntime
+	PCRE2Limits       PCRE2Limits
+	CaptureHistory    bool
+	Parse             Options
+	Engine            EngineMode
+	Policy            MatchPolicy
+	Timeout           time.Duration
 }
 type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
+	javascriptRuntime          *JavaScriptRuntime
 	isPCRE2                    bool
 	pcreLimits                 map[string]uint32
 	captureCount               int
@@ -94,7 +96,7 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Pattern{policy: options.Policy}
+	p := &Pattern{policy: options.Policy, javascriptRuntime: options.JavaScriptRuntime}
 	if options.Parse.Dialect == PCRE2Native {
 		return compilePCRE2(source, options, p, node)
 	}

@@ -19,6 +19,7 @@ var worker string
 var pcreWorker string
 
 type Request struct {
+	Units   []uint16          `json:"units,omitempty"`
 	Limits  map[string]uint32 `json:"limits,omitempty"`
 	Runtime string            `json:"runtime"`
 	Op      string            `json:"op"`
@@ -28,6 +29,7 @@ type Request struct {
 	Offset  int               `json:"offset"`
 }
 type Response struct {
+	LastIndex      int `json:"last_index"`
 	Names          map[string]int
 	RuntimeVersion string  `json:"runtime_version"`
 	ErrorOffset    *int    `json:"error_offset"`
@@ -52,7 +54,7 @@ func Run(ctx context.Context, q Request, timeout time.Duration) (Response, error
 	if timeout <= 0 || timeout > time.Second {
 		return Response{}, &Error{Code: "invalid_timeout"}
 	}
-	if len(q.Pattern) > 4096 || len(q.Input) > 1<<20 {
+	if len(q.Pattern) > 4096 || len(q.Input) > 1<<20 || len(q.Units) > 1<<20 {
 		return Response{}, &Error{Code: "native_input_limit"}
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)

@@ -19,7 +19,14 @@ func (p *Pattern) nativeSearch(ctx context.Context, input string, offset int, fu
 	if !ok {
 		return nil, &ExecutionError{Code: "invalid_offset"}
 	}
-	r, e := native.Run(ctx, native.Request{Op: op, Pattern: p.nativePattern, Flags: p.nativeFlags, Input: input, Offset: u}, p.nativeTimeout)
+	q := native.Request{Op: op, Pattern: p.nativePattern, Flags: p.nativeFlags, Input: input, Offset: u}
+	var r native.Response
+	var e error
+	if p.javascriptRuntime != nil {
+		r, e = p.javascriptRuntime.pool.Call(ctx, q, p.nativeTimeout)
+	} else {
+		r, e = native.Run(ctx, q, p.nativeTimeout)
+	}
 	if e != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
