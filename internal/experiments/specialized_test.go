@@ -1,8 +1,8 @@
 package experiments
 
 import (
-	"os"
 	"github.com/theshantanujoshi/anchor/parser"
+	"os"
 	"strings"
 	"testing"
 )
@@ -23,7 +23,7 @@ func TestSpecialized(t *testing.T) {
 			t.Fatal(s, e)
 		}
 	}
-	if _, e := parser.Parse(`[\p{ASCII}&&\p{Letter}]`, parser.Options{Dialect: parser.ECMAScript, Flags: "v"}); e == nil {
-		t.Fatal("unicode sets silently accepted")
+	if _, e := parser.Parse(`[\p{ASCII}&&\p{Letter}]`, parser.Options{Dialect: parser.ECMAScript, Flags: "v"}); e != nil {
+		t.Fatal("certified native Unicode sets rejected:", e)
 	}
 }

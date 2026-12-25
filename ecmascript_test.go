@@ -71,7 +71,7 @@ func TestECMAScriptGrammar(t *testing.T) {
 			t.Fatalf("%+v", x)
 		}
 	}
-	for _, tc := range []struct{ p, f string }{{`[a`, ""}, {`a`, "ii"}, {`a`, "uv"}, {`[a&&b]`, "v"}, {`(?<x>a)|(?<x>b)`, ""}} {
+	for _, tc := range []struct{ p, f string }{{`[a`, ""}, {`a`, "ii"}, {`a`, "uv"}, {`[a--]`, "v"}, {`(?<x>a)|(?<x>b)`, ""}} {
 		if _, e := Parse(tc.p, Options{Dialect: ECMAScript, Flags: tc.f}); e == nil {
 			t.Fatal("accepted", tc)
 		}

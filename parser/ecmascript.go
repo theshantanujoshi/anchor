@@ -17,7 +17,7 @@ func ecmaAST(pattern, flags string) (ast.Node, error) {
 	// duplicate names are excluded to keep the numeric mapping unambiguous.
 	count := 0
 	names := map[string]int{}
-	class := false
+	classDepth := 0
 	depth, maxDepth := 0, 0
 	for i := 0; i < len(pattern); i++ {
 		c := pattern[i]
@@ -26,12 +26,14 @@ func ecmaAST(pattern, flags string) (ast.Node, error) {
 			continue
 		}
 		if c == '[' {
-			class = true
+			classDepth++
 		}
 		if c == ']' {
-			class = false
+			if classDepth > 0 {
+				classDepth--
+			}
 		}
-		if class {
+		if classDepth > 0 {
 			continue
 		}
 		if c == ')' {
