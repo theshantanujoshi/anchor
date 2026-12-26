@@ -6,12 +6,16 @@ import (
 )
 
 type captureThread struct {
-	state *nfa.State
-	slots []int
-	emit  bool
+	state   *nfa.State
+	slots   []int
+	emit    bool
+	history *historyLink
 }
 
 func captureClosure(seeds []captureThread, accept *nfa.State, pos int, ctx assertionContext) []captureThread {
+	return captureClosureObserved(seeds, accept, pos, ctx, nil)
+}
+func captureClosureObserved(seeds []captureThread, accept *nfa.State, pos int, ctx assertionContext, o *observer) []captureThread {
 	stack := make([]captureThread, 0, len(seeds))
 	for i := len(seeds) - 1; i >= 0; i-- {
 		stack = append(stack, seeds[i])
@@ -19,6 +23,9 @@ func captureClosure(seeds []captureThread, accept *nfa.State, pos int, ctx asser
 	seen := map[*nfa.State]bool{}
 	var result []captureThread
 	for len(stack) > 0 {
+		if !o.spend(0, 0, 1) {
+			break
+		}
 		t := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		s := t.state
@@ -37,19 +44,25 @@ func captureClosure(seeds []captureThread, accept *nfa.State, pos int, ctx asser
 				index = (-tag)*2 + 1
 			}
 			t.slots[index] = pos
+			if o != nil && o.options.History && tag < 0 {
+				if !o.spend(1, 32, 0) {
+					break
+				}
+				t.history = &historyLink{event: CaptureEvent{Group: -tag, Start: t.slots[(-tag)*2], End: pos}, previous: t.history}
+			}
 		}
 		if s == accept {
-			stack = append(stack, captureThread{s, t.slots, true})
+			stack = append(stack, captureThread{state: s, slots: t.slots, emit: true, history: t.history})
 		}
 		for i := len(s.Transitions) - 1; i >= 0; i-- {
 			tr := s.Transitions[i]
 			switch tr.Type {
 			case nfa.TransitionBoundary, nfa.TransitionNonBoundary, nfa.TransitionEpsilon, nfa.TransitionStartAnchor, nfa.TransitionEndAnchor:
 				if assertionAllows(tr, ctx) {
-					stack = append(stack, captureThread{tr.To, t.slots, false})
+					stack = append(stack, captureThread{state: tr.To, slots: t.slots, history: t.history})
 				}
 			default:
-				stack = append(stack, captureThread{s, t.slots, true})
+				stack = append(stack, captureThread{state: s, slots: t.slots, emit: true, history: t.history})
 			}
 		}
 	}
