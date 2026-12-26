@@ -10,6 +10,7 @@ import (
 )
 
 type Report struct {
+	NFACaptureHistory bool           `json:"nfa_capture_history"`
 	ExecutionEligible bool           `json:"execution_eligible"`
 	ExecutionBackend  string         `json:"execution_backend"`
 	ExecutionReason   string         `json:"execution_reason"`
@@ -178,12 +179,25 @@ func Analyze(pattern string, options parser.Options) (Report, error) {
 	r.ExecutionEligible = r.AdvancedEligible
 	r.ExecutionBackend = "advanced"
 	r.ExecutionReason = r.AdvancedReason
+	insensitiveReference := false
+	ast.Walk(node, func(n ast.Node) {
+		if ref, ok := n.(*ast.Backreference); ok && ref.IgnoreCase {
+			insensitiveReference = true
+		}
+	})
+	if insensitiveReference {
+		r.ExecutionEligible = true
+		r.ExecutionBackend = "pcre2-native"
+		r.ExecutionReason = "Anchor reference comparator requires optional PCRE2 10.47 native runtime"
+		r.CaptureResults = true
+	}
 	r.EstimatedStates, err = nfa.EstimateStates(node)
 	if err != nil {
 		r.Reason = err.Error()
 		return r, nil
 	}
 	r.NFAEligible = true
+	r.NFACaptureHistory = true
 	r.ExecutionEligible = true
 	r.ExecutionBackend = "nfa"
 	r.ExecutionReason = "Regular AST has bounded NFA compilation."
