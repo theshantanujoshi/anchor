@@ -30,7 +30,7 @@ func TestBackreference(t *testing.T) {
 			t.Fatal("accepted", s)
 		}
 	}
-	if _, e := Compile(`(?i)(a)\1`, CompileOptions{Policy: First}); e == nil {
+	if _, e := Compile(`(?i)(a)\1`, CompileOptions{Policy: First, Engine: Advanced}); e == nil {
 		t.Fatal("silently used Unicode reference folding")
 	}
 	r, e := Analyze(`(a)\1`, Options{})

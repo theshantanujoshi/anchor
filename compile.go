@@ -38,20 +38,21 @@ type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
-	javascriptRuntime          *JavaScriptRuntime
-	isPCRE2                    bool
-	pcreLimits                 map[string]uint32
-	captureCount               int
-	nativePattern, nativeFlags string
-	nativeTimeout              time.Duration
-	isNative                   bool
-	goRE, goFull               *regexp.Regexp
-	machine                    *nfa.NFA
-	advanced                   *engine.Advanced
-	full                       *engine.Advanced
-	backend                    EngineMode
-	policy                     MatchPolicy
-	names                      map[string]int
+	projectReferences, referenceUnicode bool
+	javascriptRuntime                   *JavaScriptRuntime
+	isPCRE2                             bool
+	pcreLimits                          map[string]uint32
+	captureCount                        int
+	nativePattern, nativeFlags          string
+	nativeTimeout                       time.Duration
+	isNative                            bool
+	goRE, goFull                        *regexp.Regexp
+	machine                             *nfa.NFA
+	advanced                            *engine.Advanced
+	full                                *engine.Advanced
+	backend                             EngineMode
+	policy                              MatchPolicy
+	names                               map[string]int
 }
 
 // GroupNames returns a copy so callers cannot mutate a compiled pattern.
@@ -159,6 +160,30 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, &ExecutionError{Code: "incompatible_policy"}
 	}
 	p.names = collectNames(node)
+	foldReference := false
+	ast.Walk(node, func(n ast.Node) {
+		if r, ok := n.(*ast.Backreference); ok && r.IgnoreCase {
+			foldReference = true
+		}
+	})
+	if foldReference && options.Policy == First && options.Engine == Auto {
+		lowered, e := engine.LowerPCREReferences(node)
+		if e != nil {
+			return nil, e
+		}
+		p.nativePattern = lowered
+		p.nativeFlags = ""
+		p.nativeTimeout = nativeBudget(options.Timeout)
+		if p.nativeTimeout <= 0 || p.nativeTimeout > time.Second {
+			return nil, &ExecutionError{Code: "invalid_timeout"}
+		}
+		p.isPCRE2 = true
+		p.isNative = true
+		p.projectReferences = true
+		p.referenceUnicode = options.Parse.UnicodeFold
+		p.backend = PCRE2Interpreter
+		return p, nil
+	}
 	if options.Policy == Longest {
 		if options.Engine == Advanced {
 			return nil, &ExecutionError{Code: "incompatible_policy"}

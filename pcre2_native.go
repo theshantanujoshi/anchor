@@ -5,6 +5,7 @@ import (
 	"github.com/theshantanujoshi/anchor/ast"
 	"github.com/theshantanujoshi/anchor/internal/native"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -54,7 +55,20 @@ func (p *Pattern) pcreSearch(ctx context.Context, input string, offset int, full
 	if full {
 		op = "full"
 	}
-	r, e := native.RunPCRE2(ctx, native.Request{Op: op, Pattern: p.nativePattern, Flags: p.nativeFlags, Input: input, Offset: offset, Limits: p.pcreLimits}, p.nativeTimeout)
+	q := native.Request{Op: op, Pattern: p.nativePattern, Flags: p.nativeFlags, Input: input, Offset: offset, Limits: p.pcreLimits, ProjectReferences: p.projectReferences, OriginalCaptures: p.captureCount}
+	if p.referenceUnicode {
+		q.FoldMap = map[string]string{}
+		for _, r := range input {
+			canonical := r
+			for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+				if f < canonical {
+					canonical = f
+				}
+			}
+			q.FoldMap[string(r)] = string(canonical)
+		}
+	}
+	r, e := native.RunPCRE2(ctx, q, p.nativeTimeout)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}

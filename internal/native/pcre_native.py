@@ -35,8 +35,28 @@ def main(q):
         return {"error": "invalid_pcre2_limit"}
     prefix = f"(*UTF)(*UCP)(*LF)(*LIMIT_MATCH={match})(*LIMIT_DEPTH={depth})(*LIMIT_HEAP={heap})"
     inline = "(?" + flags + ")" if flags else ""
+    def compare_reference(block):
+        value = block.value
+        if isinstance(value, bytes):
+            value = value.decode("ascii")
+        if not isinstance(value, str) or not value.startswith("anchor:"):
+            return api.CalloutReturn.ABORT
+        _, target, shadow = value.split(":")
+        original = block.group("__a" + target)
+        candidate = block.group("__r" + shadow)
+        if original is None or candidate is None:
+            return api.CalloutReturn.FAIL
+        a, b = original.decode("utf-8"), candidate.decode("utf-8")
+        table = q.get("fold_map")
+        if table:
+            a, b = "".join(table.get(c, c) for c in a), "".join(table.get(c, c) for c in b)
+        else:
+            fold = lambda s: "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in s)
+            a, b = fold(a), fold(b)
+        return api.CalloutReturn.PASS if a == b else api.CalloutReturn.FAIL
     try:
-        pattern = api.compile((prefix + inline + source).encode("utf-8"), jit=False)
+        pattern = api.compile((prefix + inline + source).encode("utf-8"), jit=False,
+                              callout=compare_reference if q.get("project_references") else None)
     except api.PatternError as error:
         pos = getattr(error, "pos", None)
         offset = max(0, pos - len((prefix + inline).encode())) if isinstance(pos, int) else None
@@ -56,6 +76,8 @@ def main(q):
         kind = "heap" if "heap" in text else "depth" if "depth" in text else "match"
         return {"error": "pcre2_" + kind + "_limit" if "limit" in text else "pcre2_execution_failure"}
     result["spans"] = [list(found.span(i)) for i in range(pattern.groups + 1)] if found else None
+    if found and q.get("project_references"):
+        result["spans"] = [list(found.span(0))] + [list(found.span("__a" + str(i))) for i in range(1, q["original_captures"] + 1)]
     return result
 
 try:

@@ -19,14 +19,17 @@ var worker string
 var pcreWorker string
 
 type Request struct {
-	Units   []uint16          `json:"units,omitempty"`
-	Limits  map[string]uint32 `json:"limits,omitempty"`
-	Runtime string            `json:"runtime"`
-	Op      string            `json:"op"`
-	Pattern string            `json:"pattern"`
-	Flags   string            `json:"flags"`
-	Input   string            `json:"input"`
-	Offset  int               `json:"offset"`
+	ProjectReferences bool              `json:"project_references,omitempty"`
+	FoldMap           map[string]string `json:"fold_map,omitempty"`
+	OriginalCaptures  int               `json:"original_captures,omitempty"`
+	Units             []uint16          `json:"units,omitempty"`
+	Limits            map[string]uint32 `json:"limits,omitempty"`
+	Runtime           string            `json:"runtime"`
+	Op                string            `json:"op"`
+	Pattern           string            `json:"pattern"`
+	Flags             string            `json:"flags"`
+	Input             string            `json:"input"`
+	Offset            int               `json:"offset"`
 }
 type Response struct {
 	LastIndex      int `json:"last_index"`

@@ -9,7 +9,7 @@ int main(int argc,char **argv){
  char version[64];pcre2_config(PCRE2_CONFIG_VERSION,version);
  if(strncmp(version,"10.47",5)!=0)return 3;
  int error;PCRE2_SIZE offset;
- pcre2_code *code=pcre2_compile((PCRE2_SPTR)argv[1],PCRE2_ZERO_TERMINATED,PCRE2_UTF|PCRE2_UCP|PCRE2_NEVER_BACKSLASH_C,&error,&offset,NULL);
+ pcre2_code *code=pcre2_compile((PCRE2_SPTR)argv[1],PCRE2_ZERO_TERMINATED,PCRE2_UTF|PCRE2_UCP|PCRE2_NEVER_BACKSLASH_C|PCRE2_ALT_BSUX,&error,&offset,NULL);
  if(!code){printf("{\"error\":%d,\"offset\":%zu}\n",error,offset);return 0;}
  pcre2_match_context *ctx=pcre2_match_context_create(NULL);
  pcre2_set_match_limit(ctx,1000000);pcre2_set_depth_limit(ctx,1000);pcre2_set_heap_limit(ctx,32768);
