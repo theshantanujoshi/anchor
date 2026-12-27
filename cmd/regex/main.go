@@ -87,6 +87,18 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "trace":
+		if len(args) < 2 {
+			fatal(fmt.Errorf("input required"))
+		}
+		p := compilePattern(pattern, execution)
+		observed, e := p.Observe(context.Background(), args[1], regex.ObservationOptions{Trace: true, History: true})
+		if e != nil {
+			fatal(e)
+		}
+		if e = json.NewEncoder(os.Stdout).Encode(observed); e != nil {
+			fatal(e)
+		}
 	case "compat", "translate":
 		var result any
 		var e error
