@@ -38,6 +38,8 @@ type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
+	source                              string
+	parseOptions                        Options
 	projectReferences, referenceUnicode bool
 	javascriptRuntime                   *JavaScriptRuntime
 	isPCRE2                             bool
@@ -97,7 +99,7 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Pattern{policy: options.Policy, javascriptRuntime: options.JavaScriptRuntime}
+	p := &Pattern{policy: options.Policy, javascriptRuntime: options.JavaScriptRuntime, source: source, parseOptions: options.Parse}
 	if options.Parse.Dialect == PCRE2Native {
 		return compilePCRE2(source, options, p, node)
 	}
