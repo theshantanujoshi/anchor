@@ -87,6 +87,8 @@ func main() {
 	execution := regex.CompileOptions{Parse: options, Engine: regex.EngineMode(*engineMode), Policy: regex.MatchPolicy(*policy), Timeout: *timeout}
 
 	switch command {
+	case "scan":
+		runFiles(pattern, args[1:], execution, *maxMatches)
 	case "trace":
 		if len(args) < 2 {
 			fatal(fmt.Errorf("input required"))
