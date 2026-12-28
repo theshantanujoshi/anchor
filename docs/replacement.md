@@ -9,3 +9,13 @@ interrupted, so callbacks must cooperate with the caller's context.
 First stops after one match; the default replaces all. Output is capped at 4 MiB
 (or MaxBytes), and match limits come from Iteration. Errors return no partial text.
 CLI: regex replace --template-dialect anchor-braced-v1 PATTERN INPUT TEMPLATE.
+
+## Interoperable templates
+
+Explicit go-expand-v1 implements Go expansion names/numeric ambiguity, escaped
+dollars and unmatched/unknown empty substitutions. ecmascript-replace-v1 supports
+whole-match, named/numeric captures, literal dollars and prefix/suffix tokens
+with JS numeric fallback rules. Pattern syntax still selects no template dialect.
+Existing braced/literal behavior stays unchanged. Go oracle comparisons and
+explicit JS contract examples test these additions. PCRE2 replacement remains
+unsupported; native match budgets and extraction caps are not bypassed.
