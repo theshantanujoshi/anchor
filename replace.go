@@ -3,12 +3,16 @@ package regex
 import (
 	"context"
 	"fmt"
+	"github.com/theshantanujoshi/anchor/replacement"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 )
 
 type TemplateDialect string
+
+const GoTemplate TemplateDialect = "go-expand-v1"
+const ECMAScriptTemplate TemplateDialect = "ecmascript-replace-v1"
 
 const (
 	BracedTemplate  TemplateDialect = "anchor-braced-v1"
@@ -98,6 +102,30 @@ func (p *Pattern) replacement(template string, dialect TemplateDialect) ([]repla
 	return parts, nil
 }
 func (p *Pattern) Replace(ctx context.Context, input, template string, options ReplaceOptions) (string, error) {
+	if options.Dialect == GoTemplate || options.Dialect == ECMAScriptTemplate {
+		if !utf8.ValidString(template) {
+			return "", &ExecutionError{Code: "invalid_utf8"}
+		}
+		if len(template) > MaxResultBytes {
+			return "", &ExecutionError{Code: "template_limit"}
+		}
+		return p.ReplaceFunc(ctx, input, func(m *Match) (string, error) {
+			spans := make([]replacement.Span, len(m.Captures))
+			for i, c := range m.Captures {
+				spans[i] = replacement.Span{Start: c.Start, End: c.End}
+			}
+			limit := options.MaxBytes
+			if limit == 0 {
+				limit = MaxResultBytes
+			}
+			s, e := replacement.Render(string(options.Dialect), template, input, spans, p.names, limit)
+			if e != nil {
+				return "", &ExecutionError{Code: e.Error()}
+			}
+			return s, nil
+		}, options)
+	}
+
 	parts, e := p.replacement(template, options.Dialect)
 	if e != nil {
 		return "", e
