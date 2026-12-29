@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"github.com/theshantanujoshi/anchor/internal/textindex"
 	"github.com/theshantanujoshi/anchor/matcher"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -74,6 +75,13 @@ func (p *Pattern) searchFrom(ctx context.Context, input string, offset int) (*Ma
 			return nil, e
 		}
 		return m, nil
+	}
+	if p.prefix != "" {
+		candidate := strings.Index(input[offset:], p.prefix)
+		if candidate < 0 {
+			return nil, nil
+		}
+		offset += candidate
 	}
 	slots, e := matcher.SearchCapturesFrom(ctx, p.machine, input, p.policy == Longest, utf8.RuneCountInString(input[:offset]))
 	if e != nil {

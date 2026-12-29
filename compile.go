@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/theshantanujoshi/anchor/ast"
 	"github.com/theshantanujoshi/anchor/internal/engine"
+	"github.com/theshantanujoshi/anchor/internal/optimize"
 	"github.com/theshantanujoshi/anchor/matcher"
 	"github.com/theshantanujoshi/anchor/nfa"
 	"regexp"
@@ -26,18 +27,20 @@ const (
 )
 
 type CompileOptions struct {
-	JavaScriptRuntime *JavaScriptRuntime
-	PCRE2Limits       PCRE2Limits
-	CaptureHistory    bool
-	Parse             Options
-	Engine            EngineMode
-	Policy            MatchPolicy
-	Timeout           time.Duration
+	EnableOptimizations bool
+	JavaScriptRuntime   *JavaScriptRuntime
+	PCRE2Limits         PCRE2Limits
+	CaptureHistory      bool
+	Parse               Options
+	Engine              EngineMode
+	Policy              MatchPolicy
+	Timeout             time.Duration
 }
 type ExecutionError = engine.Error
 type Match = engine.Match
 type Capture = engine.Capture
 type Pattern struct {
+	prefix                              string
 	source                              string
 	parseOptions                        Options
 	projectReferences, referenceUnicode bool
@@ -100,6 +103,9 @@ func Compile(source string, options CompileOptions) (*Pattern, error) {
 		return nil, err
 	}
 	p := &Pattern{policy: options.Policy, javascriptRuntime: options.JavaScriptRuntime, source: source, parseOptions: options.Parse}
+	if options.EnableOptimizations {
+		p.prefix = optimize.LiteralPrefix(node)
+	}
 	if options.Parse.Dialect == PCRE2Native {
 		return compilePCRE2(source, options, p, node)
 	}
@@ -267,25 +273,7 @@ func (p *Pattern) Search(input string) (*Match, error) {
 	if p.goRE != nil {
 		return indexMatch(p.goRE.FindStringSubmatchIndex(input)), nil
 	}
-	slots := matcher.SearchCaptures(p.machine, input, p.policy == Longest)
-	if slots == nil {
-		return nil, nil
-	}
-	offsets := make([]int, 0, utf8.RuneCountInString(input)+1)
-	for offset := range input {
-		offsets = append(offsets, offset)
-	}
-	offsets = append(offsets, len(input))
-	result := &Match{Start: offsets[slots[0]], End: offsets[slots[1]]}
-	for i := 0; i < len(slots); i += 2 {
-		c := Capture{Start: -1, End: -1}
-		if slots[i] >= 0 && slots[i+1] >= 0 {
-			c.Start = offsets[slots[i]]
-			c.End = offsets[slots[i+1]]
-		}
-		result.Captures = append(result.Captures, c)
-	}
-	return result, nil
+	return p.searchFrom(context.Background(), input, 0)
 }
 
 func indexMatch(indices []int) *Match {
