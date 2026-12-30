@@ -35,26 +35,30 @@ repetition, ASCII or explicit Unicode folding, Unicode properties, scoped flags,
 lookaround, exact references, and atomic groups under the documented routes.
 
 Profiles: `go-1.26` uses the standard Go executor; `ecmascript-2025` optionally
-uses Node v24.19.0 with explicit UTF-16 mapping; `pcre2-10.49` is native
-**parse/analyze-only**. PCRE2 execution and production DFA integration were
-research-gate deferrals, not shipped capabilities.
+uses Node v24.19.0 with UTF-16 state and Unicode sets; `pcre2-10.49` remains
+**parse/analyze-only**. The optional `pcre2-10.47` profile supports bounded
+native search/full matching with capture vectors. See the support matrix for
+its explicit runtime, flags and certification boundaries.
 
 Tools include versioned JSON AST, deterministic explanations/lint, bounded
 iteration, replacement, split, conservative translation, and single-pass NFA
-search. See the [evidence/support matrix](docs/compatibility.md),
+search. New tools include [lossless editing and an LSP](docs/editor.md), bounded
+NFA histories/traces, literal streaming, file scanning, replacement dialects,
+an explicit compile cache and a [local playground](docs/playground.md).
+See the [evidence/support matrix](docs/compatibility.md),
 [public contract](docs/api.md), [release checks](docs/releases.md), and
 [roadmap outcomes](tasks/progress.md). No stable package release is published;
 remote race/platform jobs remain pending scheduled pushes.
 
 The canonical module is `github.com/theshantanujoshi/anchor`; the executable
 is named `regex`.
-Use the source checkout for now. No canonical published module installation is
-promised until the module path is migrated.
+Use the source checkout or locally built review archives until a version is
+published. The module migration passes a clean external-consumer smoke test.
 
 ## Development
 
 ```powershell
-go test ./... -timeout 30s
+go test ./... -timeout 180s
 go build ./...
 go vet ./...
 ```

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/theshantanujoshi/anchor"
@@ -97,6 +98,23 @@ func main() {
 		observed, e := p.Observe(context.Background(), args[1], regex.ObservationOptions{Trace: true, History: true})
 		if e != nil {
 			fatal(e)
+		}
+		if *outputFormat == "text" {
+			description, err := explain.Describe(pattern, options)
+			if err != nil {
+				fatal(err)
+			}
+			var text strings.Builder
+			text.WriteString(description.Text())
+			fmt.Fprintf(&text, "Match (UTF-8 bytes): %+v\n", observed.Match)
+			for _, frame := range observed.Frames {
+				fmt.Fprintf(&text, "Byte %d: %+v\n", frame.Position, frame.Threads)
+				if text.Len() > regex.MaxResultBytes {
+					fatal(&regex.ExecutionError{Code: "output_limit"})
+				}
+			}
+			fmt.Print(text.String())
+			return
 		}
 		if e = json.NewEncoder(os.Stdout).Encode(observed); e != nil {
 			fatal(e)

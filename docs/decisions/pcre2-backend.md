@@ -30,6 +30,6 @@ parse-only; no version is relabeled. Install the optional runtime with:
 uv pip install --target runtimes/python --require-hashes -r runtimes/python-requirements.txt
 
 Windows adapter tests demonstrate assertion/unmatched byte spans and distinct
-match, depth and heap failures. Cross-platform CI and an independent C ovector
-oracle are added but not claimed passing until actually run. Native iteration
+match, depth and heap failures. Independent C ovector comparison passes locally on Windows. Cross-platform CI
+is configured but has not run for the unpublished implementation. Native iteration
 remains explicitly unsupported pending its empty-match retry contract.

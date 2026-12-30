@@ -263,3 +263,14 @@ This extends the same project plan; it does not overwrite incomplete review or
 certification work. Existing scheduled pushes remain pinned to their original
 SHAs. New roadmap files are local planning changes and are not added to those
 batches, dated commits, or release/publication actions.
+
+### Implementation outcome — 20 December 2026
+
+The user authorized finishing M9–M16 now. Implementation, local verification and
+fresh-context review are complete within the explicitly documented subsets;
+see docs/m9-m16-completion.md and tasks/todo.md for outstanding certification.
+New commits are isolated on feature/m9-m16 so the original immutable scheduled
+SHAs through 22 December remain valid. The eight later automations now use
+exact milestone commit targets and push-only prompts on their original dates.
+Stable publication remains a separate blocked release decision, not an inferred
+consequence of a completed implementation plan.

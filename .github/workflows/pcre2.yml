@@ -10,6 +10,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       ANCHOR_REQUIRE_PCRE2_NATIVE: '1'
+      ANCHOR_REQUIRE_PCRE2_ORACLE: '1'
+      ANCHOR_REQUIRE_NATIVE: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -18,5 +20,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.19.0
+      - run: npm ci --ignore-scripts --prefix runtimes
       - run: python -m pip install --require-hashes -r runtimes/python-requirements.txt --target runtimes/python
-      - run: go test ./internal/native ./... -run 'PCRE2Adapter|PCRE2Execution' -count=1 -timeout 120s
+      - run: python -m pip install ziglang==0.15.1 --target .artifacts/toolchain
+      - run: python scripts/build-pcre2-oracle.py
+      - run: go test ./... -count=1 -timeout 180s

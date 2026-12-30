@@ -19,7 +19,7 @@ Project patterns require valid UTF-8. Public Match/Search reject invalid UTF-8
 input. Legacy baseline parsing and lower-level matcher functions retain their
 replacement-rune behavior for invalid bytes. See [syntax](syntax.md) for profile
 selection and [engine selection](how-to/choose-engine.md) for supported routes.
-Only the final participating capture is exposed. Failed branches roll back slots; lookbehind captures follow right-to-left evaluation. Full history is unavailable: CompileOptions.CaptureHistory returns unsupported_capture_history. Analysis reports this explicitly; no unbounded history is accumulated by the public API.
+Ordinary matching exposes final participating captures. Failed branches roll back slots; lookbehind captures follow right-to-left evaluation. Observe adds bounded regular-NFA history. CompileOptions.CaptureHistory retains unsupported_capture_history; no unbounded history is accumulated.
 Options.UnicodeFold enables Go simple Unicode folding for project i scopes. Default project folding stays ASCII. Simple folds include supplementary pairs, Kelvin sign, and long s; full multi-character folds, locale-sensitive folding, and normalization are excluded.
 
 ## M12 execution contract
@@ -39,6 +39,6 @@ chronological on the selected path, with abandoned-path events discarded.
 MaxEvents/MaxBytes/MaxWork cap retained events and exploratory work. Default
 matching collects no history. Native/Go-standard/regexp2 observation is explicitly
 unsupported, including lookbehind history; final captures remain available.
-Native specialized examples have bounded execution tests, but cross-platform and
-independent-oracle certification remains pending. Full PCRE2 matching anchors
+Native specialized examples have bounded execution and independent C comparison
+tests locally; cross-platform certification remains pending. Full PCRE2 matching anchors
 consumption; reset-start may report a narrower span after input was consumed.

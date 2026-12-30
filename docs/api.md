@@ -9,11 +9,16 @@ unknown keys. No root module-path migration or release tag is implied.
 All public pattern/input strings must be valid UTF-8. Capture/match/source spans
 are half-open UTF-8 bytes; -1,-1 means unmatched, null AST spans mean unavailable
 provenance. Pattern is immutable after Compile and reusable concurrently;
-Iterator is per-caller mutable state. Capture-history requests are explicit errors.
+Iterator and ECMAScriptState are per-caller mutable state. Observe provides
+bounded NFA history/traces; CompileOptions.CaptureHistory retains its explicit
+unsupported result. NewJavaScriptRuntime and NewCompileCache create opt-in,
+bounded, concurrency-safe services; close runtimes when finished.
 Full matching anchors before execution. First and Longest are distinct policies;
 project lazy/advanced execution needs First. Go profile uses its native standard
-executor; ECMAScript has a dedicated UTF-16 representation policy. PCRE2 has no
-production executor. See compatibility.md for each profile and test evidence.
+executor; ECMAScriptState accepts UTF-16 units, including lone surrogates, and
+returns code-unit spans. Ordinary string APIs retain UTF-8 byte spans. Optional
+pcre2-10.47 supports First search/full matching; pcre2-10.49 remains parse-only.
+See compatibility.md for each profile and test evidence.
 
 Stable codes include invalid_utf8, input_limit, pattern_limit, depth_limit,
 invalid_options, incompatible_policy, unsupported_feature, unsupported_profile,
@@ -43,6 +48,6 @@ examples_test.go exercises parse/analysis/search/captures/iteration/replacement/
 split/explanations/translation. Profile oracle suites and CLI subprocess tests
 form the release evidence. Race/platform CI is configured but remains pending
 until the scheduled commits reach GitHub and those checks actually succeed.
-A stable release requires those gates, a canonical module-path decision, and a
+A stable release requires those gates and a
 separate reviewed publication action. No compatibility claim overrides a
 recorded research defer or structured unsupported result.

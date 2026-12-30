@@ -87,8 +87,10 @@ verification requires CGO and remains outstanding in the current environment.
 ## Additional APIs
 
 Options also contains UnicodeFold and external-profile Flags. CompileOptions
-contains CaptureHistory (currently rejected explicitly). GoStandard and
-JavaScript identify certified external execution routes; PCRE2 remains parse-only.
+contains CaptureHistory (rejected; use Observe instead), PCRE2Limits,
+JavaScriptRuntime and opt-in EnableOptimizations. GoStandard, JavaScript and
+PCRE2Interpreter identify distinct routes. pcre2-10.49 remains parse-only;
+pcre2-10.47 has a separate optional interpreter profile.
 SearchContext and MatchContext accept context.Context. Iterator / FindAll use
 IterationOptions; Replace / ReplaceFunc use ReplaceOptions and an explicit
 TemplateDialect; Split uses SplitOptions. See the dedicated iteration,
@@ -96,3 +98,21 @@ replacement, and split references for limits and zero-width rules.
 parser.ParseDocument returns schema-versioned JSON AST. explain.Describe,
 lint.Check, compat.Check and compat.Translate are deterministic tooling APIs.
 The complete preview compatibility/error policy is in ../api.md.
+
+| Additional API | Contract |
+|---|---|
+| `DescribeError(error)` | Transport code/message/nullable byte span; original error untouched |
+| `ECMAScriptState.Exec(ctx, []uint16)` | Native UTF-16 captures/lastIndex; mutable per caller |
+| `AdvanceUTF16Index` | Explicit code-unit/code-point progression after empty Exec |
+| `NewJavaScriptRuntime` / `Close` | Opt-in bounded workers, queue, request cache and recycling |
+| `Pattern.Observe` | NFA capture history and actual state traces; event/byte/work caps |
+| `syntax.Parse` / `Tree.Apply` | Lossless project/Go editing; honest whole-pattern revalidation |
+| `Pattern.FindAllReader` | Bounded UTF-8 literal-only streaming with byte spans |
+| `Pattern.Scan` | Bounded line records with original-file offsets and scalar columns |
+| `GoTemplate` / `ECMAScriptTemplate` | Explicit expansion adapters; separate from pattern syntax |
+| `NewCompileCache` / `Compile` / `Clear` / `Stats` | Explicit charged NFA LRU, TTL, bounded compile deduplication |
+
+Native observation and PCRE2 iteration return unsupported results. Observe
+options specify History/Trace and MaxEvents/MaxBytes/MaxWork independently.
+See editor.md, replacement.md, decisions/streaming.md and dialect references
+for the exact subset and runtime requirements.

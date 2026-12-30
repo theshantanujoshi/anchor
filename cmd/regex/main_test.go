@@ -22,6 +22,7 @@ func TestCLIProcess(t *testing.T) {
 		want string
 		fail bool
 	}{
+		{[]string{"trace", "--dialect", "project-v1", "--format", "text", "a|ab", "ab"}, `Match (UTF-8 bytes)`, false},
 		{[]string{"scan", "--dialect", "project-v1", "a"}, `"Column":2`, false},
 		{[]string{"scan", "--dialect", "project-v1", "--format", "text", "a"}, `:1:2: bytes 2-3`, false},
 		{[]string{"search", "--error-format", "json", "a"}, `"code":"missing_input"`, true},

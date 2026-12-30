@@ -1,0 +1,230 @@
+{
+  "runtime": "v24.19.0",
+  "unicode": "17.0",
+  "states": [
+    {
+      "pattern": "(?<x>[\\p{ASCII}&&\\p{Letter}]+)",
+      "flags": "dgv",
+      "units": [
+        233,
+        65,
+        66,
+        32,
+        51,
+        67
+      ],
+      "steps": [
+        {
+          "spans": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "lastIndex": 3
+        },
+        {
+          "spans": [
+            [
+              5,
+              6
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "lastIndex": 6
+        },
+        {
+          "spans": null,
+          "lastIndex": 0
+        }
+      ]
+    },
+    {
+      "pattern": "[\\p{Letter}--[A-Z]]+",
+      "flags": "dgv",
+      "units": [
+        65,
+        233,
+        97,
+        32,
+        90
+      ],
+      "steps": [
+        {
+          "spans": [
+            [
+              1,
+              3
+            ]
+          ],
+          "lastIndex": 3
+        },
+        {
+          "spans": null,
+          "lastIndex": 0
+        }
+      ]
+    },
+    {
+      "pattern": "(?<emoji>\\p{RGI_Emoji})",
+      "flags": "dgv",
+      "units": [
+        120,
+        55357,
+        56425,
+        8205,
+        55357,
+        56507,
+        55357,
+        56832
+      ],
+      "steps": [
+        {
+          "spans": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              6
+            ]
+          ],
+          "lastIndex": 6
+        },
+        {
+          "spans": [
+            [
+              6,
+              8
+            ],
+            [
+              6,
+              8
+            ]
+          ],
+          "lastIndex": 8
+        },
+        {
+          "spans": null,
+          "lastIndex": 0
+        }
+      ]
+    },
+    {
+      "pattern": "(?:)",
+      "flags": "dgu",
+      "units": [
+        55357,
+        56832
+      ],
+      "steps": [
+        {
+          "spans": [
+            [
+              0,
+              0
+            ]
+          ],
+          "lastIndex": 0
+        },
+        {
+          "spans": [
+            [
+              2,
+              2
+            ]
+          ],
+          "lastIndex": 2
+        },
+        {
+          "spans": null,
+          "lastIndex": 0
+        }
+      ]
+    },
+    {
+      "pattern": ".",
+      "flags": "dg",
+      "units": [
+        55296,
+        55357,
+        56832
+      ],
+      "steps": [
+        {
+          "spans": [
+            [
+              0,
+              1
+            ]
+          ],
+          "lastIndex": 1
+        },
+        {
+          "spans": [
+            [
+              1,
+              2
+            ]
+          ],
+          "lastIndex": 2
+        },
+        {
+          "spans": [
+            [
+              2,
+              3
+            ]
+          ],
+          "lastIndex": 3
+        },
+        {
+          "spans": null,
+          "lastIndex": 0
+        }
+      ]
+    }
+  ],
+  "replacements": [
+    {
+      "template": "$$",
+      "want": "$ $"
+    },
+    {
+      "template": "$&",
+      "want": "a ab"
+    },
+    {
+      "template": "$`",
+      "want": " a "
+    },
+    {
+      "template": "$'",
+      "want": " ab "
+    },
+    {
+      "template": "$<x>:$2:$<missing>",
+      "want": "a:: a:b:"
+    },
+    {
+      "template": "$01|$00|$09|$1|$0",
+      "want": "a|$00|$09|a|$0 a|$00|$09|a|$0"
+    },
+    {
+      "template": "$12",
+      "want": "a2 a2"
+    },
+    {
+      "template": "$99",
+      "want": "$99 $99"
+    }
+  ]
+}

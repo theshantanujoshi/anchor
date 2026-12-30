@@ -1,6 +1,9 @@
 # Anchor: follow-on roadmap
 
-Planning revision: 20 December 2026. Proposed work, not implemented support.
+Implementation revision: 20 December 2026. M9–M16 are implemented locally within
+the scoped subsets below; see [the completion audit](m9-m16-completion.md).
+The original acceptance criteria remain below for traceability. Remote platform
+certification and stable publication remain open gates.
 Task details and acceptance criteria continue at Task 49 in
 [the task list](../tasks/todo.md). This extends the current project rather than
 replacing the original roadmap or closing its outstanding certification gates.
@@ -14,10 +17,12 @@ explanations/lint, extraction APIs, and conservative translation. See the
 publication are separate: existing commits are still governed by their staged
 push plan. This document does not verify the latest remote CI results.
 
-PCRE2 execution, specialized execution, production DFA acceleration, full capture
-history, Unicode-insensitive project backreferences, and ECMAScript `v` sets
-remain unavailable. A research decision that deferred these features did not
-implement them. New tasks below explicitly reopen selected gaps.
+This was the pre-M9 starting point. The implementation now adds a separate
+PCRE2 10.47 execution profile, selected native specialized examples, bounded NFA
+capture history, insensitive project references and native ECMAScript `v` sets.
+Production DFA acceleration and universal/backend-independent history remain
+deferred. Exact current claims are in the support matrix, not inferred from
+this original planning table.
 
 ## Recommended sequence
 

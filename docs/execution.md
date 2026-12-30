@@ -37,7 +37,9 @@ Advanced matching uses a mandatory approximate timeout (default 100 ms, maximum
 source is limited to 4096 bytes, including full-match wrappers. Translation can
 expand input, so some valid project patterns exceed that limit. Such failures
 are explicit. ECMAScript uses optional Node with a killed-process budget; PCRE2 is
-parse/analyze-only. Go profile uses go-standard. See the dialect references.
+parse/analyze-only in pcre2-10.49; the separate optional pcre2-10.47 profile uses
+an isolated native interpreter with match/depth/heap limits. Go profile uses
+go-standard. See the dialect references.
 
 CLI examples:
 

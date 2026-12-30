@@ -1255,17 +1255,21 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M9: Tasks 49-51
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 52: Prove a PCRE2 adapter with native span vectors
+
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
 
 **Description:** Evaluate an execution adapter that actually meets the deferred PCRE2 result and memory contract.
 
 **Acceptance criteria:**
-- [ ] Record pinned version/license/platforms and native helper versus binding versus controlled WASM-host tradeoffs.
-- [ ] Demonstrate ovector captures including assertions/unmatched groups and enforceable match/depth/heap/cancellation limits.
-- [ ] Produce an evidence-backed proceed/defer decision; absent span vectors or memory controls block Tasks 53-54.
+- [x] Record pinned version/license/platforms and native helper versus binding versus controlled WASM-host tradeoffs.
+- [x] Demonstrate ovector captures including assertions/unmatched groups and enforceable match/depth/heap/cancellation limits.
+- [x] Produce an evidence-backed proceed/defer decision; absent span vectors or memory controls block Tasks 53-54.
 
 **Verification:** go test ./internal/experiments -run PCRE2Adapter -v; go build ./.... Manual check: Force each budget and inspect repeated identical-substring capture offsets.
 
@@ -1281,12 +1285,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 53: Execute the certified PCRE2 subset
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Integrate the approved adapter behind whole-pattern routing while retaining explicit platform/runtime requirements.
 
 **Acceptance criteria:**
-- [ ] Search/full matching return actual native capture spans with validated UTF-8 byte boundaries and correct numeric/named slots.
-- [ ] Enforced budgets, cleanup, reuse and cancellation work without silent fallback; unavailable executors report structured errors.
-- [ ] Analysis and CLI distinguish executable PCRE2 from native parse-only support per platform and requested options.
+- [x] Search/full matching return actual native capture spans with validated UTF-8 byte boundaries and correct numeric/named slots.
+- [x] Enforced budgets, cleanup, reuse and cancellation work without silent fallback; unavailable executors report structured errors.
+- [x] Analysis and CLI distinguish executable PCRE2 from native parse-only support per platform and requested options.
 
 **Verification:** go test ./... -run 'PCRE2|Limit|Context'; go build ./.... Manual check: Search a Unicode named capture and force a depth-limit error.
 
@@ -1303,12 +1309,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 54: Certify PCRE2 execution across platforms
 
+**Outcome (20 December 2026):** Local adapter/C-oracle comparison complete. Full limit corpus and Windows/Linux/macOS certification remain open; no remote pass is claimed.
+
 **Description:** Use an independent pinned PCRE2 oracle to certify results rather than validating an adapter against itself.
 
 **Acceptance criteria:**
 - [ ] Corpus covers full/search ordering, captures, UTF/UCP, newline/options and all enforced error/limit outcomes.
 - [ ] Windows/Linux/macOS executor matrix runs the real adapter; optional jobs fail explicitly when certification dependencies are missing.
-- [ ] Conformance differences block the corresponding claim and remain documented; parse-only installations remain supported.
+- [x] Conformance differences block the corresponding claim and remain documented; parse-only installations remain supported.
 
 **Verification:** go test ./... -run PCRE2Execution; native oracle regeneration comparison; go build ./.... Manual check: Reproduce an assertion capture and budget failure with the independent oracle.
 
@@ -1326,17 +1334,21 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M10: Tasks 52-54
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 55: Expose explicit ECMAScript UTF-16 state
+
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
 
 **Description:** Provide a dedicated model for JavaScript inputs and indices that cannot be represented by current Go byte-span APIs.
 
 **Acceptance criteria:**
-- [ ] A separate API represents UTF-16 code units, lone surrogates, interior-pair indices, captures and lastIndex without lossy conversion.
-- [ ] g/y state and zero-width progress match the pinned runtime; ordinary Go-string methods retain explicit representation errors.
-- [ ] Conversion and state-transition tests cover BMP/supplementary/lone-surrogate inputs and reuse isolation.
+- [x] A separate API represents UTF-16 code units, lone surrogates, interior-pair indices, captures and lastIndex without lossy conversion.
+- [x] g/y state and zero-width progress match the pinned runtime; ordinary Go-string methods retain explicit representation errors.
+- [x] Conversion and state-transition tests cover BMP/supplementary/lone-surrogate inputs and reuse isolation.
 
 **Verification:** go test ./... -run 'UTF16|ECMAScriptState'; go build ./.... Manual check: Match non-u dot inside a supplementary pair through the dedicated API.
 
@@ -1353,12 +1365,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 56: Certify an ECMAScript Unicode-set subset
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Add v-mode set and string-property support only against a pinned runtime and explicit Unicode-data version.
 
 **Acceptance criteria:**
-- [ ] Flags/grammar distinguish u/v, set intersection/subtraction and finite string properties with structured unsupported cases.
-- [ ] Native metadata and UTF-16 results retain edition/flags and do not flatten string-valued sets into scalar classes.
-- [ ] Pinned independent fixtures cover acceptance, captures and iteration; supported rows are documented individually.
+- [x] Flags/grammar distinguish u/v, set intersection/subtraction and finite string properties with structured unsupported cases.
+- [x] Native metadata and UTF-16 results retain edition/flags and do not flatten string-valued sets into scalar classes.
+- [x] Pinned independent fixtures cover acceptance, captures and iteration; supported rows are documented individually.
 
 **Verification:** go test ./... -run ECMAScriptSets; regenerate/compare pinned fixtures; go build ./.... Manual check: Compare a set intersection with an emoji string property.
 
@@ -1375,12 +1389,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 57: Reuse bounded native runtime workers
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Reduce process startup cost without weakening process isolation or cancellation behavior.
 
 **Acceptance criteria:**
-- [ ] Bounded worker count, queue length, request size/output, lifetime and compile cache are configurable with conservative defaults.
-- [ ] Timeout/cancel kills or recycles the affected worker; state, lastIndex and request IDs cannot leak between callers.
-- [ ] Stress/restart/concurrency tests pass and cold/warm benchmarks justify enabling reuse; one-shot execution remains a fallback.
+- [x] Bounded worker count, queue length, request size/output, lifetime and compile cache are configurable with conservative defaults.
+- [x] Timeout/cancel kills or recycles the affected worker; state, lastIndex and request IDs cannot leak between callers.
+- [x] Stress/restart/concurrency tests pass and cold/warm benchmarks justify enabling reuse; one-shot execution remains a fallback.
 
 **Verification:** go test -race ./internal/native; go test ./internal/native -bench Pool -benchmem; go build ./.... Manual check: Cancel one request while another caller waits and confirm worker recovery.
 
@@ -1398,17 +1414,21 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M11: Tasks 55-57
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 58: Support profile-correct insensitive backreferences
+
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
 
 **Description:** Close the current project i-reference gap without inheriting an incompatible backend fold.
 
 **Acceptance criteria:**
-- [ ] Choose an executor/comparator capable of exact ASCII or explicitly selected simple-Unicode reference folding.
-- [ ] Unmatched/empty/repeated/assertion captures, negative classes and scoped flag changes follow the profile contract.
-- [ ] Kelvin sign, long s, supplementary folds and excluded full folds have oracle/contract tests; unsupported combinations still reject explicitly.
+- [x] Choose an executor/comparator capable of exact ASCII or explicitly selected simple-Unicode reference folding.
+- [x] Unmatched/empty/repeated/assertion captures, negative classes and scoped flag changes follow the profile contract.
+- [x] Kelvin sign, long s, supplementary folds and excluded full folds have oracle/contract tests; unsupported combinations still reject explicitly.
 
 **Verification:** go test ./... -run 'ReferenceFold|Backreference'; go build ./.... Manual check: Compare ASCII i references with Kelvin sign and explicit Unicode folding.
 
@@ -1425,12 +1445,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 59: Add bounded capture history
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Expose repeated capture events through a separate opt-in result model where the backend can prove correct rollback.
 
 **Acceptance criteria:**
-- [ ] History specifies order, lookbehind direction, unmatched slots and rollback independently from final captures.
-- [ ] Event/byte/depth limits terminate collection with typed errors; default matching allocates no history.
-- [ ] Each eligible backend is certified or explicitly rejected; reuse/concurrent searches cannot share history state.
+- [x] History specifies order, lookbehind direction, unmatched slots and rollback independently from final captures.
+- [x] Event/byte/depth limits terminate collection with typed errors; default matching allocates no history.
+- [x] Each eligible backend is certified or explicitly rejected; reuse/concurrent searches cannot share history state.
 
 **Verification:** go test -race ./... -run CaptureHistory; go build ./.... Manual check: Inspect repeated captures then exhaust a small history-event budget.
 
@@ -1447,11 +1469,13 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 60: Reopen selected specialized syntax gates
 
+**Outcome (20 December 2026):** Scoped native preview decisions recorded in docs/specialized-features.md. Broad specialized certification and follow-up production acceptance remain open.
+
 **Description:** Assess conditionals, subroutines/recursion, branch reset, duplicate names, control verbs/reset-start, graphemes and variable lookbehind individually.
 
 **Acceptance criteria:**
-- [ ] Each candidate has actual reference behavior, parse/execute status, result-model impact and resource bounds recorded.
-- [ ] Choose implement/defer/reject individually; no deferred row becomes executable merely because PCRE2 validates it.
+- [x] Each candidate has actual reference behavior, parse/execute status, result-model impact and resource bounds recorded.
+- [x] Choose implement/defer/reject individually; no deferred row becomes executable merely because PCRE2 validates it.
 - [ ] Every accepted candidate receives its own small follow-up task before implementation and cannot close a release gate without conformance.
 
 **Verification:** go test ./internal/experiments -run SpecializedExecution; review every pinned reference row; go build ./.... Manual check: Compare a reset-start result and recursive-depth failure with PCRE2.
@@ -1469,17 +1493,21 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M12: Tasks 58-60
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 61: Preserve a lossless syntax tree
+
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
 
 **Description:** Add original source structure alongside the semantic AST for editing, explanations and precise external-profile tooling.
 
 **Acceptance criteria:**
-- [ ] Lossless nodes retain tokens, escapes, delimiters, flags, comments/trivia and byte provenance; round trips preserve source exactly.
-- [ ] Incremental reparsing invalidates only safe regions and recovers useful incomplete-pattern diagnostics without promising execution.
-- [ ] Native-profile unsupported decomposition is explicit; new serialized shape is versioned separately from anchor.ast/v1.
+- [x] Lossless nodes retain tokens, escapes, delimiters, flags, comments/trivia and byte provenance; round trips preserve source exactly.
+- [x] Incremental reparsing invalidates only safe regions and recovers useful incomplete-pattern diagnostics without promising execution.
+- [x] Native-profile unsupported decomposition is explicit; new serialized shape is versioned separately from anchor.ast/v1.
 
 **Verification:** go test ./syntax ./parser -run 'Lossless|Incremental|Recovery'; go build ./.... Manual check: Edit an incomplete scoped group and round-trip escaped classes unchanged.
 
@@ -1496,12 +1524,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 62: Explain bounded execution traces
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Show how the selected engine reaches a match using observable trace events rather than fabricated backend steps.
 
 **Acceptance criteria:**
-- [ ] NFA events expose active states, input positions, priorities and capture changes under a bounded opt-in trace API.
-- [ ] Trace event/byte/work limits stop collection; unsupported native internal tracing is clearly reported.
-- [ ] Deterministic text/JSON traces integrate with CLI explain and preserve byte/rune/index labeling.
+- [x] NFA events expose active states, input positions, priorities and capture changes under a bounded opt-in trace API.
+- [x] Trace event/byte/work limits stop collection; unsupported native internal tracing is clearly reported.
+- [x] Deterministic text/JSON traces integrate with CLI explain and preserve byte/rune/index labeling.
 
 **Verification:** go test ./... -run Trace; go build ./.... Manual check: Trace a|ab under both policies and show the selected capture path.
 
@@ -1518,12 +1548,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 63: Offer a language-server workflow
 
+**Outcome (20 December 2026):** Project/Go stdio implementation and Unicode/profile/stale-edit/cancellation tests complete. Manual editor integration remains unverified.
+
 **Description:** Use syntax/analysis features for a local editor integration with diagnostics, hover, completion and safe code actions.
 
 **Acceptance criteria:**
-- [ ] LSP document versions/cancellation handle incomplete patterns, dialect selection, diagnostics and hover without remote services.
-- [ ] Completions and explicit-preview edits use correct source spans; no automatic semantic rewrite occurs.
-- [ ] Protocol transcript tests cover Unicode position conversion, stale results and a minimal editor setup guide.
+- [x] LSP document versions/cancellation handle incomplete patterns, dialect selection, diagnostics and hover without remote services.
+- [x] Completions and explicit-preview edits use correct source spans; no automatic semantic rewrite occurs.
+- [x] Protocol transcript tests cover Unicode position conversion, stale results and a minimal editor setup guide.
 
 **Verification:** go test ./internal/lsp ./cmd/anchor-lsp; go build ./.... Manual check: Edit a multibyte pattern and verify hover/diagnostic ranges in an editor.
 
@@ -1541,17 +1573,21 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M13: Tasks 61-63
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 64: Prove a streaming matching subset
+
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
 
 **Description:** Determine when a reader-based matcher can produce correct results without retaining an entire unbounded input.
 
 **Acceptance criteria:**
-- [ ] Eligibility addresses UTF-8 chunk splits, anchors, longest/first decisions, captures and end-of-input assertions explicitly.
-- [ ] Prototype has buffer/work/capture-output budgets and cancellation; unsupported backreferences/lookbehind/unbounded retention reject explicitly.
-- [ ] Chunk-partition oracle tests and measurements produce a proceed/defer decision; no universal streaming claim is made.
+- [x] Eligibility addresses UTF-8 chunk splits, anchors, longest/first decisions, captures and end-of-input assertions explicitly.
+- [x] Prototype has buffer/work/capture-output budgets and cancellation; unsupported backreferences/lookbehind/unbounded retention reject explicitly.
+- [x] Chunk-partition oracle tests and measurements produce a proceed/defer decision; no universal streaming claim is made.
 
 **Verification:** go test ./internal/experiments -run Stream; go test ./internal/experiments -bench Stream -benchmem; go build ./.... Manual check: Split a UTF-8 scalar and a candidate match across several reader chunks.
 
@@ -1567,12 +1603,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 65: Process files and batches through the CLI
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Add bounded stdin/file/batch workflows with useful locations and explicit per-record matching behavior.
 
 **Acceptance criteria:**
-- [ ] CLI supports stdin and named files, text/JSONL results, byte offsets and clearly defined line/column units.
-- [ ] Concurrency, file size, result count, output bytes and cancellation are bounded; traversal/symlink and error-exit policies are explicit.
-- [ ] Streaming is enabled only if Task64 proves eligibility; otherwise bounded per-record/per-file processing is the documented fallback.
+- [x] CLI supports stdin and named files, text/JSONL results, byte offsets and clearly defined line/column units.
+- [x] Concurrency, file size, result count, output bytes and cancellation are bounded; traversal/symlink and error-exit policies are explicit.
+- [x] Streaming is enabled only if Task64 proves eligibility; otherwise bounded per-record/per-file processing is the documented fallback.
 
 **Verification:** go test ./... -run 'FileBatch|JSONL|Stdin'; go build ./.... Manual check: Process two files including CRLF/multibyte text and one unreadable input.
 
@@ -1589,12 +1627,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 66: Add selected replacement dialect adapters
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Expand replacement interoperability while keeping pattern syntax and template syntax separate.
 
 **Acceptance criteria:**
-- [ ] Go expansion and ECMAScript replacement adapters specify numeric/name ambiguity, unmatched groups, prefix/suffix tokens and escaping.
-- [ ] Existing braced/literal contracts stay unchanged; callback and output budgets remain effective.
-- [ ] Independent Go/Node fixtures certify only implemented template forms; unsupported PCRE2 replacement syntax stays explicit.
+- [x] Go expansion and ECMAScript replacement adapters specify numeric/name ambiguity, unmatched groups, prefix/suffix tokens and escaping.
+- [x] Existing braced/literal contracts stay unchanged; callback and output budgets remain effective.
+- [x] Independent Go/Node fixtures certify only implemented template forms; unsupported PCRE2 replacement syntax stays explicit.
 
 **Verification:** go test ./... -run ReplacementDialect; compare independent fixtures; go build ./.... Manual check: Compare a literal dollar and unmatched named capture in both template dialects.
 
@@ -1612,17 +1652,21 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M14: Tasks 64-66
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 67: Cache compiled patterns within explicit budgets
+
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
 
 **Description:** Improve repeated requests without creating shared mutable matching state or an unbounded global cache.
 
 **Acceptance criteria:**
-- [ ] Opt-in cache keys include profile/version/flags/policy/engine/limits and all semantic options.
-- [ ] Entry/byte/lifetime limits, eviction and concurrent compile deduplication are enforced; failures/oversized patterns cannot poison other requests.
-- [ ] Concurrency tests and hit/miss/churn benchmarks demonstrate reuse without state leakage or hidden default global retention.
+- [x] Opt-in cache keys include profile/version/flags/policy/engine/limits and all semantic options.
+- [x] Entry/byte/lifetime limits, eviction and concurrent compile deduplication are enforced; failures/oversized patterns cannot poison other requests.
+- [x] Concurrency tests and hit/miss/churn benchmarks demonstrate reuse without state leakage or hidden default global retention.
 
 **Verification:** go test -race ./... -run CompileCache; go test . -bench CompileCache -benchmem; go build ./.... Manual check: Force cache eviction and compare captures before/after recompilation.
 
@@ -1638,12 +1682,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 68: Optimize a proven regular AST subset
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Apply measured literal-prefix and semantic-preserving AST improvements before revisiting speculative acceleration.
 
 **Acceptance criteria:**
-- [ ] Optimization eligibility preserves ordered alternatives, captures, flags, assertions and diagnostic provenance.
-- [ ] Optimized/unoptimized differential tests cover full/search/iteration and adversarial/Unicode inputs; unsupported transforms stay off.
-- [ ] Compile cost, memory and representative throughput benchmarks justify each transform independently; regressions disable it.
+- [x] Optimization eligibility preserves ordered alternatives, captures, flags, assertions and diagnostic provenance.
+- [x] Optimized/unoptimized differential tests cover full/search/iteration and adversarial/Unicode inputs; unsupported transforms stay off.
+- [x] Compile cost, memory and representative throughput benchmarks justify each transform independently; regressions disable it.
 
 **Verification:** go test ./... -run Optimization; go test ./internal/optimize -bench . -benchmem; go build ./.... Manual check: Compare ambiguous alternatives and capture spans with optimization toggled.
 
@@ -1660,12 +1706,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 69: Maintain reproducible performance regression gates
 
+**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+
 **Description:** Measure actual workloads and allocation budgets across supported executors without flaky wall-time-only CI assertions.
 
 **Acceptance criteria:**
-- [ ] Pinned workload suite covers compile, successful/failed search, Unicode, captures, extraction and native startup/reuse.
-- [ ] Record hardware/toolchain/runtime parameters and compare repeated samples; deterministic allocation/state regressions have explicit thresholds.
-- [ ] Reconsider DFA/SIMD only through a new experiment if a measured bottleneck justifies it; preserve deterministic semantic fallback.
+- [x] Pinned workload suite covers compile, successful/failed search, Unicode, captures, extraction and native startup/reuse.
+- [x] Record hardware/toolchain/runtime parameters and compare repeated samples; deterministic allocation/state regressions have explicit thresholds.
+- [x] Reconsider DFA/SIMD only through a new experiment if a measured bottleneck justifies it; preserve deterministic semantic fallback.
 
 **Verification:** go test ./benchmarks -run '^$' -bench . -benchmem -count 5; go build ./.... Manual check: Reproduce long unsuccessful search and native cold/warm results.
 
@@ -1683,16 +1731,20 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M15: Tasks 67-69
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
 
 ## Task 70: Build a local interactive regex playground
+
+**Outcome (20 December 2026):** Loopback playground, browser E2E, axe, keyboard and responsive checks complete. Manual screen-reader validation remains open.
 
 **Description:** Offer an accessible visual frontend over the proven parser/inspection/matching APIs.
 
 **Acceptance criteria:**
-- [ ] Pattern/input/profile/policy controls show matches, captures, diagnostics, source-aware explanations and eligible traces.
-- [ ] The initial local/browser-safe execution model has cancellation and output limits; advanced remote execution is absent unless separately designed.
+- [x] Pattern/input/profile/policy controls show matches, captures, diagnostics, source-aware explanations and eligible traces.
+- [x] The initial local/browser-safe execution model has cancellation and output limits; advanced remote execution is absent unless separately designed.
 - [ ] Keyboard/screen-reader behavior, Unicode selection and end-to-end error/limit cases pass; no hosting deployment is implied.
 
 **Verification:** frontend build and end-to-end/accessibility checks; Go bridge tests; go build ./.... Manual check: Inspect a named Unicode capture and cancel an expensive eligible request.
@@ -1710,12 +1762,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 71: Package supported installation channels
 
+**Outcome (20 December 2026):** Six-target packages and clean Windows installation complete. Other-platform native installs await remote CI.
+
 **Description:** Make the chosen module/CLI/editor/runtime combinations installable and verifiable from a clean environment.
 
 **Acceptance criteria:**
-- [ ] Choose artifact/install channels for supported OS/architectures with complete licenses, checksums and runtime requirements.
+- [x] Choose artifact/install channels for supported OS/architectures with complete licenses, checksums and runtime requirements.
 - [ ] Clean-install/version/capability smoke tests cover module import, CLI, optional PCRE2/Node and editor packaging.
-- [ ] Document upgrades/uninstall and offline operation; publication/signing credentials are external release steps after review.
+- [x] Document upgrades/uninstall and offline operation; publication/signing credentials are external release steps after review.
 
 **Verification:** cross-platform package/install smoke matrix; go test ./...; go build ./.... Manual check: Install the artifact in a clean environment with and without optional runtimes.
 
@@ -1732,12 +1786,14 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Task 72: Review a stable release against proven support
 
+**Outcome (20 December 2026):** Release-readiness review complete: HOLD stable publication until real remote platform/race/native/install evidence and separate release approval.
+
 **Description:** Decide stable API and release readiness from the actual supported product rather than the number of checked roadmap tasks.
 
 **Acceptance criteria:**
 - [ ] Public API/schema/error/profile/offset/concurrency contracts and migration policy link to passing local/remote evidence.
 - [ ] All claimed runtime/platform combinations have real CI/oracle/install results; blocked or deferred features remain visible.
-- [ ] Versioned release notes, runnable examples and publication artifacts are reviewed; the release action is explicit and never inferred from roadmap approval.
+- [x] Versioned release notes, runnable examples and publication artifacts are reviewed; the release action is explicit and never inferred from roadmap approval.
 
 **Verification:** go test ./...; go test -race ./...; go vet ./...; go build ./...; full documented CI/install/oracle matrix. Manual check: Follow the documentation from clean installation through matching and extraction.
 
@@ -1755,5 +1811,7 @@ implementation. No changes to existing commit dates or push automation.
 ## Checkpoint M16: Tasks 70-72
 
 - [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
-- [ ] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
-- [ ] Review the milestone outcome and proposed next slice before implementation proceeds.
+- [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
+- [x] Review the milestone outcome and proposed next slice before implementation proceeds.
+
+Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.

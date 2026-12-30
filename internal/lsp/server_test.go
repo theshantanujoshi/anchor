@@ -82,3 +82,22 @@ func TestLSPGoDocumentProfile(t *testing.T) {
 		t.Fatal("Go document was parsed with project syntax")
 	}
 }
+
+func TestLSPStaleChangesAndCancellation(t *testing.T) {
+	s := NewServer(&bytes.Buffer{})
+	if err := s.notify(Message{Method: "textDocument/didOpen", Params: json.RawMessage(`{"textDocument":{"uri":"file:///a.regex","text":"a","version":2}}`)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.notify(Message{Method: "textDocument/didChange", Params: json.RawMessage(`{"textDocument":{"uri":"file:///a.regex","version":1},"contentChanges":[{"text":"("}]}`)}); err != nil {
+		t.Fatal(err)
+	}
+	if s.documents["file:///a.regex"].text != "a" {
+		t.Fatal("stale edit replaced newer document")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := s.request(ctx, Message{Method: "textDocument/hover", Params: json.RawMessage(`{"textDocument":{"uri":"file:///a.regex"},"position":{"line":0,"character":0}}`)})
+	if err != context.Canceled {
+		t.Fatal(err)
+	}
+}

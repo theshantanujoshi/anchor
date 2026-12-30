@@ -15,6 +15,6 @@ record, strips LF and preceding CR for matching, retains original byte offsets,
 and reports one-based line and scalar column. A final unterminated record is
 processed; no artificial empty record is added after final LF. Defaults:64MiB
 file,1MiB record,1000 matches and4MiB serialized result budget. CLI scan PATTERN
-[FILE...] uses stdin for '-' or no files, JSONL output, sequential concurrency1,
+[FILE...] uses stdin for '-' or no files, JSONL or explicit text output, sequential concurrency1,
 maximum128 explicit files and no directory/symlink traversal. It fails on the
 first input error; previously emitted JSONL remains valid partial output.

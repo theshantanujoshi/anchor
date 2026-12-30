@@ -222,3 +222,37 @@ M9 local verification: universal-class regression was observed failing then fixe
 full suite passes with canonical imports and an external consumer module smoke.
 Structured CLI/API diagnostics preserve errors.As/Is. Existing remote platform /
 race certification remains pending and is not inferred from local success.
+
+## M9–M16 implementation outcome — 20 December 2026
+
+All eight local implementation slices now exist on feature/m9-m16. The current
+support contract is docs/compatibility.md and the full review is
+docs/m9-m16-completion.md; those supersede the earlier M0–M8 exclusions above.
+Tasks 49–72 retain their original acceptance criteria with local outcomes and
+unchecked external release gates.
+
+Delivered: canonical imports and structured diagnostics; distinct bounded native
+PCRE2 10.47 search/full matching; JS UTF-16 state, Unicode sets and bounded
+workers; project insensitive references and NFA histories; lossless edits,
+actual traces and project/Go LSP; literal reader streaming, file scans and Go/JS
+replacement adapters; explicit compile cache/prefix filtering/performance gates;
+offline loopback playground and three-command/six-target review packages.
+
+Full Go tests passed with Node, native PCRE2 and the standalone C oracle required
+rather than skipped. Build/vet, independent Node fixtures, native capture-vector
+comparison, browser cancellation/Unicode/limit/keyboard/axe/mobile tests and a
+checksum-verified clean Windows archive installation passed. Final review found
+and fixed pool wake/recycling, replacement numeric/panic, cache backing-storage
+and LSP endpoint bugs, each with regression tests. The local race build could
+not link Windows synchronization imports; no race pass is claimed.
+
+Stable release remains HOLD pending real remote platform/race/native/install
+results and explicit release review. ARM64 is cross-built, not runtime-certified.
+Native history, arbitrary streaming, duplicate names, broader specialized
+certification and manual editor/screen-reader checks remain visible boundaries.
+No stable tag, registry upload or hosted deployment was performed.
+
+Original scheduled SHAs through 22 December remain unchanged. New work has
+ordinary commit timestamps. The 23–30 December 09:00 Asia/Kolkata jobs publish
+the immutable local milestone batches, rather than implementing them again.
+Each has four meaningful commits; M16 has five including the final audit.

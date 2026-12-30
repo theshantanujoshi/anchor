@@ -17,5 +17,6 @@ dollars and unmatched/unknown empty substitutions. ecmascript-replace-v1 support
 whole-match, named/numeric captures, literal dollars and prefix/suffix tokens
 with JS numeric fallback rules. Pattern syntax still selects no template dialect.
 Existing braced/literal behavior stays unchanged. Go oracle comparisons and
-explicit JS contract examples test these additions. PCRE2 replacement remains
+independent Node24.19.0 fixtures (including $01 numeric fallback and prefix/suffix)
+test these additions. PCRE2 replacement remains
 unsupported; native match budgets and extraction caps are not bypassed.
