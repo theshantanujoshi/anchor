@@ -53,3 +53,32 @@ func TestLSPFraming(t *testing.T) {
 		t.Fatal(output.String())
 	}
 }
+
+func TestLSPTokenBoundary(t *testing.T) {
+	s := NewServer(&bytes.Buffer{})
+	err := s.notify(Message{Method: "textDocument/didOpen", Params: json.RawMessage(`{"textDocument":{"uri":"file:///boundary.regex","text":"ab\\w!","version":1}}`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	hover, err := s.request(context.Background(), Message{Method: "textDocument/hover", Params: json.RawMessage(`{"textDocument":{"uri":"file:///boundary.regex"},"position":{"line":0,"character":1}}`)})
+	b, _ := json.Marshal(hover)
+	if err != nil || !strings.Contains(string(b), "token: b") {
+		t.Fatal(string(b), err)
+	}
+	actions, err := s.request(context.Background(), Message{Method: "textDocument/codeAction", Params: json.RawMessage(`{"textDocument":{"uri":"file:///boundary.regex"},"range":{"start":{"line":0,"character":4},"end":{"line":0,"character":4}}}`)})
+	b, _ = json.Marshal(actions)
+	if err != nil || string(b) != "[]" {
+		t.Fatal(string(b), err)
+	}
+}
+
+func TestLSPGoDocumentProfile(t *testing.T) {
+	s := NewServer(&bytes.Buffer{})
+	err := s.notify(Message{Method: "textDocument/didOpen", Params: json.RawMessage(`{"textDocument":{"uri":"file:///go.regex","languageId":"anchor-go","text":"\\Q.\\E","version":1}}`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.documents["file:///go.regex"].options.Dialect != "go-1.26" || len(s.documents["file:///go.regex"].tree.Diagnostics) != 0 {
+		t.Fatal("Go document was parsed with project syntax")
+	}
+}

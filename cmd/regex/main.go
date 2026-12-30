@@ -59,6 +59,7 @@ func main() {
 	jsonOutput := flags.Bool("json", false, "structured output")
 	failOn := flags.String("fail-on", "error", "lint exit threshold: error or warning")
 	maxMatches := flags.Int("max-matches", 1000, "maximum emitted matches")
+	outputFormat := flags.String("format", "jsonl", "scan output: jsonl or text")
 	templateDialect := flags.String("template-dialect", "anchor-braced-v1", "replacement dialect")
 	maxParts := flags.Int("max-parts", 1000, "maximum total split fields")
 	includeCaptures := flags.Bool("include-captures", false, "include delimiter captures in split fields")
@@ -76,8 +77,7 @@ func main() {
 	}
 	args := flags.Args()
 	if len(args) < 1 {
-		printUsage()
-		os.Exit(1)
+		fatal(&regex.ExecutionError{Code: "missing_pattern"})
 	}
 	options := parser.Options{Dialect: parser.Dialect(*dialect), Flags: *dialectFlags}
 	if options.Dialect != parser.Baseline && options.Dialect != parser.Project && options.Dialect != parser.Go && options.Dialect != parser.ECMAScript && options.Dialect != parser.PCRE2 && options.Dialect != parser.PCRE2Native {
@@ -88,7 +88,7 @@ func main() {
 
 	switch command {
 	case "scan":
-		runFiles(pattern, args[1:], execution, *maxMatches)
+		runFiles(pattern, args[1:], execution, *maxMatches, *outputFormat)
 	case "trace":
 		if len(args) < 2 {
 			fatal(fmt.Errorf("input required"))
@@ -207,24 +207,20 @@ func main() {
 
 	case "match":
 		if len(args) < 2 {
-			printUsage()
-			os.Exit(1)
+			fatal(&regex.ExecutionError{Code: "missing_input"})
 		}
 
 		runMatch(pattern, args[1], execution)
 
 	case "search":
 		if len(args) < 2 {
-			printUsage()
-			os.Exit(1)
+			fatal(&regex.ExecutionError{Code: "missing_input"})
 		}
 
 		runSearch(pattern, args[1], execution)
 
 	default:
-		fmt.Printf("unknown command: %s\n", command)
-		printUsage()
-		os.Exit(1)
+		fatal(&regex.ExecutionError{Code: "unknown_command"})
 	}
 }
 

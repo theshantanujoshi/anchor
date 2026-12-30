@@ -61,7 +61,19 @@ func NewPool(o PoolOptions) (*Pool, error) {
 func (w *processWorker) stop() {
 	w.once.Do(func() { w.in.Close(); w.cmd.Process.Kill(); w.cmd.Wait() })
 }
-func (p *Pool) discard(w *processWorker) { w.stop(); p.mu.Lock(); p.count--; p.mu.Unlock() }
+func (p *Pool) signal() {
+	select {
+	case p.wake <- struct{}{}:
+	default:
+	}
+}
+func (p *Pool) discard(w *processWorker) {
+	w.stop()
+	p.mu.Lock()
+	p.count--
+	p.mu.Unlock()
+	p.signal()
+}
 func (p *Pool) start() (*processWorker, error) {
 	cmd := exec.Command("node", "--max-old-space-size=96", "-e", worker)
 	cmd.Env = append(os.Environ(), "ANCHOR_WORKER_PROTOCOL=jsonl", fmt.Sprintf("ANCHOR_WORKER_CACHE=%d", p.options.CacheEntries))
@@ -83,19 +95,28 @@ func (p *Pool) start() (*processWorker, error) {
 	return &processWorker{cmd: cmd, in: in, out: scan, born: time.Now()}, nil
 }
 func (p *Pool) acquire(ctx context.Context) (*processWorker, error) {
+	var pending *processWorker
 	for {
-		select {
-		case <-p.closed:
-			return nil, &Error{Code: "native_pool_closed"}
-		default:
-		}
-		select {
-		case w := <-p.idle:
+		if pending != nil {
+			w := pending
+			pending = nil
 			if time.Since(w.born) > p.options.Lifetime || w.requests >= p.options.MaxRequests {
 				p.discard(w)
 				continue
 			}
 			return w, nil
+		}
+		select {
+		case <-p.closed:
+			return nil, &Error{Code: "native_pool_closed"}
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		default:
+		}
+		select {
+		case w := <-p.idle:
+			pending = w
+			continue
 		default:
 		}
 		p.mu.Lock()
@@ -107,10 +128,7 @@ func (p *Pool) acquire(ctx context.Context) (*processWorker, error) {
 				p.mu.Lock()
 				p.count--
 				p.mu.Unlock()
-				select {
-				case p.wake <- struct{}{}:
-				default:
-				}
+				p.signal()
 			}
 			return w, e
 		}
@@ -119,7 +137,8 @@ func (p *Pool) acquire(ctx context.Context) (*processWorker, error) {
 		case <-p.wake:
 			continue
 		case w := <-p.idle:
-			return w, nil
+			pending = w
+			continue
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		case <-p.closed:

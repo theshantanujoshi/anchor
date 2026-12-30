@@ -9,7 +9,10 @@ import (
 	"os/signal"
 )
 
-func runFiles(pattern string, paths []string, options regex.CompileOptions, limit int) {
+func runFiles(pattern string, paths []string, options regex.CompileOptions, limit int, format string) {
+	if format != "jsonl" && format != "text" {
+		fatal(&regex.ExecutionError{Code: "invalid_output_format"})
+	}
 	if len(paths) == 0 {
 		paths = []string{"-"}
 	}
@@ -51,6 +54,9 @@ func runFiles(pattern string, paths []string, options regex.CompileOptions, limi
 			b, e := json.Marshal(match)
 			if e != nil {
 				fatal(e)
+			}
+			if format == "text" {
+				b = []byte(fmt.Sprintf("%q:%d:%d: bytes %d-%d", match.File, match.Line, match.Column, match.Start, match.End))
 			}
 			if used+len(b)+1 > regex.MaxResultBytes {
 				fatal(fmt.Errorf("output_limit"))

@@ -2,8 +2,10 @@ package regex
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"testing"
+	"unsafe"
 )
 
 func TestCompileCache(t *testing.T) {
@@ -47,6 +49,18 @@ func TestCompileCache(t *testing.T) {
 	c.Clear()
 	if c.Stats().Entries != 0 {
 		t.Fatal("clear retained entries")
+	}
+}
+func TestCompileCacheOwnsBoundedSource(t *testing.T) {
+	large := strings.Repeat("a", 1<<20)
+	source := large[:1]
+	c, _ := NewCompileCache(CacheOptions{})
+	p, err := c.Compile(context.Background(), source, CompileOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unsafe.StringData(p.source) == unsafe.StringData(source) {
+		t.Fatal("cache retains caller's oversized source backing allocation")
 	}
 }
 func BenchmarkCompileCache(b *testing.B) {

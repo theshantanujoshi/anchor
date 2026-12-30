@@ -68,6 +68,54 @@ func BenchmarkPoolWarm(b *testing.B) {
 		}
 	}
 }
+
+func TestPoolQueuedRecoveryAndRecycling(t *testing.T) {
+	requireNode(t)
+	for _, mode := range []string{"discard", "requests", "lifetime"} {
+		t.Run(mode, func(t *testing.T) {
+			p, err := NewPool(PoolOptions{Workers: 1, MaxRequests: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer p.Close()
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			first, err := p.acquire(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			type acquired struct {
+				worker *processWorker
+				err    error
+			}
+			done := make(chan acquired, 1)
+			go func() { w, e := p.acquire(ctx); done <- acquired{w, e} }()
+			select {
+			case result := <-done:
+				t.Fatalf("acquired busy pool: %+v", result)
+			case <-time.After(30 * time.Millisecond):
+			}
+			switch mode {
+			case "discard":
+				p.discard(first)
+			case "requests":
+				first.requests = 1
+				p.idle <- first
+			case "lifetime":
+				first.born = time.Now().Add(-time.Hour)
+				p.idle <- first
+			}
+			result := <-done
+			if result.err != nil {
+				t.Fatal(result.err)
+			}
+			p.idle <- result.worker
+			if result.worker == first {
+				t.Fatal("expired worker reused by queued caller")
+			}
+		})
+	}
+}
 func BenchmarkPoolCold(b *testing.B) {
 	q := Request{Op: "search", Pattern: "a+", Input: "aaa"}
 	for i := 0; i < b.N; i++ {

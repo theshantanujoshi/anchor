@@ -17,7 +17,7 @@ func Render(dialect, template, input string, captures []Span, names map[string]i
 	if maxBytes < 1 || maxBytes > 4<<20 || len(template) > 4<<20 {
 		return "", fmt.Errorf("template_limit")
 	}
-	if len(captures) == 0 {
+	if len(captures) == 0 || captures[0].Start < 0 {
 		return "", fmt.Errorf("invalid_capture")
 	}
 	for _, c := range captures {
@@ -130,16 +130,16 @@ func Render(dialect, template, input string, captures []Span, names map[string]i
 				consumed = end + 3
 			}
 		default:
-			if next >= '1' && next <= '9' {
+			if next >= '0' && next <= '9' {
 				index := int(next - '0')
 				if i+2 < len(template) && template[i+2] >= '0' && template[i+2] <= '9' {
 					two := index*10 + int(template[i+2]-'0')
-					if two < len(captures) {
+					if two > 0 && two < len(captures) {
 						index = two
 						consumed = 3
 					}
 				}
-				if index >= len(captures) {
+				if index == 0 || index >= len(captures) {
 					valid = false
 				} else {
 					value = capture(index)

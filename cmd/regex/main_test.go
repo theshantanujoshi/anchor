@@ -22,6 +22,10 @@ func TestCLIProcess(t *testing.T) {
 		want string
 		fail bool
 	}{
+		{[]string{"scan", "--dialect", "project-v1", "a"}, `"Column":2`, false},
+		{[]string{"scan", "--dialect", "project-v1", "--format", "text", "a"}, `:1:2: bytes 2-3`, false},
+		{[]string{"search", "--error-format", "json", "a"}, `"code":"missing_input"`, true},
+		{[]string{"nonsense", "--error-format", "json", "a"}, `"code":"unknown_command"`, true},
 		{[]string{"parse", "--error-format", "json", "--dialect", "project-v1", "é("}, `"span":`, true},
 		{[]string{"search", "--error-format", "json", "--dialect", "project-v1", "--engine", "invalid", "a", "a"}, `"code":"invalid_engine"`, true},
 		{[]string{"parse", "--json", "--dialect", "project-v1", "(?<x>a{2,3})"}, `anchor.ast/v1`, false},
@@ -47,6 +51,9 @@ func TestCLIProcess(t *testing.T) {
 	} {
 		cmd := exec.Command(os.Args[0], append([]string{"-test.run=^TestCLIProcess$", "--"}, tc.args...)...)
 		cmd.Env = append(os.Environ(), "REGEX_CLI_TEST=1")
+		if tc.args[0] == "scan" {
+			cmd.Stdin = strings.NewReader("éa\r\n")
+		}
 		out, err := cmd.CombinedOutput()
 		if (err != nil) != tc.fail || !strings.Contains(string(out), tc.want) {
 			t.Fatalf("%v: %s %v", tc.args, out, err)

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/theshantanujoshi/anchor/nfa"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 	"unsafe"
@@ -120,6 +121,10 @@ func (c *CompileCache) Compile(ctx context.Context, source string, options Compi
 	c.misses++
 	epoch := c.epoch
 	c.mu.Unlock()
+	// Detach slices of large caller buffers before retaining source and names.
+	source = strings.Clone(source)
+	options.Parse.Flags = strings.Clone(options.Parse.Flags)
+	options.Parse.Dialect = Dialect(strings.Clone(string(options.Parse.Dialect)))
 	p, err := Compile(source, options)
 	cost := 0
 	if err == nil {

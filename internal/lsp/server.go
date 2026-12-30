@@ -24,6 +24,7 @@ type document struct {
 	text    string
 	version int
 	tree    *syntax.Tree
+	options parser.Options
 }
 type Server struct {
 	mu        sync.Mutex
@@ -91,18 +92,27 @@ func (s *Server) notify(m Message) error {
 	case "textDocument/didOpen":
 		var p struct {
 			TextDocument struct {
-				URI, Text string
-				Version   int
+				URI, Text  string
+				LanguageID string
+				Version    int
 			}
 		}
 		if e := json.Unmarshal(m.Params, &p); e != nil {
 			return e
 		}
-		tree, e := syntax.Parse(p.TextDocument.Text, parser.Options{})
+		options := parser.Options{Dialect: parser.Project}
+		switch p.TextDocument.LanguageID {
+		case "", "regex", "anchor-project":
+		case "anchor-go":
+			options.Dialect = parser.Go
+		default:
+			return fmt.Errorf("unsupported_document_profile")
+		}
+		tree, e := syntax.Parse(p.TextDocument.Text, options)
 		if e != nil {
 			return e
 		}
-		d := document{text: p.TextDocument.Text, version: p.TextDocument.Version, tree: tree}
+		d := document{text: p.TextDocument.Text, version: p.TextDocument.Version, tree: tree, options: options}
 		s.mu.Lock()
 		if len(s.documents) >= 100 {
 			s.mu.Unlock()
@@ -144,7 +154,7 @@ func (s *Server) notify(m Message) error {
 					return e
 				}
 			}
-			tree, e := d.tree.Apply(start, end, edit.Text, parser.Options{})
+			tree, e := d.tree.Apply(start, end, edit.Text, d.options)
 			if e != nil {
 				return e
 			}
@@ -197,8 +207,8 @@ func (s *Server) request(ctx context.Context, m Message) (any, error) {
 			return nil, e
 		}
 		for _, token := range d.tree.Tokens {
-			if offset >= token.Span.Start && offset <= token.Span.End {
-				result = map[string]any{"contents": map[string]string{"kind": "plaintext", "value": "Anchor project-v1 token: " + token.Text + "\nOriginal bytes; no match execution while editing."}, "range": spanRange(d.text, token.Span.Start, token.Span.End)}
+			if offset >= token.Span.Start && offset < token.Span.End {
+				result = map[string]any{"contents": map[string]string{"kind": "plaintext", "value": "Anchor " + string(d.options.Dialect) + " token: " + token.Text + "\nOriginal bytes; no match execution while editing."}, "range": spanRange(d.text, token.Span.Start, token.Span.End)}
 				break
 			}
 		}
@@ -211,7 +221,7 @@ func (s *Server) request(ctx context.Context, m Message) (any, error) {
 		}
 		actions := []any{}
 		for _, token := range d.tree.Tokens {
-			if token.Text == "\\w" && offset >= token.Span.Start && offset <= token.Span.End {
+			if token.Text == "\\w" && offset >= token.Span.Start && offset < token.Span.End {
 				actions = append(actions, map[string]any{"title": "Expand ASCII word shorthand (preview edit)", "kind": "refactor.rewrite", "edit": map[string]any{"changes": map[string]any{p.TextDocument.URI: []any{map[string]any{"range": spanRange(d.text, token.Span.Start, token.Span.End), "newText": "[A-Za-z0-9_]"}}}}})
 			}
 		}
