@@ -30,4 +30,6 @@ jobs:
           CGO_ENABLED: '1'
       - run: go test ./parser -run '^$' -fuzz FuzzProjectParser -fuzztime 5s -parallel 2
       - run: go run ./cmd/regex version
+      - run: go run ./cmd/anchor-lsp -version
+      - run: go run ./cmd/anchor-playground -version
       - run: go run ./cmd/regex inspect --dialect project-v1 '(?<x>a{2,3})'

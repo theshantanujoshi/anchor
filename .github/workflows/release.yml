@@ -5,7 +5,7 @@ on:
       version:
         description: Version label for review artifacts (does not publish)
         required: true
-        default: v0.1.0-preview
+        default: v0.2.0-preview
 permissions:
   contents: read
 jobs:
@@ -40,3 +40,48 @@ jobs:
         with:
           name: anchor-review-packages
           path: .artifacts/release/archives/*
+  install:
+    needs: package
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+          - os: ubuntu-latest
+            platform: linux
+          - os: macos-15-intel
+            platform: darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: anchor-review-packages
+          path: packages
+      - name: Verify and install native review archive
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+          PACKAGE_PLATFORM: ${{ matrix.platform }}
+        run: |
+          foreach ($line in Get-Content packages/SHA256SUMS) {
+            $hash,$file = $line -split '  ',2
+            if ((Get-FileHash -LiteralPath (Join-Path packages $file) -Algorithm SHA256).Hash -ne $hash) { throw 'Checksum mismatch' }
+          }
+          $name = "anchor-$env:PACKAGE_VERSION-$env:PACKAGE_PLATFORM-amd64"
+          New-Item -ItemType Directory -Force installed | Out-Null
+          if ($IsWindows) {
+            Expand-Archive "packages/$name.zip" installed
+            $suffix = '.exe'
+          } else {
+            tar -xzf "packages/$name.tar.gz" -C installed
+            if ($LASTEXITCODE -ne 0) { throw 'Extraction failed' }
+            $suffix = ''
+          }
+          & "./installed/regex$suffix" version
+          if ($LASTEXITCODE -ne 0) { throw 'CLI install failed' }
+          & "./installed/regex$suffix" search --dialect project-v1 a ba
+          if ($LASTEXITCODE -ne 0) { throw 'Match smoke failed' }
+          foreach ($command in @('anchor-lsp','anchor-playground')) {
+            & "./installed/$command$suffix" -version
+            if ($LASTEXITCODE -ne 0) { throw 'Tool install failed' }
+          }

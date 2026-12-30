@@ -16,10 +16,12 @@ try {
     $name = "anchor-$Version-$($parts[0])-$($parts[1])"
     $stage = Join-Path $releaseRoot $name
     New-Item -ItemType Directory -Force $stage | Out-Null
-    $binaryName = 'regex'
-    if ($parts[0] -eq 'windows') { $binaryName += '.exe' }
-    & go build -trimpath -ldflags "-X main.version=$Version -X main.commit=$revision" -o (Join-Path $stage $binaryName) ./cmd/regex
-    if ($LASTEXITCODE -ne 0) { throw "Build failed: $target" }
+    foreach ($command in @('regex','anchor-lsp','anchor-playground')) {
+      $binaryName = $command
+      if ($parts[0] -eq 'windows') { $binaryName += '.exe' }
+      & go build -trimpath -ldflags "-X main.version=$Version -X main.commit=$revision" -o (Join-Path $stage $binaryName) "./cmd/$command"
+      if ($LASTEXITCODE -ne 0) { throw "Build failed: $target $command" }
+    }
     Copy-Item -LiteralPath LICENSE,README.md,THIRD_PARTY_LICENSES.md -Destination $stage
 	Copy-Item -LiteralPath licenses -Destination $stage -Recurse -Force
     Copy-Item -LiteralPath docs/releases.md -Destination (Join-Path $stage 'INSTALL.md')
