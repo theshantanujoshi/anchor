@@ -1,0 +1,12 @@
+{
+  "name": "anchor-local-playground-checks",
+  "private": true,
+  "scripts": {
+    "build": "go build -o ../.artifacts/anchor-playground.exe ../cmd/anchor-playground",
+    "test": "node --test workflows.test.cjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1"
+  }
+}
