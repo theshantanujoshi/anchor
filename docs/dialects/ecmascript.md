@@ -36,5 +36,6 @@ CompileOptions.JavaScriptRuntime and ECMAScriptState.Runtime opt in to reuse.
 Requests reset lastIndex and use independent IDs. Timeout/cancel destroys the
 affected process. V8 old-space is capped at96MiB; this is not an OS total-RSS cap.
 Single-machine five-call diagnostic benchmark: warm1.15ms vs cold57.8ms; no
-universal throughput claim. Pool queue/cancellation/concurrent reuse tests pass;
-CGO race/platform jobs still require actual remote evidence.
+universal throughput claim. Pool queue/cancellation/concurrent reuse tests and
+hosted Windows/Linux/macOS CGO race jobs pass. Repeated Linux cold/warm samples
+and job links are in [verification](../certification-2026-12-31.md).

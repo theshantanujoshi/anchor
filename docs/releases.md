@@ -28,10 +28,17 @@ and switching PATH; uninstall by removing that directory and any editor launch
 configuration. Pure-Go matching, LSP and the local playground work offline.
 
 From source, `go install ./cmd/regex ./cmd/anchor-lsp ./cmd/anchor-playground`
-builds the commands. Once a preview version is published, consumers can install
-the canonical module at that explicit version. The external module smoke uses
-a temporary consumer with a local replacement; it proves imports, not public
-module-proxy availability.
+builds the commands. Installation from the public canonical module was also
+verified using an empty module cache and this pinned implementation revision:
+
+```powershell
+go install github.com/theshantanujoshi/anchor/cmd/regex@f7d6015684be
+go install github.com/theshantanujoshi/anchor/cmd/anchor-lsp@f7d6015684be
+go install github.com/theshantanujoshi/anchor/cmd/anchor-playground@f7d6015684be
+```
+
+These commands install a revision, not a stable tagged release. Source installs
+use default dev build labels; review archives embed their version and revision.
 
 Optional runtimes are installed separately:
 
@@ -53,9 +60,11 @@ checks execution. Missing runtimes return explicit errors.
 See editor.md for the standalone stdio LSP (not an editor-store extension) and
 playground.md for the offline browser UI.
 
-Local Windows tests/build/vet, six-target cross-builds, independent PCRE2 C
-comparison, clean Windows archive installation and accessibility/E2E checks
-passed. Race execution is unverified: the attempted local Zig linker lacks
-Windows synchronization imports. Configured Windows/Linux/macOS native, race
-and install jobs still need real remote results. Stable v1 remains blocked on
-that evidence and a separate reviewed publication decision.
+The [31 December verification](certification-2026-12-31.md) records passing
+Windows/Linux/macOS native, race and amd64 package-install jobs, six-target
+archive builds, browser E2E/accessibility and a public module install. Download
+`anchor-review-packages` from the linked package workflow for those review
+archives and SHA256SUMS. ARM64 archives are cross-built, not certified across a
+complete runtime-install matrix. Broader independent PCRE2 limit conformance and
+manual editor/screen-reader checks remain open. Stable v1 still requires the
+remaining acceptance items and a separate reviewed publication decision.

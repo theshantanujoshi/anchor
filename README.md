@@ -47,13 +47,16 @@ NFA histories/traces, literal streaming, file scanning, replacement dialects,
 an explicit compile cache and a [local playground](docs/playground.md).
 See the [evidence/support matrix](docs/compatibility.md),
 [public contract](docs/api.md), [release checks](docs/releases.md), and
-[roadmap outcomes](tasks/progress.md). No stable package release is published;
-remote race/platform jobs remain pending scheduled pushes.
+[roadmap outcomes](tasks/progress.md). All M9–M16 batches are published. The
+[31 December verification](docs/certification-2026-12-31.md) records passing
+cross-platform race/native tests, browser checks and package installations.
+No stable package release is published; remaining release gates stay explicit.
 
 The canonical module is `github.com/theshantanujoshi/anchor`; the executable
 is named `regex`.
-Use the source checkout or locally built review archives until a version is
-published. The module migration passes a clean external-consumer smoke test.
+Use the source checkout, review archives or a pinned public-module revision.
+Installation of all three commands from the public module has been verified;
+see [installation](docs/releases.md) for the pinned commands and optional runtimes.
 
 ## Development
 
@@ -63,9 +66,9 @@ go build ./...
 go vet ./...
 ```
 
-Race testing requires a working CGO-enabled toolchain. It has not been certified
-in the current development environment. CI is configured for CGO race checks and all supported platforms. Optional native
-tests skip without their runtimes locally; CI requires them explicitly. Install
+Race testing requires a working CGO-enabled toolchain. Windows/Linux/macOS CI
+race checks pass; the local Windows Zig race linker remains unsuitable. Optional
+native tests skip without their runtimes locally; CI requires them explicitly. Install
 Node v24.19.0 and run `npm ci --ignore-scripts --prefix runtimes` for those tests.
 
 ## Attribution

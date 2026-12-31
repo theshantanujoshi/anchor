@@ -1,0 +1,175 @@
+{
+  "verifiedDate": "2026-12-31",
+  "runtimeSourceCommit": "f7d6015684be156473cce8880f99e160eb99a4c1",
+  "oracleBuildFixCommit": "279955dc98229a4b672ff06db19bc4b02011cbd7",
+  "toolchains": {
+    "go": "1.26.2",
+    "node": "24.19.0",
+    "python": "3.12",
+    "pythonPCRE2": "0.7.1",
+    "nativePCRE2": "10.47",
+    "unicodeNode": "17.0"
+  },
+  "runs": [
+    {
+      "name": "quality",
+      "id": 52935139172,
+      "sha": "279955dc98229a4b672ff06db19bc4b02011cbd7",
+      "url": "https://github.com/theshantanujoshi/anchor/actions/runs/52935139172",
+      "jobs": [
+        {
+          "id": 163887314887,
+          "name": "conformance (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887315179,
+          "name": "conformance (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887315467,
+          "name": "conformance (macos-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "pcre2-native",
+      "id": 52935139211,
+      "sha": "279955dc98229a4b672ff06db19bc4b02011cbd7",
+      "url": "https://github.com/theshantanujoshi/anchor/actions/runs/52935139211",
+      "jobs": [
+        {
+          "id": 163887315241,
+          "name": "adapter (macos-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887315599,
+          "name": "adapter (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887315717,
+          "name": "adapter (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "playground",
+      "id": 52935139240,
+      "sha": "279955dc98229a4b672ff06db19bc4b02011cbd7",
+      "url": "https://github.com/theshantanujoshi/anchor/actions/runs/52935139240",
+      "jobs": [
+        {
+          "id": 163887315237,
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "package-review-artifacts",
+      "id": 52934828808,
+      "sha": "f7d6015684be156473cce8880f99e160eb99a4c1",
+      "url": "https://github.com/theshantanujoshi/anchor/actions/runs/52934828808",
+      "jobs": [
+        {
+          "id": 163886277798,
+          "name": "package",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887009637,
+          "name": "install (ubuntu-latest, linux)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887009650,
+          "name": "install (macos-15-intel, darwin)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 163887009685,
+          "name": "install (windows-latest, windows)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "measured-workloads",
+      "id": 52934833242,
+      "sha": "f7d6015684be156473cce8880f99e160eb99a4c1",
+      "url": "https://github.com/theshantanujoshi/anchor/actions/runs/52934833242",
+      "jobs": [
+        {
+          "id": 163886293256,
+          "name": "measurements",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "localChecks": [
+    "full required Node/native-PCRE2/C-oracle Go suite",
+    "go vet ./...",
+    "go build ./...",
+    "playground Chrome E2E/accessibility",
+    "isolated public-module install of all three commands at f7d6015684be"
+  ],
+  "remaining": [
+    "broader independent PCRE2 error/limit corpus",
+    "manual editor and screen-reader validation",
+    "ARM64 package execution beyond the hosted runner matrix",
+    "separate stable-release approval"
+  ],
+  "publication": {
+    "batches": 8,
+    "commits": 33,
+    "completedHead": "f7d6015684be156473cce8880f99e160eb99a4c1",
+    "latestBatchPublished": "2026-12-31",
+    "authorDates": "2026-12-23 through 2026-12-30",
+    "historyRewrittenThisSession": false
+  },
+  "artifacts": [
+    {
+      "id": 18316129169,
+      "name": "anchor-review-packages",
+      "size_in_bytes": 61649855,
+      "url": "https://api.github.com/repos/theshantanujoshi/anchor/actions/artifacts/18316129169",
+      "archive_download_url": "https://api.github.com/repos/theshantanujoshi/anchor/actions/artifacts/18316129169/zip",
+      "expired": false,
+      "created_at": "2026-12-31T08:54:42Z",
+      "expires_at": "2027-03-31T08:53:07Z",
+      "updated_at": "2026-12-31T08:54:42Z",
+      "digest": "sha256:02d7ec79b60c23797598537811e6f6522c3a8684064db964afdb7cd014d14846",
+      "workflow_run": {
+        "id": 52934828808,
+        "repository_id": 1494157928,
+        "head_repository_id": 1494157928,
+        "head_branch": "main",
+        "head_sha": "f7d6015684be156473cce8880f99e160eb99a4c1"
+      }
+    },
+    {
+      "id": 18317292448,
+      "name": "workload-measurements",
+      "workflowRun": 52934833242,
+      "digest": "sha256:54f8d2e5566c33860e91256a8659d68c8c361c2ab651240d9b98546c8d2e2ad4"
+    }
+  ]
+}

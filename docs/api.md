@@ -46,8 +46,10 @@ converted AST; PCRE2 uses a conservative source nesting check plus native limits
 
 examples_test.go exercises parse/analysis/search/captures/iteration/replacement/
 split/explanations/translation. Profile oracle suites and CLI subprocess tests
-form the release evidence. Race/platform CI is configured but remains pending
-until the scheduled commits reach GitHub and those checks actually succeed.
-A stable release requires those gates and a
-separate reviewed publication action. No compatibility claim overrides a
+form the release evidence. The observed Windows/Linux/macOS race/native checks,
+browser suite and package installs are linked in
+[31 December verification](certification-2026-12-31.md). Broader independent
+limit conformance, manual integration and full ARM64 execution remain open.
+A stable release requires the remaining acceptance gates and a separate reviewed
+publication action. No compatibility claim overrides a
 recorded research defer or structured unsupported result.

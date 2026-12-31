@@ -1,6 +1,6 @@
 # Implementation Plan: Hybrid Regex Parser in Go
 
-Status: roadmap implementation and research gates completed to the preview support boundary. PCRE2 execution, specialized execution, and production DFA are explicitly deferred; remote race/platform certification remains pending. See progress.md and docs/compatibility.md.
+Status (31 December 2026): M9–M16 preview implementation and all eight batches are published. Required Windows/Linux/macOS native/race checks, browser checks and amd64 package installations have observed passing results. Remaining independent conformance/manual integration/stable-release gates stay open; DFA remains deferred. See docs/certification-2026-12-31.md and docs/compatibility.md. Original planning text below is historical context.
 
 ## Overview
 

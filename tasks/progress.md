@@ -256,3 +256,27 @@ Original scheduled SHAs through 22 December remain unchanged. New work has
 ordinary commit timestamps. The 23–30 December 09:00 Asia/Kolkata jobs publish
 the immutable local milestone batches, rather than implementing them again.
 Each has four meaningful commits; M16 has five including the final audit.
+
+## Publication and certification — 31 December 2026
+
+All 33 M9–M16 commits are now on main. M9–M15 were already published; M16's
+failed scheduled push was retried through its unchanged pinned guard script and
+fast-forwarded the five overdue commits to f7d6015684be. The requested author
+dates remain 23–30 December, with original committer dates. No history or dates
+were rewritten during this continuation. The failed/completed job is disabled.
+
+Observed remote quality (tests/vet/build/race/fuzz/version), playground browser,
+benchmark and six-target package/native-amd64 installation workflows pass.
+The final native C oracle initially failed to link on macOS with Zig. The
+279955d correction uses Xcode's SDK-aware Clang there and lets other matrix
+jobs continue independently; all three native/oracle jobs then passed. Go
+runtime source and playground assets are unchanged by that CI correction.
+
+A clean public-module installation of all three commands at f7d6015684be passes
+without a local replacement. Exact heads, job IDs, run links and scope are in
+docs/certification-2026-12-31.md and docs/evidence/2026-12-31.json. These observed
+results supersede earlier pending-CI statements for the listed checks.
+
+Stable release remains HOLD for the broader independent PCRE2 error/limit corpus,
+manual editor/screen-reader checks, full ARM64 install/runtime matrix and separate
+release approval. No stable tag, registry upload or hosted deployment occurred.

@@ -1254,11 +1254,11 @@ implementation. No changes to existing commit dates or push automation.
 
 ## Checkpoint M9: Tasks 49-51
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 52: Prove a PCRE2 adapter with native span vectors
 
@@ -1309,13 +1309,13 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Task 54: Certify PCRE2 execution across platforms
 
-**Outcome (20 December 2026):** Local adapter/C-oracle comparison complete. Full limit corpus and Windows/Linux/macOS certification remain open; no remote pass is claimed.
+**Outcome (31 December 2026):** Required Windows/Linux/macOS native tests and independent C span comparisons pass after the SDK-aware macOS compiler fix. The broader independent error/limit corpus remains open; see docs/certification-2026-12-31.md.
 
 **Description:** Use an independent pinned PCRE2 oracle to certify results rather than validating an adapter against itself.
 
 **Acceptance criteria:**
 - [ ] Corpus covers full/search ordering, captures, UTF/UCP, newline/options and all enforced error/limit outcomes.
-- [ ] Windows/Linux/macOS executor matrix runs the real adapter; optional jobs fail explicitly when certification dependencies are missing.
+- [x] Windows/Linux/macOS executor matrix runs the real adapter; optional jobs fail explicitly when certification dependencies are missing.
 - [x] Conformance differences block the corresponding claim and remain documented; parse-only installations remain supported.
 
 **Verification:** go test ./... -run PCRE2Execution; native oracle regeneration comparison; go build ./.... Manual check: Reproduce an assertion capture and budget failure with the independent oracle.
@@ -1333,11 +1333,11 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M10: Tasks 52-54
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 55: Expose explicit ECMAScript UTF-16 state
 
@@ -1389,7 +1389,7 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Task 57: Reuse bounded native runtime workers
 
-**Outcome (20 December 2026):** Implementation and focused verification complete locally for the documented subset; remote certification is tracked at the milestone checkpoint.
+**Outcome (31 December 2026):** Bounded worker implementation, recovery/recycling and hosted Windows/Linux/macOS race checks pass. Raw five-sample Linux cold/warm benchmarks are archived; see docs/certification-2026-12-31.md.
 
 **Description:** Reduce process startup cost without weakening process isolation or cancellation behavior.
 
@@ -1413,11 +1413,11 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M11: Tasks 55-57
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 58: Support profile-correct insensitive backreferences
 
@@ -1492,11 +1492,11 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M12: Tasks 58-60
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 61: Preserve a lossless syntax tree
 
@@ -1572,11 +1572,11 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M13: Tasks 61-63
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 64: Prove a streaming matching subset
 
@@ -1651,11 +1651,11 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M14: Tasks 64-66
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 67: Cache compiled patterns within explicit budgets
 
@@ -1730,11 +1730,11 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M15: Tasks 67-69
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.
 
 ## Task 70: Build a local interactive regex playground
 
@@ -1762,7 +1762,7 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Task 71: Package supported installation channels
 
-**Outcome (20 December 2026):** Six-target packages and clean Windows installation complete. Other-platform native installs await remote CI.
+**Outcome (31 December 2026):** Six-target archives, checksum/license verification and native amd64 installs of CLI/LSP/playground pass on Windows/Linux/macOS. Public-module installation also passes without replace. Full optional-runtime/ARM64 install combinations remain outside observed packaging coverage.
 
 **Description:** Make the chosen module/CLI/editor/runtime combinations installable and verifiable from a clean environment.
 
@@ -1786,12 +1786,12 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Task 72: Review a stable release against proven support
 
-**Outcome (20 December 2026):** Release-readiness review complete: HOLD stable publication until real remote platform/race/native/install evidence and separate release approval.
+**Outcome (31 December 2026):** Release audit updated with passing remote race/native/browser/install evidence and exact run links. Stable HOLD remains for broader independent conformance, manual integrations, full ARM64 installs and separate release approval.
 
 **Description:** Decide stable API and release readiness from the actual supported product rather than the number of checked roadmap tasks.
 
 **Acceptance criteria:**
-- [ ] Public API/schema/error/profile/offset/concurrency contracts and migration policy link to passing local/remote evidence.
+- [x] Public API/schema/error/profile/offset/concurrency contracts and migration policy link to passing local/remote evidence.
 - [ ] All claimed runtime/platform combinations have real CI/oracle/install results; blocked or deferred features remain visible.
 - [x] Versioned release notes, runnable examples and publication artifacts are reviewed; the release action is explicit and never inferred from roadmap approval.
 
@@ -1810,8 +1810,8 @@ Local scope reviewed; cross-platform/race certification remains open. See docs/m
 
 ## Checkpoint M16: Tasks 70-72
 
-- [ ] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
+- [x] Focused tests, full tests, build and vet pass; required native/race/platform checks have actual evidence.
 - [x] Feature/profile/offset/budget claims match the support matrix; any failed gate keeps dependents blocked.
 - [x] Review the milestone outcome and proposed next slice before implementation proceeds.
 
-Local scope reviewed; cross-platform/race certification remains open. See docs/m9-m16-completion.md.
+31 December: scoped platform/race/native checks have observed passing results. Broader conformance/manual/release gates remain listed separately; see docs/certification-2026-12-31.md.

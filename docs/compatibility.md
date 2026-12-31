@@ -1,8 +1,10 @@
 # Preview support and evidence
 
-This matrix describes the M9–M16 implementation. Local Windows evidence is in
-[the completion audit](m9-m16-completion.md); remote jobs remain pending until
-scheduled publication. Local success does not certify other operating systems.
+This matrix describes the published M9–M16 preview. The
+[completion audit](m9-m16-completion.md) describes implementation boundaries;
+[31 December verification](certification-2026-12-31.md) links passing remote
+Windows/Linux/macOS race/native jobs, browser checks and package installation.
+Other architectures and broader compatibility claims are not inferred from them.
 
 | Area | Supported boundary | Focused evidence |
 |---|---|---|
@@ -30,7 +32,7 @@ scheduled publication. Local success does not certify other operating systems.
 | Performance | Explicit charged NFA compile cache; opt-in proven literal prefix | cache_test.go; optimization_test.go; benchmarks/ |
 | Playground | Offline loopback, regular engines, capped requests/results, cancellation | internal/playground/server_test.go; playground/workflows.test.cjs |
 | Packaging | Three commands, six OS/architecture archives, licenses/checksums | scripts/release.ps1; scripts/install.ps1 |
-| Release | Preview audit complete; stable publication blocked on remote certification | releases.md; m9-m16-completion.md |
+| Release | Published preview with observed remote checks; stable publication awaits remaining acceptance/review | releases.md; certification-2026-12-31.md |
 
 Native AST nodes preserve the foreign grammar rather than inventing structural
 project semantics. Lint, translation, explanations and editing decompose only

@@ -43,6 +43,7 @@ is claimed. The supplied wheel determines supported Python/platform combinations
 `scripts/build-pcre2-oracle.py` builds a standalone C interpreter from the same
 pinned PCRE2 release, independently of the Python binding. pcre2_oracle_test.go
 compares full/search ordering and vectors, including Unicode and specialized
-examples. Set ANCHOR_REQUIRE_PCRE2_ORACLE=1 to fail on an absent oracle. Windows
-comparisons pass locally; three-platform CI and complete release certification
-remain pending. Parsing with 10.49 never silently executes using 10.47.
+examples. Set ANCHOR_REQUIRE_PCRE2_ORACLE=1 to fail on an absent oracle. Required
+native/oracle jobs pass on Windows/Linux/macOS; see
+[verification](../certification-2026-12-31.md). The broader independent error/limit
+corpus remains open. Parsing with 10.49 never silently executes using 10.47.

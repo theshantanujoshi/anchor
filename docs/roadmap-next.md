@@ -2,8 +2,10 @@
 
 Implementation revision: 20 December 2026. M9–M16 are implemented locally within
 the scoped subsets below; see [the completion audit](m9-m16-completion.md).
-The original acceptance criteria remain below for traceability. Remote platform
-certification and stable publication remain open gates.
+The original acceptance criteria remain below for traceability. Publication and
+the observed remote platform checks are recorded in
+[31 December verification](certification-2026-12-31.md); broader conformance,
+manual integration and stable publication remain open gates.
 Task details and acceptance criteria continue at Task 49 in
 [the task list](../tasks/todo.md). This extends the current project rather than
 replacing the original roadmap or closing its outstanding certification gates.

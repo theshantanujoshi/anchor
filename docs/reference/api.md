@@ -80,8 +80,10 @@ matching checks context before/after its bounded call. NFA search carries starts
 in one pass. See iteration.md and search-performance.md for the precise limits.
 
 Compiled patterns can be reused concurrently without mutation. Each search
-returns independent capture results. Concurrency tests pass; race-instrumented
-verification requires CGO and remains outstanding in the current environment.
+returns independent capture results. Concurrency and CGO race checks pass on
+the hosted Windows/Linux/macOS matrix; see
+[the verification record](../certification-2026-12-31.md). A working local C
+toolchain is still required to reproduce race instrumentation.
 
 
 ## Additional APIs
